@@ -3,8 +3,41 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>يوريدا — الرئيسية</title>
-<link rel="stylesheet" href="assets/style.css?v=8">
+<title>يوريدا — التحليلات</title>
+<link rel="stylesheet" href="assets/style.css?v=9">
+<style>
+.chrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:22px;}
+.chcard{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:var(--shadow);text-align:center;}
+.chcard .cic{width:34px;height:34px;display:flex;align-items:center;justify-content:center;}
+.chcard .cic svg{width:26px;height:26px;}
+.chcard .cn{font-size:13.5px;font-weight:800;}
+.chcard .test{font-size:11.5px;color:var(--accent);font-weight:700;text-decoration:none;margin-top:5px;}
+.chcard.addch{border:1.5px dashed var(--border);color:var(--accent);cursor:pointer;justify-content:center;transition:border-color .15s;}
+.chcard.addch:hover{border-color:var(--accent);}
+.chcard.addch .plus{font-size:26px;font-weight:300;line-height:1;}
+.chcard.addch .lbl{font-size:12px;font-weight:800;}
+.anahead{display:flex;align-items:center;gap:8px;margin-bottom:16px;}
+.anahead .spacer{flex:1;}
+.icbtn{width:36px;height:36px;border-radius:11px;border:1px solid var(--border);background:var(--panel);color:var(--accent);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .4s;}
+.icbtn.spin{transform:rotate(-360deg);}
+.rangewrap{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--border);border-radius:11px;padding:8px 12px;font-size:12.5px;font-weight:700;color:var(--text);}
+.rangewrap select{border:none;background:transparent;color:var(--text);font-family:inherit;font-size:12.5px;font-weight:700;outline:none;cursor:pointer;}
+.stats4{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;}
+.acard{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow);}
+.acard .l{font-size:11.5px;color:var(--muted);font-weight:700;}
+.acard .n{font-size:26px;font-weight:800;margin-top:6px;letter-spacing:-.5px;}
+.acard .d{font-size:11px;font-weight:800;margin-top:5px;}
+.acard .d.up{color:#237a4d;}
+.acard .d.down{color:#c03d2e;}
+.acard.wide{grid-column:1/-1;text-align:center;padding:22px;}
+.acard.wide .n{font-size:32px;}
+.chartrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-top:14px;}
+.chartcard{background:var(--panel);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;}
+.chartcard .ch-h{display:flex;align-items:center;padding:14px 18px;border-bottom:1px solid var(--panel2);font-size:13px;font-weight:800;}
+.chartcard .ch-h .dl{margin-right:auto;color:var(--faint);cursor:pointer;font-size:14px;}
+.chartcard canvas{display:block;width:100%;height:220px;}
+.demonote{font-size:10.5px;color:var(--faint);margin-top:14px;text-align:center;}
+</style>
 </head>
 <body>
 <div class="topbar">
@@ -33,45 +66,22 @@
     <div class="sidefoot"><button class="themebtn" onclick="toggleTheme()" id="themebtn">الوضع الداكن</button></div>
   </div>
   <div class="main">
-    <div class="greet">مساء الخير</div>
-    <div class="greet-sub">هذا ملخص اليوم في منصتك. كل الأرقام تجريبية للمعاينة.</div>
-    <div class="stats">
-      <div class="stat"><div class="l">محادثات اليوم</div><div class="n">14</div><div class="d">+5 عن أمس</div></div>
-      <div class="stat"><div class="l">رسائل أرسلها البوت</div><div class="n">132</div><div class="d">86% من الردود آلياً</div></div>
-      <div class="stat"><div class="l">بانتظار ردك</div><div class="n">2</div><div class="d">أقدمها قبل 4 دقائق</div></div>
-      <div class="stat"><div class="l">قوالب معتمدة</div><div class="n">6</div><div class="d">آخر اعتماد قبل يومين</div></div>
+    <div class="chrow" id="channels"></div>
+    <div class="anahead">
+      <div class="spacer"></div>
+      <button class="icbtn" id="refreshbtn" title="تحديث">⟳</button>
+      <div class="rangewrap">📅 <select id="range"><option value="7">آخر 7 أيام</option><option value="30">آخر 30 يوماً</option><option value="1">اليوم</option></select></div>
     </div>
-    <div class="panel">
-      <h3>أحدث المحادثات <a href="inbox.html">فتح صندوق الوارد ←</a></h3>
-      <a class="rowitem" href="inbox.html">
-        <div class="avt n">س</div>
-        <div class="ri-info"><div class="ri-name">سعود العنزي</div><div class="ri-sub">ومحتاج أعرف متى يوصل بالضبط</div></div>
-        <span class="chip">جديدة</span><span class="ri-time">14:04</span>
-      </a>
-      <a class="rowitem" href="inbox.html">
-        <div class="avt g">م</div>
-        <div class="ri-info"><div class="ri-name">أم محمد</div><div class="ri-sub">كم المبلغ المطلوب؟</div></div>
-        <span class="chip">جديدة</span><span class="ri-time">14:01</span>
-      </a>
-      <a class="rowitem" href="inbox.html">
-        <div class="avt">خ</div>
-        <div class="ri-info"><div class="ri-name">خالد الدوسري</div><div class="ri-sub">أبغى أغير موعد الحجز لبكرة</div></div>
-        <span class="ri-time">13:20</span>
-      </a>
-      <a class="rowitem" href="inbox.html">
-        <div class="avt p">ر</div>
-        <div class="ri-info"><div class="ri-name">ريم الشمري</div><div class="ri-sub">هل تغطون حي العارض؟</div></div>
-        <span class="ri-time">12:58</span>
-      </a>
+    <div class="stats4" id="stats"></div>
+    <div class="chartrow">
+      <div class="chartcard"><div class="ch-h">إجمالي العملاء <span class="dl" title="تنزيل">⬇</span></div><canvas id="chTotal"></canvas></div>
+      <div class="chartcard"><div class="ch-h">العملاء الجدد <span class="dl" title="تنزيل">⬇</span></div><canvas id="chNew"></canvas></div>
     </div>
-    <div class="panel">
-      <h3>نشاط البوت اليوم</h3>
-      <div class="rowitem"><div class="ri-info"><div class="ri-name">رحّب البوت بـ 9 عملاء جدد</div><div class="ri-sub">رسالة الترحيب التلقائية</div></div><span class="chip gray">تلقائي</span></div>
-      <div class="rowitem"><div class="ri-info"><div class="ri-name">جمع 5 بلاغات كاملة الحقول</div><div class="ri-sub">رقم البلاغ، الحي، الخدمة، الجوال، وزن السيارة، سنة الصنع</div></div><span class="chip gray">فلو البلاغات</span></div>
-      <div class="rowitem"><div class="ri-info"><div class="ri-name">حوّل محادثتين للموظفين</div><div class="ri-sub">عند طلب العميل أو تعذر الرد</div></div><span class="chip gray">تصعيد</span></div>
-    </div>
+    <div class="demonote">كل الأرقام تجريبية للمعاينة — النسخة الحية تسحب من حسابك الفعلي.</div>
   </div>
 </div>
+<div class="toast" id="toast"></div>
+<script src="assets/dashboard.js?v=1"></script>
 <script>
 function toggleTheme(){const d=!document.body.classList.contains('dark');document.body.classList.toggle('dark',d);document.getElementById('themebtn').textContent=d?'الوضع الفاتح':'الوضع الداكن';try{localStorage.setItem('ytheme',d?'dark':'light');}catch(e){}}
 try{if(localStorage.getItem('ytheme')==='dark'){document.body.classList.add('dark');document.getElementById('themebtn').textContent='الوضع الفاتح';}}catch(e){}
