@@ -53,6 +53,10 @@ body{overflow:hidden;}
 #edges path:hover{stroke:var(--accent);}
 #edges .elabel{pointer-events:auto;cursor:default;}
 .zoombar{position:absolute;bottom:16px;left:16px;display:flex;gap:6px;z-index:4;}
+.minimap{position:absolute;bottom:16px;right:16px;width:150px;height:100px;background:var(--panel);border:1px solid var(--border);border-radius:12px;z-index:4;overflow:hidden;box-shadow:var(--shadow);cursor:pointer;}
+.minimap .mn{position:absolute;background:var(--accent);opacity:.4;border-radius:2px;}
+.minimap .mview{position:absolute;border:1.5px solid var(--accent);border-radius:3px;box-sizing:border-box;}
+.bub2{background:var(--panel2);border-radius:9px;padding:6px 9px;margin-bottom:4px;}
 .zoombar button{width:34px;height:34px;border-radius:10px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:15px;cursor:pointer;font-family:inherit;box-shadow:var(--shadow);}
 .zoombar button:hover{border-color:var(--accent);}
 /* العقدة */
@@ -139,6 +143,7 @@ body{overflow:hidden;}
         <button id="zout" title="تصغير">−</button>
         <button id="zfit" title="ملاءمة">⌂</button>
       </div>
+      <div class="minimap" id="minimap" title="خريطة مصغرة — اضغط للانتقال"></div>
     </div>
     <div class="editpane" id="editpane"></div>
   </div>
@@ -151,6 +156,6 @@ body{overflow:hidden;}
   </div>
 </div>
 <div class="toast" id="toast"></div>
-<script src="assets/builder.js?v=11"></script>
+<script src="assets/builder.js?v=12"></script>
 </body>
 </html>

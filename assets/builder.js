@@ -155,11 +155,11 @@ function preview(n){
  const d=n.d||{};
  switch(n.type){
   case 'start':return `<span class="dim">المحفز:</span> ${esc(d.trigger||'')}`;
-  case 'msg':return esc(d.body||'')||'<span class="dim">رسالة فارغة</span>';
+  case 'msg':return `<div class="bub2">${esc(d.body||'')||'<span class="dim">رسالة فارغة</span>'}</div>`;
   case 'image':return `🖼 ${esc(d.src||'صورة')}<div class="dim">${esc(d.caption||'')}</div>`;
   case 'video':return `🎬 ${esc(d.src||'فيديو')}<div class="dim">${esc(d.caption||'')}</div>`;
   case 'doc':return `📎 ${esc(d.src||'مستند')}<div class="dim">${esc(d.caption||'')}</div>`;
-  case 'buttons':case 'list':return `${esc(d.body||'')}<span class="dim">${(d.options||[]).length} خيارات — كل خيار مسار</span>`;
+  case 'buttons':case 'list':return `<div class="bub2">${esc(d.body||'')}</div><span class="dim">${(d.options||[]).length} خيارات — كل خيار مسار</span>`;
   case 'question':return `${esc(d.body||'')}<div class="dim">يُحفظ في: {{${esc(d.field||'')}}}</div>`;
   case 'condition':{
    const ct=d.ctype||'custom';
@@ -215,10 +215,26 @@ function render(){
   cv.appendChild(el);
  });
  drawEdges();
+ updateMinimap();
+}
+function updateMinimap(){
+ const mm=$('minimap');if(!mm)return;
+ mm.querySelectorAll('.mn,.mview').forEach(e=>e.remove());
+ if(!flow.nodes.length)return;
+ const xs=flow.nodes.map(n=>n.x),ys=flow.nodes.map(n=>n.y);
+ const x0=Math.min(...xs)-100,y0=Math.min(...ys)-100,x1=Math.max(...xs)+330,y1=Math.max(...ys)+230;
+ const mscale=Math.min(150/(x1-x0),100/(y1-y0));
+ flow.nodes.forEach(n=>{const b=document.createElement('div');b.className='mn';b.style.left=(n.x-x0)*mscale+'px';b.style.top=(n.y-y0)*mscale+'px';b.style.width=Math.max(6,230*mscale)+'px';b.style.height=Math.max(4,90*mscale)+'px';mm.appendChild(b);});
+ const cwr=$('cwrap').getBoundingClientRect();
+ const v=document.createElement('div');v.className='mview';
+ v.style.left=((0-panX)/scale-x0)*mscale+'px';v.style.top=((0-panY)/scale-y0)*mscale+'px';
+ v.style.width=cwr.width/scale*mscale+'px';v.style.height=cwr.height/scale*mscale+'px';
+ mm.appendChild(v);
+ mm._map={x0,y0,s:mscale};
 }
 function drawEdges(temp){
  const svg=$('edges');
- svg.innerHTML=`<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--faint)"></path></marker></defs>`;
+ svg.innerHTML=`<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--faint)"></path></marker><marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#2e8a70"></path></marker><marker id="arrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#dc2626"></path></marker></defs>`;
  flow.edges.forEach(e=>{
   const a=flow.nodes.find(x=>x.id===e.f),b=flow.nodes.find(x=>x.id===e.t);
   if(!a||!b)return;
@@ -262,6 +278,7 @@ function mkPath(r,edge){
  const g=document.createElementNS(ns,'g');
  const p=document.createElementNS(ns,'path');
  p.setAttribute('d',r.d);p.setAttribute('marker-end','url(#arr)');
+ if(edge){const src=flow.nodes.find(x=>x.id===edge.f);if(src&&(src.type==='condition'||src.type==='api')){const col=edge.o===1?'#dc2626':'#2e8a70';p.style.stroke=col;p.setAttribute('marker-end',edge.o===1?'url(#arrR)':'url(#arrG)');}}
  p.setAttribute('stroke-linejoin','round');
  if(edge){p.style.pointerEvents='stroke';p.addEventListener('click',ev=>{ev.stopPropagation();flow.edges=flow.edges.filter(x=>x!==edge);drawEdges();toast('حُذف الربط — اضغط حفظ');});}
  g.appendChild(p);
@@ -421,7 +438,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){const p=$('editpane
 /* التحريك والتكبير */
 (function(){
  const cw=$('cwrap'),cv=$('canvas');
- function apply(){cv.style.transform=`translate(${panX}px,${panY}px) scale(${scale})`;}
+ function apply(){cv.style.transform=`translate(${panX}px,${panY}px) scale(${scale})`;if(typeof updateMinimap==='function')updateMinimap();}
  cw.addEventListener('pointerdown',ev=>{
   if(ev.target!==cw&&ev.target!==cv&&ev.target.id!=='edges')return;
   cw.classList.add('panning');
@@ -471,6 +488,18 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){const p=$('editpane
   el.innerHTML=`<span class="pi" style="background:${T.c}">${T.i}</span><span><div class="pn">${T.n}</div><div class="pd">${T.d}</div></span>`;
   el.onclick=()=>addNode(k,sel);
   pal.insertBefore(el,pal.querySelector('.pal-hint'));
+ });
+})();
+
+(function(){
+ const mm=$('minimap');if(!mm)return;
+ mm.addEventListener('click',ev=>{
+  const rc=mm.getBoundingClientRect(),m=mm._map;if(!m)return;
+  const wx=(ev.clientX-rc.left)/m.s+m.x0,wy=(ev.clientY-rc.top)/m.s+m.y0;
+  const cwr=$('cwrap').getBoundingClientRect();
+  panX=-(wx*scale)+cwr.width/2;panY=-(wy*scale)+cwr.height/2;
+  $('canvas').style.transform=`translate(${panX}px,${panY}px) scale(${scale})`;
+  updateMinimap();
  });
 })();
 
