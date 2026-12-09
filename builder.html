@@ -53,7 +53,11 @@ body.dark .canvaswrap{background:var(--bg);}
 #edges path{stroke:var(--faint);stroke-width:2;fill:none;pointer-events:stroke;cursor:pointer;stroke-linecap:round;stroke-linejoin:round;}
 #edges path:hover{stroke:var(--accent);}
 #edges .elabel{pointer-events:auto;cursor:default;}
-.zoombar{position:absolute;bottom:16px;left:16px;display:flex;gap:6px;z-index:4;}
+.zoombar{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:4px;align-items:center;z-index:4;background:var(--panel);border:1px solid var(--border);border-radius:999px;padding:5px 8px;box-shadow:var(--shadow);}
+.blockmenu{position:absolute;bottom:72px;left:50%;transform:translateX(-50%);width:330px;max-height:60vh;overflow-y:auto;background:var(--panel);border:1px solid var(--border);border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.16);padding:10px;display:none;z-index:8;}
+.blockmenu.open{display:block;}
+.blockmenu .bmh{font-size:11px;font-weight:800;color:var(--accent-softtext);margin:2px 4px 8px;}
+.blockmenu .pitem{margin-bottom:6px;}
 .minimap{position:absolute;bottom:16px;right:16px;width:150px;height:100px;background:var(--panel);border:1px solid var(--border);border-radius:12px;z-index:4;overflow:hidden;box-shadow:var(--shadow);cursor:pointer;}
 .minimap .mn{position:absolute;background:var(--accent);opacity:.6;border-radius:2px;}
 .minimap .mview{position:absolute;border:1.5px solid var(--accent);border-radius:3px;box-sizing:border-box;}
@@ -110,8 +114,10 @@ body.dark .condrow{background:var(--panel2);}
 .wrow{font-size:11px;line-height:1.8;color:#7a5410;}
 .wrow.err{color:#a03434;}
 .wbadge{background:#f59e0b;color:#fff;font-size:10px;font-weight:800;border-radius:99px;padding:2px 7px;}
-.zoombar button{width:34px;height:34px;border-radius:10px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:15px;cursor:pointer;font-family:inherit;box-shadow:var(--shadow);}
-.zoombar button:hover{border-color:var(--accent);}
+.zoombar button{width:34px;height:34px;border-radius:50%;border:none;background:transparent;color:var(--faint);font-size:15px;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;}
+.zoombar button:hover{background:var(--panel2);}
+.zoombar .addblk{width:44px;height:44px;background:#2563eb;color:#fff;font-size:24px;font-weight:700;box-shadow:0 2px 10px rgba(37,99,235,.45);}
+.zoombar .addblk:hover{background:#1d4ed8;}
 /* العقدة */
 .node{position:absolute;width:260px;background:#fff;border:none;border-radius:15px;box-shadow:0 1px 5px rgba(0,0,0,.15);cursor:grab;transition:box-shadow .15s;user-select:none;}
 body.dark .node{background:var(--panel);}
@@ -215,19 +221,18 @@ body.dark .node .opt .odot{background:var(--panel);}
     <button class="savebtn" id="savebtn">حفظ</button>
   </div>
   <div class="bmain">
-    <div class="palette" id="palette">
-      <h3>البلوكات — اضغط للإضافة</h3>
-      <div class="pal-hint">اضغط بلوكاً لإضافته بعد البلوك المحدد. اسحب من النقطة أسفل أي بلوك لربطه ببلوك آخر. اسحب الخلفية لتحريك الكانفس.</div>
-    </div>
     <div class="canvaswrap" id="cwrap">
       <div id="canvas">
         <svg id="edges" width="4000" height="3000"></svg>
       </div>
       <div class="zoombar">
+        <button id="zpreview" title="معاينة الفلو">👁</button>
         <button id="zin" title="تكبير">+</button>
         <button id="zout" title="تصغير">−</button>
         <button id="zfit" title="ملاءمة">⌂</button>
+        <button id="addblock" class="addblk" title="إضافة بلوك">+</button>
       </div>
+      <div class="blockmenu" id="blockmenu"><div class="bmh">إضافة بلوك — اضغط أو اسحب للكانفس</div></div>
       <div class="minimap" id="minimap" title="خريطة مصغرة — اضغط للانتقال"></div>
     </div>
     <div class="editpane" id="editpane"></div>
@@ -248,6 +253,6 @@ body.dark .node .opt .odot{background:var(--panel);}
   </div>
 </div>
 <div class="toast" id="toast"></div>
-<script src="assets/builder.js?v=25"></script>
+<script src="assets/builder.js?v=26"></script>
 </body>
 </html>
