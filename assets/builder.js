@@ -150,30 +150,59 @@ function render(){
 }
 function drawEdges(temp){
  const svg=$('edges');
- svg.innerHTML=`<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="var(--faint)"></path></marker></defs>`;
+ svg.innerHTML=`<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--faint)"></path></marker></defs>`;
  flow.edges.forEach(e=>{
   const a=flow.nodes.find(x=>x.id===e.f),b=flow.nodes.find(x=>x.id===e.t);
   if(!a||!b)return;
-  const p1=portPos(a,e.o),p2=inPos(b);
-  svg.appendChild(mkPath(p1,p2,e.label,e));
+  const r=routeFor(a,b,e);
+  svg.appendChild(mkPath(r,e));
  });
  if(temp)svg.appendChild(temp);
 }
-function mkPath(p1,p2,label,edge){
+/* توجيه زوايا قائمة: خط مستقيم في نفس الصف، خروج سفلي لفرع «لا»، حارة علوية للخطوط الطويلة */
+function routeFor(a,b,e){
+ const elA=nodeEl(a),elB=nodeEl(b);
+ const aw=elA?elA.offsetWidth:230,ah=elA?elA.offsetHeight:90;
+ const bw=elB?elB.offsetWidth:230,bh=elB?elB.offsetHeight:90;
+ const dy=b.y-a.y;
+ let p1={x:a.x,y:a.y+ah/2};
+ if(e.o!=null){const chip=elA&&elA.querySelector(`.opt[data-o="${e.o}"]`);if(chip)p1={x:a.x,y:a.y+chip.offsetTop+chip.offsetHeight/2};}
+ if(a.type==='condition'&&e.o===1){
+  const s={x:a.x+aw/2,y:a.y+ah},t={x:b.x+bw/2,y:b.y};
+  if(Math.abs(s.x-t.x)<8)return{d:`M ${s.x} ${s.y} L ${t.x} ${t.y}`,label:{x:s.x+18,y:(s.y+t.y)/2}};
+  const midY=(s.y+t.y)/2;
+  return{d:`M ${s.x} ${s.y} L ${s.x} ${midY} L ${t.x} ${midY} L ${t.x} ${t.y}`,label:{x:s.x+18,y:s.y+22}};
+ }
+ if(Math.abs(dy)<70){
+  const gap=p1.x-(b.x+bw);
+  if(gap>420){
+   const lane=Math.min(a.y,b.y)-46-((e.o||0)*20);
+   const t={x:b.x+bw/2,y:b.y};
+   return{d:`M ${p1.x} ${p1.y} L ${p1.x-26} ${p1.y} L ${p1.x-26} ${lane} L ${t.x} ${lane} L ${t.x} ${t.y}`,label:{x:p1.x-38,y:p1.y-9}};
+  }
+  const t={x:b.x+bw,y:b.y+bh/2};
+  if(Math.abs(p1.y-t.y)<6)return{d:`M ${p1.x} ${p1.y} L ${t.x} ${t.y}`,label:{x:(p1.x+t.x)/2,y:p1.y-11}};
+  const midX=(p1.x+t.x)/2;
+  return{d:`M ${p1.x} ${p1.y} L ${midX} ${p1.y} L ${midX} ${t.y} L ${t.x} ${t.y}`,label:{x:p1.x-16,y:p1.y-11}};
+ }
+ const s={x:a.x+aw/2,y:a.y+ah},t={x:b.x+bw/2,y:b.y};
+ const midY=(s.y+t.y)/2;
+ return{d:`M ${s.x} ${s.y} L ${s.x} ${midY} L ${t.x} ${midY} L ${t.x} ${t.y}`,label:{x:s.x+16,y:s.y+20}};
+}
+function mkPath(r,edge){
  const ns='http://www.w3.org/2000/svg';
  const g=document.createElementNS(ns,'g');
- const dx=Math.max(50,Math.abs(p2.x-p1.x)/2);
- const d=`M ${p1.x} ${p1.y} C ${p1.x-dx} ${p1.y}, ${p2.x+dx} ${p2.y}, ${p2.x} ${p2.y}`;
  const p=document.createElementNS(ns,'path');
- p.setAttribute('d',d);p.setAttribute('marker-end','url(#arr)');
+ p.setAttribute('d',r.d);p.setAttribute('marker-end','url(#arr)');
+ p.setAttribute('stroke-linejoin','round');
  if(edge){p.style.pointerEvents='stroke';p.addEventListener('click',ev=>{ev.stopPropagation();flow.edges=flow.edges.filter(x=>x!==edge);drawEdges();toast('حُذف الربط — اضغط حفظ');});}
  g.appendChild(p);
- if(label){
+ if(edge&&edge.label){
   const t=document.createElementNS(ns,'text');
-  t.setAttribute('x',(p1.x+p2.x)/2);t.setAttribute('y',(p1.y+p2.y)/2-4);
+  t.setAttribute('x',r.label.x);t.setAttribute('y',r.label.y);
   t.setAttribute('text-anchor','middle');t.setAttribute('class','elabel');
-  t.setAttribute('style','font-size:11px;font-weight:800;fill:var(--accent-softtext)');
-  t.textContent=label;g.appendChild(t);
+  t.setAttribute('style','font-size:11px;font-weight:800;fill:var(--accent-softtext);paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round');
+  t.textContent=edge.label;g.appendChild(t);
  }
  return g;
 }
