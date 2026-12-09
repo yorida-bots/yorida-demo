@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>يوريدا — جهات الاتصال</title>
+<link rel="stylesheet" href="assets/style.css?v=8">
+</head>
+<body>
+<div class="topbar">
+  <div class="brand"><div class="mark" style="width:30px;height:30px;border-radius:9px;"><div class="bub" style="width:13px;height:10px;"></div></div><div class="bname" style="font-size:15px;">يوريدا</div></div>
+  <div class="links"><a href="dashboard.html">التحليلات</a><a href="inbox.html">الوارد</a><a href="contacts.html" class="on">جهات الاتصال</a><a href="flows.html">الفلوهات</a></div>
+</div>
+<div class="layout">
+  <div class="sidebar">
+    <div class="brand">
+      <div class="mark"><div class="bub"></div></div>
+      <div><div class="bname">يوريدا</div><div class="bsub">بوتات واتساب لمنشأتك</div></div>
+    </div>
+    <div class="nav">
+      <a href="dashboard.html"><span class="nic">ت</span>التحليلات</a>
+      <a href="inbox.html"><span class="nic">ص</span>صندوق الوارد<span class="tag">2</span></a>
+      <a class="soon"><span class="nic">م</span>المسارات<span class="tag">قريباً</span></a>
+      <a href="contacts.html" class="on"><span class="nic">ج</span>جهات الاتصال</a>
+      <a class="soon"><span class="nic">ذ</span>مركز الذكاء<span class="tag">قريباً</span></a>
+      <a href="flows.html"><span class="nic">ف</span>الفلوهات</a>
+      <a class="soon"><span class="nic">ر</span>الرسائل الجماعية<span class="tag">قريباً</span></a>
+      <a class="soon"><span class="nic">أ</span>الأدوات<span class="tag">قريباً</span></a>
+      <a class="soon"><span class="nic">إ</span>الإعدادات<span class="tag">قريباً</span></a>
+      <a class="soon"><span class="nic">ق</span>قوالب واتساب<span class="tag">قريباً</span></a>
+      <a class="soon"><span class="nic">ن</span>نوّال البوت<span class="tag">قريباً</span></a>
+    </div>
+    <div class="sidefoot"><button class="themebtn" onclick="toggleTheme()" id="themebtn">الوضع الداكن</button></div>
+  </div>
+  <div class="main">
+    <div class="pagehead">
+      <h2>جهات الاتصال</h2>
+      <div class="searchbox"><input id="q" placeholder="بحث بالاسم أو الجوال …"></div>
+      <button class="btn ghost" id="filterbtn">تصفية ▾</button>
+      <div class="ddwrap">
+        <button class="btn ghost" id="actsbtn" disabled>إجراءات ▾</button>
+        <div class="ddmenu" id="actsmenu">
+          <button data-act="assign">👤 تعيين المحادثة لأدمن</button>
+          <button data-act="tag">🏷 إضافة وسم</button>
+          <button data-act="field">🧩 تعيين حقل مخصص</button>
+          <button data-act="export">⬇ تصدير البيانات</button>
+          <button data-act="import">⬆ استيراد جهات اتصال</button>
+          <button data-act="more">⋯ خيارات إضافية <span class="sub">▸</span></button>
+          <button data-act="delete" class="danger">🗑 حذف العميل</button>
+        </div>
+      </div>
+      <button class="btn" id="addbtn">+ إضافة جديد</button>
+    </div>
+    <div class="selbar" id="selbar"><span id="selcount"></span><button class="btn ghost" id="clearSel" style="padding:4px 10px;font-size:11px;">إلغاء التحديد</button></div>
+    <div class="filterpanel" id="fpanel">
+      <div class="fh">جهات الاتصال التي تطابق <b>كل</b> الشروط التالية:</div>
+      <div id="conds"></div>
+      <button class="addcond" id="addcond">+ شرط</button>
+    </div>
+    <div class="tblwrap">
+      <table class="tbl">
+        <thead><tr>
+          <th style="width:34px"><input type="checkbox" id="checkall"></th>
+          <th>الاسم</th><th>المصدر</th><th>الوسوم</th><th>معيّن إلى</th><th>آخر ظهور</th><th>التاريخ</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="tblfoot"><span id="total"></span><span style="margin-right:auto">صفحة 1 من 1</span></div>
+    </div>
+  </div>
+</div>
+<div class="cmodal" id="cmodal">
+  <div class="box">
+    <div class="t" id="cmt"></div>
+    <div id="cmb"></div>
+    <div class="row"><button class="btn ghost" id="cmcancel">إلغاء</button><button class="btn" id="cmok">تطبيق</button></div>
+  </div>
+</div>
+<input type="file" id="csvfile" accept=".csv,text/csv" style="display:none">
+<div class="toast" id="toast"></div>
+<script src="assets/contacts.js?v=1"></script>
+<script>
+function toggleTheme(){const d=!document.body.classList.contains('dark');document.body.classList.toggle('dark',d);document.getElementById('themebtn').textContent=d?'الوضع الفاتح':'الوضع الداكن';try{localStorage.setItem('ytheme',d?'dark':'light');}catch(e){}}
+try{if(localStorage.getItem('ytheme')==='dark'){document.body.classList.add('dark');document.getElementById('themebtn').textContent='الوضع الفاتح';}}catch(e){}
+</script>
+</body>
+</html>
