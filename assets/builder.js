@@ -536,3 +536,4 @@ try{const th=localStorage.getItem('ytheme');if(th==='dark')document.body.classLi
 
 load();
 render();
+try{$('zfit').click();}catch(e){}
