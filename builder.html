@@ -45,7 +45,8 @@ body{overflow:hidden;}
 .pitem .pd{font-size:9.5px;color:var(--faint);}
 .pal-hint{font-size:10px;color:var(--faint);line-height:1.7;margin-top:10px;padding:8px;background:var(--panel2);border-radius:10px;}
 /* الكانفس */
-.canvaswrap{flex:1;position:relative;overflow:hidden;background:var(--bg);cursor:default;background-image:radial-gradient(circle,var(--border) 1px,transparent 1px);background-size:26px 26px;}
+.canvaswrap{flex:1;position:relative;overflow:hidden;background:#eef0f6;cursor:default;}
+body.dark .canvaswrap{background:var(--bg);}
 .canvaswrap.panning{cursor:grabbing;}
 #canvas{position:absolute;top:0;left:0;transform-origin:0 0;}
 #edges{position:absolute;top:0;left:0;overflow:visible;pointer-events:none;}
@@ -56,23 +57,27 @@ body{overflow:hidden;}
 .minimap{position:absolute;bottom:16px;right:16px;width:150px;height:100px;background:var(--panel);border:1px solid var(--border);border-radius:12px;z-index:4;overflow:hidden;box-shadow:var(--shadow);cursor:pointer;}
 .minimap .mn{position:absolute;background:var(--accent);opacity:.6;border-radius:2px;}
 .minimap .mview{position:absolute;border:1.5px solid var(--accent);border-radius:3px;box-sizing:border-box;}
-.bub2{background:var(--panel2);border-radius:12px;padding:8px 10px;margin-bottom:6px;}
+.bub2{background:#f0f2f5;border-radius:10px;padding:8px 10px;margin-bottom:6px;}
+body.dark .bub2{background:var(--panel2);}
 .zoombar button{width:34px;height:34px;border-radius:10px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:15px;cursor:pointer;font-family:inherit;box-shadow:var(--shadow);}
 .zoombar button:hover{border-color:var(--accent);}
 /* العقدة */
-.node{position:absolute;width:248px;background:var(--panel);border:none;border-radius:15px;box-shadow:0 1px 5px rgba(0,0,0,.15);cursor:grab;transition:box-shadow .15s;user-select:none;}
+.node{position:absolute;width:260px;background:#fff;border:none;border-radius:15px;box-shadow:0 1px 5px rgba(0,0,0,.15);cursor:grab;transition:box-shadow .15s;user-select:none;}
+body.dark .node{background:var(--panel);}
 .node:active{cursor:grabbing;}
 .node:hover{box-shadow:0 4px 14px rgba(0,0,0,.18);}
 .node.sel{box-shadow:0 0 0 2.5px var(--accent),0 1px 5px rgba(0,0,0,.15);}
-.node .nhead{display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 12px 3px;position:relative;}
+.node .nhead{display:flex;align-items:center;justify-content:flex-start;gap:8px;padding:10px 12px 6px;position:relative;direction:ltr;}
 .node .ni{width:auto;height:auto;background:none!important;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
-.node .nt{font-size:16.5px;font-weight:800;color:var(--muted);}
+.node .nt{font-size:15px;font-weight:800;color:var(--text);}
 .node .ndel{position:absolute;top:7px;left:9px;background:none;border:none;color:var(--faint);font-size:13px;cursor:pointer;padding:2px 4px;border-radius:6px;}
 .node .ndel:hover{color:#c0392b;background:var(--panel2);}
 .node .nbody{padding:6px 14px 10px;font-size:14px;line-height:1.55;color:var(--text);word-break:break-word;}
 .node .nbody .dim{color:var(--faint);}
-.node .opt{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;background:var(--panel2);border-radius:8px;padding:5px 10px;margin-top:6px;position:relative;}
-.node .opt .odot{width:9px;height:9px;border-radius:50%;background:var(--accent2);flex-shrink:0;}
+.node .opt{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;padding:3px 0 3px 7px;margin:3px 0 0 -14px;position:relative;direction:ltr;}
+.node .opt .odot{width:8px;height:8px;border-radius:50%;border:2.2px solid var(--accent2);background:#fff;flex-shrink:0;margin-left:-7px;}
+body.dark .node .opt .odot{background:var(--panel);}
+.node.hasouts .port.out{display:none;}
 .port{position:absolute;width:14px;height:14px;border-radius:50%;background:var(--accent);border:2.5px solid var(--panel);cursor:crosshair;z-index:3;transition:transform .1s;}
 .port:hover{transform:scale(1.35);}
 .port.out{left:-8px;top:50%;margin-top:-7px;}
@@ -156,6 +161,6 @@ body{overflow:hidden;}
   </div>
 </div>
 <div class="toast" id="toast"></div>
-<script src="assets/builder.js?v=17"></script>
+<script src="assets/builder.js?v=18"></script>
 </body>
 </html>

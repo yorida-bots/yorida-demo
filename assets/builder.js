@@ -142,11 +142,8 @@ function outlets(n){
 function nodeEl(n){return document.querySelector(`.node[data-id="${n.id}"]`);}
 function portPos(n,o){
  const el=nodeEl(n);if(!el)return{x:n.x,y:n.y+40};
- const outs=outlets(n);
- if(!outs.length)return{x:n.x,y:n.y+el.offsetHeight/2};
- if(outs.length<=1)return{x:n.x,y:n.y+el.offsetHeight/2};
- const chip=el.querySelector(`.opt[data-o="${o}"]`);
- if(chip){const ny=n.y+chip.offsetTop+chip.offsetHeight/2;return{x:n.x,y:ny};}
+ const chip=el.querySelector(`.opt[data-o="${o}"]`)||el.querySelector('.opt.cont');
+ if(chip)return{x:n.x,y:n.y+chip.offsetTop+chip.offsetHeight/2};
  return{x:n.x,y:n.y+el.offsetHeight/2};
 }
 function inPos(n){const el=nodeEl(n);return{x:n.x+(el?el.offsetWidth:230),y:n.y+(el?el.offsetHeight/2:40)};}
@@ -201,12 +198,14 @@ function render(){
   let opts='';
   if(n.type==='buttons')opts=(n.d.options||[]).map((op,i)=>{const ic=op.t==='url'?' 🔗':op.t==='phone'?' 📞':'';return `<div class="opt" data-o="${i}"><span class="odot"></span>${esc(op.label||'')}${ic}</div>`;}).join('');
   if(n.type==='list')opts=(n.d.options||[]).map((op,i)=>`<div class="opt" data-o="${i}"><span class="odot"></span>${esc(op)}</div>`).join('');
-  if(n.type==='condition')opts=`<div class="opt" data-o="0"><span class="odot" style="background:#2e8a70"></span>نعم</div><div class="opt" data-o="1"><span class="odot" style="background:#dc2626"></span>لا</div>`;
-  if(n.type==='api')opts=`<div class="opt" data-o="0"><span class="odot" style="background:#2e8a70"></span>نجاح</div><div class="opt" data-o="1"><span class="odot" style="background:#dc2626"></span>فشل</div>`;
-  if(n.type==='split')opts=(n.d.options||[]).map((op,i)=>`<div class="opt" data-o="${i}"><span class="odot" style="background:#94a3b8"></span>${esc(op)}</div>`).join('');
+  if(n.type==='condition')opts=`<div class="opt" data-o="0"><span class="odot" style="border-color:#2e8a70"></span>نعم</div><div class="opt" data-o="1"><span class="odot" style="border-color:#dc2626"></span>لا</div>`;
+  if(n.type==='api')opts=`<div class="opt" data-o="0"><span class="odot" style="border-color:#2e8a70"></span>نجاح</div><div class="opt" data-o="1"><span class="odot" style="border-color:#dc2626"></span>فشل</div>`;
+  if(n.type==='split')opts=(n.d.options||[]).map((op,i)=>`<div class="opt" data-o="${i}"><span class="odot" style="border-color:#94a3b8"></span>${esc(op)}</div>`).join('');
+  if(!opts&&['msg','image','video','doc','template','question','delay','assign','tag','setfield','notify','followup','sheets','email','startflow'].includes(n.type))opts=`<div class="opt cont" data-o="-1"><span class="odot" style="border-color:#94a3b8"></span><span>متابعة</span></div>`;
   const wErr=rulesFor(n).filter(r=>r.lvl==='err');
   if(wErr.length)el.classList.add('warn');
-  el.innerHTML=`<div class="nhead"><span class="ni" style="color:${T.c}">${T.i}</span><span class="nt">${T.n}</span>${wErr.length?`<span class="wbadge" title="${esc(wErr.map(x=>x.m).join(' / '))}">⚠${wErr.length}</span>`:''}<button class="ndel" title="حذف البلوك">✕</button></div><div class="nbody">${preview(n)}${opts}</div>`;
+  el.innerHTML=`<div class="nhead" style="border-bottom:2.5px solid ${T.c}"><span class="ni" style="color:${T.c}">${T.i}</span><span class="nt">${T.n}</span>${wErr.length?`<span class="wbadge" title="${esc(wErr.map(x=>x.m).join(' / '))}">⚠${wErr.length}</span>`:''}<button class="ndel" title="حذف البلوك">✕</button></div><div class="nbody">${preview(n)}${opts}</div>`;
+  if(opts)el.classList.add('hasouts');
   if(n.type!=='start'&&n.type!=='note'){const p=document.createElement('div');p.className='port in';el.appendChild(p);}
   if(n.type!=='end'&&n.type!=='note'){const p=document.createElement('div');p.className='port out';p.dataset.id=n.id;el.appendChild(p);}
   el.querySelector('.ndel').onclick=ev=>{ev.stopPropagation();delNode(n.id);};
@@ -246,33 +245,20 @@ function drawEdges(temp){
 /* توجيه زوايا قائمة: خط مستقيم في نفس الصف، خروج سفلي لفرع «لا»، حارة علوية للخطوط الطويلة */
 function routeFor(a,b,e){
  const elA=nodeEl(a),elB=nodeEl(b);
- const aw=elA?elA.offsetWidth:230,ah=elA?elA.offsetHeight:90;
- const bw=elB?elB.offsetWidth:230,bh=elB?elB.offsetHeight:90;
- const dy=b.y-a.y;
+ const aw=elA?elA.offsetWidth:260,ah=elA?elA.offsetHeight:90;
+ const bw=elB?elB.offsetWidth:260,bh=elB?elB.offsetHeight:90;
  let p1={x:a.x,y:a.y+ah/2};
  if(e.o!=null){const chip=elA&&elA.querySelector(`.opt[data-o="${e.o}"]`);if(chip)p1={x:a.x,y:a.y+chip.offsetTop+chip.offsetHeight/2};}
+ else{const cont=elA&&elA.querySelector('.opt.cont');if(cont)p1={x:a.x,y:a.y+cont.offsetTop+cont.offsetHeight/2};}
  if(a.type==='condition'&&e.o===1){
-  const s={x:a.x+aw/2,y:a.y+ah},t={x:b.x+bw/2,y:b.y};
-  if(Math.abs(s.x-t.x)<8)return{d:`M ${s.x} ${s.y} L ${t.x} ${t.y}`,label:{x:s.x+18,y:(s.y+t.y)/2}};
-  const midY=(s.y+t.y)/2;
-  return{d:`M ${s.x} ${s.y} L ${s.x} ${midY} L ${t.x} ${midY} L ${t.x} ${t.y}`,label:{x:s.x+18,y:s.y+22}};
+  const s2={x:a.x+aw/2,y:a.y+ah},t={x:b.x+bw/2,y:b.y};
+  const k=Math.max(46,Math.abs(t.y-s2.y)/2);
+  return{d:`M ${s2.x} ${s2.y} C ${s2.x} ${s2.y+k}, ${t.x} ${t.y-k}, ${t.x} ${t.y}`,label:{x:s2.x+18,y:s2.y+24}};
  }
- if(Math.abs(dy)<70){
-  const gap=p1.x-(b.x+bw);
-  if(gap>420){
-   const lane=Math.min(a.y,b.y)-46-((e.o||0)*20);
-   const t={x:b.x+bw/2,y:b.y};
-   return{d:`M ${p1.x} ${p1.y} L ${p1.x-26} ${p1.y} L ${p1.x-26} ${lane} L ${t.x} ${lane} L ${t.x} ${t.y}`,label:{x:p1.x-38,y:p1.y-9}};
-  }
-  const t={x:b.x+bw,y:b.y+bh/2};
-  if(Math.abs(p1.y-t.y)<6)return{d:`M ${p1.x} ${p1.y} L ${t.x} ${t.y}`,label:{x:(p1.x+t.x)/2,y:p1.y-11}};
-  const midX=(p1.x+t.x)/2;
-  return{d:`M ${p1.x} ${p1.y} L ${midX} ${p1.y} L ${midX} ${t.y} L ${t.x} ${t.y}`,label:{x:p1.x-16,y:p1.y-11}};
+ const t={x:b.x+bw,y:b.y+bh/2};
+ const k=Math.max(50,Math.abs(p1.x-t.x)/2);
+ return{d:`M ${p1.x} ${p1.y} C ${p1.x-k} ${p1.y}, ${t.x+k} ${t.y}, ${t.x} ${t.y}`,label:{x:(p1.x+t.x)/2,y:Math.min(p1.y,t.y)-10}};
  }
- const s={x:a.x+aw/2,y:a.y+ah},t={x:b.x+bw/2,y:b.y};
- const midY=(s.y+t.y)/2;
- return{d:`M ${s.x} ${s.y} L ${s.x} ${midY} L ${t.x} ${midY} L ${t.x} ${t.y}`,label:{x:s.x+16,y:s.y+20}};
-}
 function mkPath(r,edge){
  const ns='http://www.w3.org/2000/svg';
  const g=document.createElementNS(ns,'g');
@@ -307,9 +293,15 @@ function startNodeDrag(ev,n,el){
 }
 /* سحب ربط من منفذ */
 document.addEventListener('pointerdown',ev=>{
- if(!ev.target.classList||!ev.target.classList.contains('port')||!ev.target.classList.contains('out'))return;
+ if(!ev.target.classList)return;
+ const isPort=ev.target.classList.contains('port')&&ev.target.classList.contains('out');
+ const isDot=ev.target.classList.contains('odot');
+ if(!isPort&&!isDot)return;
  ev.preventDefault();ev.stopPropagation();
- const fromId=ev.target.dataset.id,from=flow.nodes.find(x=>x.id===fromId);
+ const holderN=ev.target.closest('.node');
+ const fromId=isPort?ev.target.dataset.id:(holderN&&holderN.dataset.id);
+ if(!fromId)return;
+ const from=flow.nodes.find(x=>x.id===fromId);
  const chip=ev.target.closest('.opt');const o=chip?+chip.dataset.o:null;
  const ns='http://www.w3.org/2000/svg';
  const temp=document.createElementNS(ns,'g');const tp=document.createElementNS(ns,'path');
@@ -471,7 +463,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){const p=$('editpane
   apply();
  };
  apply();
- setTimeout(()=>$('zfit').click(),60);
+ setTimeout(()=>{
+  const r=cw.getBoundingClientRect();
+  const first=flow.nodes[0];if(!first)return;
+  scale=0.85;panX=r.width*0.60-first.x*scale;panY=r.height/2-(first.y+60)*scale;
+  apply();
+ },60);
 })();
 
 /* اللوحة الجانبية */
