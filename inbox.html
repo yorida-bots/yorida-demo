@@ -6,14 +6,14 @@
 <title>يوريدا — المحادثات</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=6">
+<link rel="stylesheet" href="assets/style.css?v=7">
 <style>
 html,body{height:100%;overflow:hidden;}
 /* شريط علوي للجوال */
 .mtop{display:none;}
 .shell{display:flex;position:fixed;inset:0;}
 /* القائمة */
-.lpane{width:340px;background:var(--panel);border-left:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;}
+.lpane{width:384px;background:var(--panel);border-left:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;}
 .lhead{padding:18px 18px 12px;}
 .lhead .t{display:flex;align-items:center;gap:9px;}
 .lhead h1{font-size:17px;font-weight:800;}
@@ -164,8 +164,9 @@ body.dark .note .nh{color:#d8b36a;}
 .keditrow.open{display:flex;}
 .keditrow input{flex:1;background:var(--panel2);border:1px solid var(--accent);border-radius:10px;padding:7px 10px;font-size:12.5px;color:var(--text);outline:none;font-family:inherit;text-align:center;font-weight:700;}
 .keditrow button{background:var(--accent);color:#fff;border:none;border-radius:10px;padding:7px 13px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit;}
-.chans{display:flex;gap:5px;padding:10px 18px 0;flex-wrap:wrap;}
-.chans button{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;padding:5px 11px;border-radius:99px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-family:inherit;transition:all .15s;}
+.chans{display:flex;gap:4px;padding:10px 14px 0;flex-wrap:nowrap;}
+.chans button{display:flex;align-items:center;justify-content:center;gap:5px;flex:1;min-width:0;white-space:nowrap;font-size:10px;font-weight:700;padding:5px 8px;border-radius:99px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-family:inherit;transition:all .15s;}
+.chans button svg{flex-shrink:0;}
 .chans button.on{background:var(--panel2);border-color:var(--accent);color:var(--accent-softtext);}
 .chans .cdot{width:8px;height:8px;border-radius:50%;display:inline-block;}
 </style>
@@ -185,10 +186,10 @@ body.dark .note .nh{color:#d8b36a;}
       <div class="searchbox"><span class="sic">⌕</span><input id="q" placeholder="ابحث باسم عميل أو رقم بلاغ..."></div>
     </div>
     <div class="chans" id="chans">
-      <button data-ch="all" class="on">جميع القنوات</button>
-      <button data-ch="wa"><span class="cdot" style="background:#25d366;"></span>واتساب</button>
-      <button data-ch="ig"><span class="cdot" style="background:#e1306c;"></span>إنستغرام</button>
-      <button data-ch="ms"><span class="cdot" style="background:#0084ff;"></span>ماسنجر</button>
+      <button data-ch="all" class="on" style="flex:1.25;"><svg viewBox="0 0 24 24" width="13" height="13"><circle cx="5.5" cy="12" r="3.2" fill="#25d366"/><circle cx="12" cy="12" r="3.2" fill="#d62976"/><circle cx="18.5" cy="12" r="3.2" fill="#0084ff"/></svg>الكل</button>
+      <button data-ch="wa"><svg viewBox="0 0 24 24" width="13" height="13"><circle cx="12" cy="12" r="10" fill="#25d366"/><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" fill="#fff" transform="translate(1.2,0.2) scale(0.9)"/></svg>واتساب</button>
+      <button data-ch="ig"><svg viewBox="0 0 24 24" width="13" height="13"><defs><linearGradient id="igg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".5" stop-color="#d62976"/><stop offset="1" stop-color="#962fbf"/></linearGradient></defs><rect x="2" y="2" width="20" height="20" rx="5.5" fill="url(#igg)"/><circle cx="12" cy="12" r="4.4" fill="none" stroke="#fff" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.5" fill="#fff"/></svg>إنستغرام</button>
+      <button data-ch="ms"><svg viewBox="0 0 24 24" width="13" height="13"><circle cx="12" cy="12" r="10" fill="#0084ff"/><path d="M13.4 4.5L7 13h3.6L9.6 19.5 17 10.5h-3.7l2.6-6z" fill="#fff" transform="translate(0.4,0)"/></svg>ماسنجر</button>
     </div>
     <div class="tabs" id="tabs">
       <button data-f="all" class="on">الكل</button>
