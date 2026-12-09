@@ -6,12 +6,12 @@
 <title>يوريدا — المحادثات</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=5">
+<link rel="stylesheet" href="assets/style.css?v=6">
 <style>
 html,body{height:100%;overflow:hidden;}
 /* شريط علوي للجوال */
 .mtop{display:none;}
-.shell{display:flex;height:100vh;}
+.shell{display:flex;position:fixed;inset:0;}
 /* القائمة */
 .lpane{width:340px;background:var(--panel);border-left:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;}
 .lhead{padding:18px 18px 12px;}
@@ -133,7 +133,7 @@ body.dark .note .nh{color:#d8b36a;}
   .mtop .links{margin-right:auto;display:flex;gap:6px;}
   .mtop .links a{font-size:11.5px;font-weight:700;color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:10px;}
   .mtop .links a.on{background:var(--accent-soft);color:var(--accent-softtext);}
-  .shell{height:calc(100vh - 57px);}
+  .shell{position:static;height:calc(100vh - 57px);}
   .lpane{width:100%;border:none;}
   .cpane{display:none;position:fixed;inset:0;z-index:20;background:var(--bg);}
   .cpane.mob{display:flex;}
@@ -249,6 +249,6 @@ body.dark .note .nh{color:#d8b36a;}
     </div>
   </div>
 </div>
-<script src="assets/inbox.js?v=3"></script>
+<script src="assets/inbox.js?v=4"></script>
 </body>
 </html>
