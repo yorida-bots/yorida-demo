@@ -471,12 +471,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){const p=$('editpane
   apply();
  };
  apply();
- setTimeout(()=>{
-  const r=cw.getBoundingClientRect();
-  const first=flow.nodes[0];
-  scale=1;panX=r.width-first.x-280;panY=Math.max(60,r.height/2-first.y-80);
-  apply();
- },60);
+ setTimeout(()=>$('zfit').click(),60);
 })();
 
 /* اللوحة الجانبية */
@@ -536,4 +531,3 @@ try{const th=localStorage.getItem('ytheme');if(th==='dark')document.body.classLi
 
 load();
 render();
-try{$('zfit').click();}catch(e){}
