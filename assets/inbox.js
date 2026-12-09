@@ -69,7 +69,7 @@ function renderList(q=''){
  if(filter==='unread')L=L.filter(c=>c.unread>0);
  if(filter==='pending')L=L.filter(c=>c.status==='pending');
  if(filter==='solved')L=L.filter(c=>c.status==='solved');
- if(q){const qd=q.replace(/[^0-9+]/g,'');L=L.filter(c=>c.name.includes(q)||c.last.includes(q)||(qd&&c.card.some(r=>r[0]==='الجوال'&&r[1].replace(/[^0-9+]/g,'').includes(qd))));}
+ if(q){const qd=q.replace(/[^0-9+]/g,'');L=L.filter(c=>c.name.includes(q)||c.last.includes(q)||(qd&&(c.card||[]).some(r=>r[0]==='الجوال'&&r[1].replace(/[^0-9+]/g,'').includes(qd))));}
  $('convs').innerHTML=L.map(c=>`<div class="conv ${c.unread?'un':''} ${c.id===cur?'on':''}" data-id="${c.id}">
    <div class="avt" style="${avStyle(c.id)}">${esc(initials(c.name))}<span class="chan" style="background:${CH[c.ch].c};">${CH[c.ch].g}</span></div>
    <div class="cinfo">
