@@ -14,12 +14,7 @@ body.dark{
 }
 body{background:var(--bg);color:var(--text);transition:background .25s,color .25s;min-height:100vh;}
 /* تصغير متناسق للشاشات المكتبية */
-@media(min-width:1024px){
-  body{zoom:.87;}
-  .shell{height:114.95vh;}
-  .layout{min-height:114.95vh;}
-  .login-wrap{min-height:114.95vh;}
-}
+@media(min-width:1024px){html{zoom:.87;}}
 
 /* الشعار */
 .brand{display:flex;align-items:center;gap:10px;}
