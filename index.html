@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>يوريدا — تسجيل الدخول</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="login-wrap">
+  <div class="login-card">
+    <div class="brand">
+      <div class="mark"><div class="bub"></div></div>
+      <div><div class="bname">يوريدا</div><div class="bsub">بوتات واتساب لمنشأتك</div></div>
+    </div>
+    <div class="ltitle">تسجيل الدخول</div>
+    <div class="lsub">أهلاً بعودتك. أدخل بياناتك للمتابعة إلى لوحة التحكم.</div>
+    <div class="lfield">
+      <label>رقم الجوال</label>
+      <input type="tel" placeholder="05xxxxxxxx" dir="ltr" style="text-align:right">
+    </div>
+    <div class="lfield">
+      <label>رمز PIN</label>
+      <input type="password" placeholder="••••" dir="ltr" style="text-align:right">
+    </div>
+    <a class="lbtn" href="dashboard.html">دخول</a>
+    <div class="lnote">نسخة تجريبية للمعاينة — كل البيانات وهمية.</div>
+    <button class="ltheme" onclick="toggleTheme()">تبديل الوضع الداكن</button>
+  </div>
+</div>
+<script>
+function applyTheme(d){document.body.classList.toggle('dark',d);}
+function toggleTheme(){const d=!document.body.classList.contains('dark');applyTheme(d);try{localStorage.setItem('theme',d?'dark':'light');}catch(e){}}
+try{applyTheme(localStorage.getItem('theme')==='dark');}catch(e){}
+</script>
+</body>
+</html>

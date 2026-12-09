@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>يوريدا — الرئيسية</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="topbar">
+  <div class="brand"><div class="mark" style="width:30px;height:30px;border-radius:9px;"><div class="bub" style="width:13px;height:10px;"></div></div><div class="bname" style="font-size:15px;">يوريدا</div></div>
+  <div class="links"><a href="dashboard.html" class="on">الرئيسية</a><a href="inbox.html">المحادثات</a></div>
+</div>
+<div class="layout">
+  <div class="sidebar">
+    <div class="brand">
+      <div class="mark"><div class="bub"></div></div>
+      <div><div class="bname">يوريدا</div><div class="bsub">بوتات واتساب لمنشأتك</div></div>
+    </div>
+    <div class="nav">
+      <a href="dashboard.html" class="on"><span class="nic">ر</span>الرئيسية</a>
+      <a href="inbox.html"><span class="nic">م</span>المحادثات<span class="tag">2 جديدة</span></a>
+      <a class="soon"><span class="nic">ع</span>جهات الاتصال<span class="tag">قريباً</span></a>
+      <a class="soon"><span class="nic">ق</span>القوالب<span class="tag">قريباً</span></a>
+      <a class="soon"><span class="nic">ب</span>البث<span class="tag">قريباً</span></a>
+      <a class="soon"><span class="nic">ف</span>الفلوهات<span class="tag">قريباً</span></a>
+    </div>
+    <div class="sidefoot"><button class="themebtn" onclick="toggleTheme()" id="themebtn">الوضع الداكن</button></div>
+  </div>
+  <div class="main">
+    <div class="greet">مساء الخير</div>
+    <div class="greet-sub">هذا ملخص اليوم في منصتك. كل الأرقام تجريبية للمعاينة.</div>
+    <div class="stats">
+      <div class="stat"><div class="l">محادثات اليوم</div><div class="n">14</div><div class="d">+5 عن أمس</div></div>
+      <div class="stat"><div class="l">رسائل أرسلها البوت</div><div class="n">132</div><div class="d">86% من الردود آلياً</div></div>
+      <div class="stat"><div class="l">بانتظار ردك</div><div class="n">2</div><div class="d">أقدمها قبل 4 دقائق</div></div>
+      <div class="stat"><div class="l">قوالب معتمدة</div><div class="n">6</div><div class="d">آخر اعتماد قبل يومين</div></div>
+    </div>
+    <div class="panel">
+      <h3>أحدث المحادثات <a href="inbox.html">فتح صندوق الوارد ←</a></h3>
+      <a class="rowitem" href="inbox.html">
+        <div class="avt n">س</div>
+        <div class="ri-info"><div class="ri-name">سعود العنزي</div><div class="ri-sub">ومحتاج أعرف متى يوصل بالضبط</div></div>
+        <span class="chip">جديدة</span><span class="ri-time">14:04</span>
+      </a>
+      <a class="rowitem" href="inbox.html">
+        <div class="avt g">م</div>
+        <div class="ri-info"><div class="ri-name">أم محمد</div><div class="ri-sub">كم المبلغ المطلوب؟</div></div>
+        <span class="chip">جديدة</span><span class="ri-time">14:01</span>
+      </a>
+      <a class="rowitem" href="inbox.html">
+        <div class="avt">خ</div>
+        <div class="ri-info"><div class="ri-name">خالد الدوسري</div><div class="ri-sub">أبغى أغير موعد الحجز لبكرة</div></div>
+        <span class="ri-time">13:20</span>
+      </a>
+      <a class="rowitem" href="inbox.html">
+        <div class="avt p">ر</div>
+        <div class="ri-info"><div class="ri-name">ريم الشمري</div><div class="ri-sub">هل تغطون حي العارض؟</div></div>
+        <span class="ri-time">12:58</span>
+      </a>
+    </div>
+    <div class="panel">
+      <h3>نشاط البوت اليوم</h3>
+      <div class="rowitem"><div class="ri-info"><div class="ri-name">رحّب البوت بـ 9 عملاء جدد</div><div class="ri-sub">رسالة الترحيب التلقائية</div></div><span class="chip gray">تلقائي</span></div>
+      <div class="rowitem"><div class="ri-info"><div class="ri-name">جمع 5 بلاغات كاملة الحقول</div><div class="ri-sub">رقم البلاغ، الحي، الخدمة، الجوال، وزن السيارة، سنة الصنع</div></div><span class="chip gray">فلو البلاغات</span></div>
+      <div class="rowitem"><div class="ri-info"><div class="ri-name">حوّل محادثتين للموظفين</div><div class="ri-sub">عند طلب العميل أو تعذر الرد</div></div><span class="chip gray">تصعيد</span></div>
+    </div>
+  </div>
+</div>
+<script>
+function toggleTheme(){const d=!document.body.classList.contains('dark');document.body.classList.toggle('dark',d);document.getElementById('themebtn').textContent=d?'الوضع الفاتح':'الوضع الداكن';try{localStorage.setItem('theme',d?'dark':'light');}catch(e){}}
+try{if(localStorage.getItem('theme')==='dark'){document.body.classList.add('dark');document.getElementById('themebtn').textContent='الوضع الفاتح';}}catch(e){}
+</script>
+</body>
+</html>

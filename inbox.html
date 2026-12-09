@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>يوريدا — المحادثات</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Noto Sans Arabic','Segoe UI',Tahoma,sans-serif;}
+:root{
+  --bg:#f3f1ec; --panel:#fbfaf7; --panel2:#f1ede5; --border:#e7e3da;
+  --text:#1c2420; --muted:#8b918c; --faint:#abafa9;
+  --accent:#1b6b58; --accent-soft:#dcefe8; --accent-softtext:#4e7a6c;
+  --in-bubble:#ffffff; --shadow:0 1px 3px rgba(28,36,32,.05);
+}
+body.dark{
+  --bg:#17120f; --panel:#1e1815; --panel2:#282119; --border:#2e2620;
+  --text:#e8e2d9; --muted:#9a9188; --faint:#7d746a;
+  --accent:#5aa58f; --accent-soft:#3f6c5f; --accent-softtext:#a9cdc2;
+  --in-bubble:#2a2320; --shadow:none;
+}
+body{background:var(--bg);color:var(--text);transition:background .25s,color .25s;height:100vh;overflow:hidden;}
+.wrap{display:flex;height:100vh;}
+.list{width:300px;background:var(--panel);border-left:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;}
+.lhead{display:flex;align-items:center;justify-content:space-between;padding:20px 20px 14px;}
+.lhead h1{font-size:16px;font-weight:700;letter-spacing:-.2px;}
+.count{font-size:10.5px;background:var(--accent-soft);color:var(--accent-softtext);padding:3px 9px;border-radius:12px;font-weight:700;}
+.count:empty{display:none;}
+.search{margin:0 20px 12px;background:var(--panel2);border-radius:20px;padding:4px 16px;display:flex;gap:8px;align-items:center;}
+.search input{flex:1;border:none;background:transparent;color:var(--text);font-size:12.5px;padding:6px 0;outline:none;font-family:inherit;}
+.search input::placeholder{color:var(--faint);}
+.sq{color:var(--faint);font-size:12px;}
+.convs{overflow-y:auto;flex:1;}
+.conv{display:flex;gap:12px;padding:13px 20px;cursor:pointer;align-items:center;transition:background .15s;}
+.conv:hover{background:var(--panel2);}
+.conv.active{background:var(--panel2);}
+.avt{width:42px;height:42px;border-radius:50%;background:#d9d2c4;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+body.dark .avt{background:#4a3e35;color:#e8e2d9;}
+.avt.g{background:#7fa899;}.avt.p{background:#b39bc2;}.avt.n{background:#c8a48a;}
+body.dark .avt.g{background:#4f7a6c;}body.dark .avt.p{background:#6d5a7d;}body.dark .avt.n{background:#8a6a55;}
+.cinfo{flex:1;min-width:0;}
+.cname{font-size:14px;font-weight:600;}
+.cname b{color:var(--accent);}
+.clast{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px;line-height:1.5;}
+.conv.un .cname{font-weight:700;}
+.conv.un .clast{color:var(--text);}
+.cmeta{display:flex;flex-direction:column;align-items:center;gap:6px;flex-shrink:0;}
+.ctime{font-size:10.5px;color:var(--faint);}
+.conv.un .ctime{color:var(--accent);font-weight:700;}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent);}
+.result-label{padding:6px 20px;font-size:11px;color:var(--faint);}
+.chat{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--bg);}
+.chead{background:var(--panel);border-bottom:1px solid var(--border);padding:14px 22px;display:flex;align-items:center;gap:12px;}
+.chead .avt{width:38px;height:38px;font-size:14px;}
+.chead .nm{font-size:14.5px;font-weight:700;white-space:nowrap;}
+.chead .st{font-size:11.5px;color:var(--accent-softtext);margin-top:2px;display:flex;align-items:center;gap:5px;}
+.stdot{width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block;}
+.themebtn{width:auto !important;flex-shrink:0;margin-right:auto;font-size:11.5px;color:var(--muted);border:1px solid var(--border);border-radius:18px;padding:6px 14px;background:transparent;cursor:pointer;transition:background .15s;font-family:inherit;}
+.themebtn:hover{background:var(--panel2);}
+.back{width:9px;height:9px;border-top:2px solid var(--muted);border-right:2px solid var(--muted);transform:rotate(45deg);margin-left:2px;display:none;cursor:pointer;flex-shrink:0;}
+.msgs{flex:1;padding:26px 30px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;}
+.day{align-self:center;font-size:11px;color:var(--muted);background:var(--panel2);padding:4px 14px;border-radius:20px;margin-bottom:4px;}
+.m{max-width:62%;padding:11px 15px;border-radius:16px;font-size:13.5px;line-height:1.9;box-shadow:var(--shadow);animation:up .35s ease both;}
+.m .t{display:block;font-size:10.5px;color:var(--faint);margin-top:4px;text-align:left;}
+.in{background:var(--in-bubble);border:1px solid var(--border);align-self:flex-end;border-bottom-left-radius:5px;}
+.out{background:var(--accent-soft);align-self:flex-start;border-bottom-right-radius:5px;}
+.out .t{color:var(--accent-softtext);}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.inputbar{background:var(--panel);border-top:1px solid var(--border);padding:14px 22px;display:flex;gap:10px;align-items:center;}
+.inputbar .field{flex:1;background:var(--panel2);border-radius:24px;padding:11px 20px;border:none;outline:none;color:var(--text);font-size:13px;font-family:inherit;}
+.inputbar .field::placeholder{color:var(--faint);}
+.inputbar .send{background:var(--accent);color:#fff;font-weight:700;font-size:13px;padding:11px 24px;border-radius:24px;border:none;cursor:pointer;font-family:inherit;}
+body.dark .inputbar .send{color:#101c18;}
+.card{width:290px;background:var(--panel);border-right:1px solid var(--border);padding:22px;flex-shrink:0;overflow:auto;}
+.card h2{font-size:11.5px;font-weight:700;color:var(--accent-softtext);margin-bottom:12px;letter-spacing:.3px;}
+.crow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--panel2);font-size:13px;gap:10px;}
+.crow:last-of-type{border-bottom:none;}
+.crow .k{color:var(--muted);font-size:12px;flex-shrink:0;}
+.crow .v{font-weight:600;font-size:12.5px;text-align:left;}
+.photos{display:flex;gap:8px;margin-top:12px;}
+.ph{flex:1;height:56px;border-radius:12px;background:var(--panel2);border:1px dashed var(--border);display:flex;align-items:center;justify-content:center;font-size:10.5px;color:var(--muted);font-weight:600;}
+.mcard{background:var(--panel);border:1px solid var(--border);border-radius:18px;margin:14px 16px 0;padding:16px 18px;box-shadow:var(--shadow);display:none;}
+.mcard h2{font-size:11.5px;font-weight:700;color:var(--accent-softtext);margin-bottom:8px;cursor:pointer;}
+.mcard .body{display:none;}
+.mcard.open .body{display:block;}
+.empt{flex:1;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:40px;text-align:center;}
+.eic{width:76px;height:76px;border-radius:50%;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;margin-bottom:6px;}
+.bub{width:30px;height:22px;border-radius:9px;background:var(--accent);position:relative;}
+.bub:after{content:'';position:absolute;bottom:-6px;right:7px;width:0;height:0;border:6px solid transparent;border-top-color:var(--accent);border-right-color:var(--accent);}
+.empt .t1{font-size:15px;font-weight:700;}
+.empt .t2{font-size:12.5px;color:var(--muted);line-height:1.9;}
+.skrow{display:flex;gap:12px;padding:14px 20px;align-items:center;}
+.skc{width:42px;height:42px;border-radius:50%;background:var(--panel2);flex-shrink:0;animation:sh 1.2s ease infinite;}
+.skls{flex:1;}
+.skl{height:11px;border-radius:6px;background:var(--panel2);margin:7px 0;animation:sh 1.2s ease infinite;}
+.skl.w60{width:60%;}.skl.w85{width:85%;}.skl.w40{width:40%;}
+@keyframes sh{0%,100%{opacity:1}50%{opacity:.45}}
+@media(max-width:899px){
+  .list{width:100%;border-left:none;}
+  .card{display:none;}
+  .mcard{display:block;margin-bottom:4px;}
+  .m{max-width:82%;}
+  .msgs{padding:18px 16px;}
+  .back{display:block;}
+  body.chat-open .list{display:none;}
+  body:not(.chat-open) .chat{display:none;}
+}
+
+.rail{width:64px;background:var(--panel);border-left:1px solid var(--border);display:flex;flex-direction:column;align-items:center;padding:14px 0;gap:8px;flex-shrink:0;}
+.rail .mark{width:36px;height:36px;border-radius:11px;margin-bottom:10px;}
+.rail a.rlink{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--muted);text-decoration:none;font-size:13px;font-weight:700;transition:background .15s;}
+.rail a.rlink:hover{background:var(--panel2);}
+.rail a.rlink.on{background:var(--accent-soft);color:var(--accent-softtext);}
+@media(max-width:899px){.rail{display:none;}}
+@media(min-width:900px){.mcard{display:none !important;}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand"><div class="mark" style="width:30px;height:30px;border-radius:9px;"><div class="bub" style="width:13px;height:10px;"></div></div><div class="bname" style="font-size:15px;">يوريدا</div></div>
+  <div class="links"><a href="dashboard.html">الرئيسية</a><a href="inbox.html" class="on">المحادثات</a></div>
+</div>
+<div class="wrap">
+  <div class="rail">
+    <a class="mark" href="dashboard.html" style="text-decoration:none;"><div class="bub"></div></a>
+    <a class="rlink" href="dashboard.html" title="الرئيسية">ر</a>
+    <a class="rlink on" href="inbox.html" title="المحادثات">م</a>
+  </div>
+  <div class="list">
+    <div class="lhead"><h1>المحادثات</h1><span class="count" id="count"></span></div>
+    <div class="search"><span class="sq">⌕</span><input id="q" type="text" placeholder="ابحث عن عميل أو رقم بلاغ…"></div>
+    <div class="convs" id="convs">
+      <div class="skrow"><div class="skc"></div><div class="skls"><div class="skl w60"></div><div class="skl w85"></div></div></div>
+      <div class="skrow"><div class="skc"></div><div class="skls"><div class="skl w40"></div><div class="skl w85"></div></div></div>
+      <div class="skrow"><div class="skc"></div><div class="skls"><div class="skl w60"></div><div class="skl w85"></div></div></div>
+    </div>
+    <div class="empt" id="noresult">
+      <div class="eic"><div class="bub"></div></div>
+      <div class="t1">لا توجد نتائج</div>
+      <div class="t2">جرّب اسم عميل أو رقم بلاغ آخر</div>
+    </div>
+  </div>
+  <div class="chat">
+    <div class="chead">
+      <span class="back" id="back"></span>
+      <div class="avt" id="cavt">؟</div>
+      <div><div class="nm" id="cname"></div><div class="st" id="cstatus"></div></div>
+      <button class="themebtn" id="themebtn">الوضع الداكن</button>
+    </div>
+    <div class="mcard" id="mcard">
+      <h2 id="mcardh">بطاقة العميل <span style="float:left;font-weight:400;color:var(--faint);font-size:10px;">اضغط للعرض</span></h2>
+      <div class="body"><div id="mcardrows"></div><div class="photos" id="mphotos"></div></div>
+    </div>
+    <div class="msgs" id="msgs"></div>
+    <div class="inputbar">
+      <input class="field" id="field" type="text" placeholder="اكتب رداً…">
+      <button class="send" id="send">إرسال</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>بطاقة العميل</h2>
+    <div id="cardrows"></div>
+    <h2 style="margin-top:20px;" id="photosh">الصور المرفقة</h2>
+    <div class="photos" id="photos"></div>
+  </div>
+</div>
+<script>
+const SEED = {"contacts": [{"id": 1, "name": "سعود العنزي", "online": true, "card": [["رقم البلاغ", "CTC-1042", "ltr"], ["الحي", "الملقا"], ["الخدمة", "سطحة داخل الرياض"], ["الجوال", "0556 218 904", "ltr"], ["وزن السيارة", "خفيفة (سيدان)"], ["سنة الصنع", "2021"]], "photos": ["صورة السيارة", "الموقع", "الاستمارة"]}, {"id": 2, "name": "أم محمد", "online": false, "card": [["رقم البلاغ", "CTC-1041", "ltr"], ["الحي", "النرجس"], ["الخدمة", "سطحة داخل الرياض"], ["الجوال", "0504 772 318", "ltr"], ["وزن السيارة", "متوسطة (SUV)"], ["سنة الصنع", "2019"]], "photos": ["صورة السيارة", "الموقع"]}, {"id": 3, "name": "خالد الدوسري", "online": false, "card": [["رقم البلاغ", "CTC-1038", "ltr"], ["الحي", "حطين"], ["الخدمة", "سطحة خارج الرياض"], ["الجوال", "0551 930 466", "ltr"], ["وزن السيارة", "خفيفة (سيدان)"], ["سنة الصنع", "2023"]], "photos": ["صورة السيارة"]}, {"id": 4, "name": "ريم الشمري", "online": false, "card": [["رقم البلاغ", "CTC-1035", "ltr"], ["الحي", "العقيق"], ["الخدمة", "استفسار تغطية"], ["الجوال", "0567 114 802", "ltr"]], "photos": []}, {"id": 5, "name": "فهد المطيري", "online": false, "card": [["رقم البلاغ", "CTC-1029", "ltr"], ["الحي", "الياسمين"], ["الخدمة", "سطحة داخل الرياض"], ["الجوال", "0533 608 127", "ltr"], ["وزن السيارة", "ثقيلة (بيك اب)"], ["سنة الصنع", "2017"]], "photos": ["صورة السيارة", "الموقع"]}], "conversations": [{"id": 1, "contact_id": 1, "status": "open", "unread": 1, "messages": [{"dir": "in", "body": "السلام عليكم، حجزت عندكم اليوم الساعة ٢ والفني للحين ما وصل", "time": "14:02", "status": "read"}, {"dir": "out", "body": "وعليكم السلام، أعتذر منك. أتحقق من موقع الفني الحين وأرد عليك فوراً", "time": "14:03", "status": "read"}, {"dir": "in", "body": "طيب بسرعة لو سمحت، عندي مشوار", "time": "14:04", "status": "delivered"}]}, {"id": 2, "contact_id": 2, "status": "open", "unread": 2, "messages": [{"dir": "in", "body": "السلام عليكم", "time": "13:58", "status": "delivered"}, {"dir": "in", "body": "كم المبلغ المطلوب؟", "time": "14:01", "status": "delivered"}]}, {"id": 3, "contact_id": 3, "status": "open", "unread": 0, "messages": [{"dir": "in", "body": "أبغى أغير موعد الحجز لبكرة", "time": "13:19", "status": "read"}, {"dir": "out", "body": "تم، حجزك بكرة الساعة ١٠ صباحاً", "time": "13:20", "status": "read"}]}, {"id": 4, "contact_id": 4, "status": "open", "unread": 0, "messages": [{"dir": "in", "body": "هل تغطون حي العارض؟", "time": "12:58", "status": "read"}]}, {"id": 5, "contact_id": 5, "status": "closed", "unread": 0, "messages": [{"dir": "out", "body": "وصل الفني لموقعك، بالتوفيق", "time": "11:40", "status": "read"}, {"dir": "in", "body": "شكراً لكم، وصل الفني", "time": "11:45", "status": "read"}]}]};
+const DB = JSON.parse(JSON.stringify(SEED));
+function nowTime(){const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+async function api(path, opts){
+  if (path === '/api/conversations') {
+    return DB.conversations.map(c => {
+      const contact = DB.contacts.find(x => x.id === c.contact_id);
+      const last = c.messages[c.messages.length - 1];
+      return { id: c.id, name: contact.name, online: !!contact.online,
+        time: last ? last.time : '', unread: c.unread, last: last ? last.body : '', status: c.status };
+    }).sort((a, b) => b.time.localeCompare(a.time));
+  }
+  let m = path.match(/^\/api\/conversations\/(\d+)$/);
+  if (m && !opts) {
+    const c = DB.conversations.find(x => x.id === +m[1]);
+    c.unread = 0;
+    return { id: c.id, status: c.status, messages: c.messages, contact: DB.contacts.find(x => x.id === c.contact_id) };
+  }
+  m = path.match(/^\/api\/conversations\/(\d+)\/messages$/);
+  if (m && opts && opts.method === 'POST') {
+    const c = DB.conversations.find(x => x.id === +m[1]);
+    const msg = { dir: 'out', body: JSON.parse(opts.body).body.trim(), time: nowTime(), status: 'sent' };
+    c.messages.push(msg);
+    return msg;
+  }
+}
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const CLASSES = ['n','g','p',''];
+const clsFor = id => CLASSES[id % CLASSES.length];
+let LIST = [], cur = null;
+
+const hi = (text, q) => {
+  if (!q) return esc(text);
+  const i = text.indexOf(q);
+  return i < 0 ? esc(text) : esc(text.slice(0,i)) + '<b>' + esc(q) + '</b>' + esc(text.slice(i+q.length));
+};
+
+
+async function loadList() {
+  LIST = await api('/api/conversations');
+  renderList($('q').value.trim());
+}
+
+function renderList(q = '') {
+  const hits = LIST.filter(c => !q || c.name.includes(q));
+  $('convs').innerHTML = (q ? `<div class="result-label">${hits.length === 1 ? 'نتيجة واحدة' : hits.length + ' نتائج'}</div>` : '') +
+    hits.map(c => `<div class="conv ${c.unread ? 'un' : ''} ${c.id === cur ? 'active' : ''}" data-id="${c.id}">
+      <div class="avt ${clsFor(c.id)}">${esc(c.name[0])}</div>
+      <div class="cinfo"><div class="cname">${hi(c.name, q)}</div><div class="clast">${esc(c.last)}</div></div>
+      <div class="cmeta"><span class="ctime">${c.time}</span>${c.unread ? '<span class="dot"></span>' : ''}</div>
+    </div>`).join('');
+  $('noresult').style.display = hits.length ? 'none' : 'flex';
+  $('convs').style.display = hits.length ? '' : 'none';
+  $('convs').querySelectorAll('.conv').forEach(el => el.onclick = () => openConv(+el.dataset.id));
+  const n = LIST.reduce((s, c) => s + (c.unread ? 1 : 0), 0);
+  $('count').textContent = n ? n + ' جديدة' : '';
+}
+
+function cardRows(card) {
+  return (card || []).map(r => `<div class="crow"><span class="k">${esc(r[0])}</span><span class="v">${r[2] ? '<bdi dir="ltr">' + esc(r[1]) + '</bdi>' : esc(r[1])}</span></div>`).join('');
+}
+
+async function openConv(id) {
+  cur = id;
+  const d = await api('/api/conversations/' + id);
+  const c = d.contact;
+  $('cavt').textContent = c.name[0];
+  $('cavt').className = 'avt ' + clsFor(id);
+  $('cname').textContent = c.name;
+  $('cstatus').innerHTML = c.online ? '<span class="stdot"></span>متصل الآن' : 'آخر ظهور ' + (d.messages[d.messages.length-1] || {}).time;
+  $('cardrows').innerHTML = cardRows(c.card);
+  $('mcardrows').innerHTML = cardRows(c.card);
+  $('photos').innerHTML = (c.photos || []).map(p => `<div class="ph">${esc(p)}</div>`).join('');
+  $('mphotos').innerHTML = (c.photos || []).map(p => `<div class="ph">${esc(p)}</div>`).join('');
+  $('photosh').style.display = (c.photos || []).length ? '' : 'none';
+  $('msgs').innerHTML = '<div class="day">اليوم</div>' + d.messages.map((m, k) =>
+    `<div class="m ${m.dir}" style="animation-delay:${k * 60}ms">${esc(m.body)}<span class="t">${m.dir === 'out' ? '✓✓ ' : ''}${m.time}</span></div>`).join('');
+  $('msgs').scrollTop = 0;
+  const item = LIST.find(x => x.id === id);
+  if (item) item.unread = 0;
+  renderList($('q').value.trim());
+  document.body.classList.add('chat-open');
+}
+
+async function sendMsg() {
+  const t = $('field').value.trim();
+  if (!t || !cur) return;
+  $('field').value = '';
+  await api('/api/conversations/' + cur + '/messages', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ body: t })
+  });
+  await openConv(cur);
+}
+
+$('send').onclick = sendMsg;
+$('field').addEventListener('keydown', e => { if (e.key === 'Enter') sendMsg(); });
+$('q').addEventListener('input', e => renderList(e.target.value.trim()));
+$('back').onclick = () => document.body.classList.remove('chat-open');
+$('mcardh').onclick = () => $('mcard').classList.toggle('open');
+$('themebtn').onclick = () => {
+  const d = document.body.classList.toggle('dark');
+  $('themebtn').textContent = d ? 'الوضع الفاتح' : 'الوضع الداكن';
+  try { localStorage.setItem('theme', d ? 'dark' : 'light'); } catch (e) {}
+};
+try {
+  if (localStorage.getItem('theme') === 'dark') {
+    document.body.classList.add('dark');
+    $('themebtn').textContent = 'الوضع الفاتح';
+  }
+} catch (e) {}
+
+loadList().then(() => {
+  if (window.innerWidth >= 900 && LIST.length) openConv(LIST[0].id);
+});
+</script>
+</body>
+</html>
