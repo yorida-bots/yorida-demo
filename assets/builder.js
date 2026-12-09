@@ -62,6 +62,7 @@ const COND_FIELDS=[
 ];
 const COND_OPS=['يساوي','لا يساوي','له قيمة','بلا قيمة','أكبر من','أصغر من','أكبر أو يساوي','أصغر أو يساوي','يحتوي','لا يحتوي','يبدأ بـ','ينتهي بـ','ضمن فترة','خارج فترة'];
 const REPLY_TYPES=['رقم','نص','بريد إلكتروني','رقم جوال','صورة','ملف','رابط','موقع','تاريخ','تاريخ ووقت','اختيار متعدد','أي إدخال'];
+const FLOWS_LIST=['حجز سطحة الرياض','الاحياء','تست رمز الطلب','البوت الرئيسي','تأكيد الطلب','معلومات الدفع'];
 const TPLS=[{name:'otp_',lang:'ar',body:'*{{1}}* هو كود التحقق الخاص بك. للحفاظ على أمانك، لا تشارك هذا الكود مع أي شخص.',buttons:[{label:'نسخ الرمز',kind:'copy'}]},{name:'booking_confirm',lang:'ar',body:'تم تأكيد حجزك رقم {{1}} يوم {{2}}. ننتظرك!',buttons:[]},{name:'appointment_reminder',lang:'ar',body:'تذكير: موعدك {{1}} الساعة {{2}}.',buttons:[{label:'تأكيد الموعد',kind:'reply'}]}];
 const API_METHODS=['GET','POST','DELETE','PUT','PATCH'];
 const SETFIELD_OPS=['تعيين إلى','إلحاق في النهاية','إلحاق في البداية','مسح الحقل','زيادة بمقدار','إنقاص بمقدار','صيغة حسابية'];
@@ -232,7 +233,7 @@ function itemRow(it){
   case 'file':return `<div class="ibox">📎 ${esc(it.src||'ملف')}</div>`;
   case 'card':return `<div class="ibox">🃏 بطاقة: ${esc(it.title||'')}</div>`;
   case 'carousel':{const cards=(it.cards||[]);return `<div class="carp">${cards.map(c=>`<div class="carc">${c.img?`<img src="${esc(c.img)}" onerror="this.outerHTML='<div class=carph></div>'">`:'<div class="carph"></div>'}<div class="carct">${esc(c.title||'بدون عنوان')}</div>${(c.buttons||[]).map(b=>`<div class="bpill">${esc(b.label)}</div>`).join('')}</div>`).join('')}</div>`;}
-  case 'userdata':return `<div class="bub2">${esc(it.body||'اطلب البيانات…')}</div><div class="dim" style="font-size:11px">النوع: ${esc(it.replytype||'نص')} → يُحفظ في {{${esc(it.field||'؟')}}}</div>`;
+  case 'userdata':return `<div class="dim" style="font-size:12px;font-weight:600">-- بانتظار رد العميل --</div><div class="bub2">${esc(it.body||'اطلب البيانات…')}</div><div class="tpllabel">تم حفظ البيانات${it.field?` في {{${esc(it.field)}}}`:''}</div>`;
   case 'options':return `<div class="bub2">${esc(it.body||'اختر:')}</div><div class="dim" style="font-size:11px">قائمة واتساب — ${(it.options||[]).length} خيارات</div>`;
   case 'template':{const t=TPLS.find(x=>x.name===it.name);return `<div class="tpllabel">${esc(it.lang||'ar')} - ${esc(it.name||'')}</div><div class="bub2">${esc(t?t.body:(it.body||'محتوى القالب…')).replace(/\{\{(\d+)\}\}/g,'{{$1}}')}</div>${(t?t.buttons:[]).map(b=>`<div class="bpill">${esc(b.label)}</div>`).join('')}`;}
   case 'typing':return `<div class="dim">⏳ مؤشر كتابة ${esc(it.secs||'3')} ثوانٍ</div>`;
@@ -291,7 +292,7 @@ function preview(n){
   case 'split':return `<span class="dim">توزيع عشوائي:</span> ${(d.variants||[]).map(v=>`${esc(v.label)} ${v.pct}%`).join(' / ')}`;
   case 'landing':return `🌐 ${esc(d.page||'صفحة هبوط مرتبطة بالفلو')}`;
   case 'note':return `<span class="dim">🗒 ${esc(d.text||'')}</span>`;
-  case 'startflow':return `🔁 ينقل العميل إلى: ${esc(d.flow||'—')}`;
+  case 'startflow':return `<div class="bub2" style="font-weight:600">تشغيل فلو</div><div class="tpllabel">${esc(d.flow||'— اختر الفلو —')}</div>`;
   default:return '';
  }
 }
@@ -514,7 +515,7 @@ function openEdit(n){
  }
  if(n.type==='landing')f+=fld('الصفحة',`<input data-k="page" value="${esc(d.page||'')}" placeholder="اسم صفحة الهبوط">`);
  if(n.type==='note')f+=fld('ملاحظة داخلية (لا تُرسل للعميل)',`<textarea data-k="text">${esc(d.text||'')}</textarea>`);
- if(n.type==='startflow')f+=fld('الفلو المستهدف',`<input data-k="flow" value="${esc(d.flow||'')}" placeholder="اسم الفلو">`);
+ if(n.type==='startflow')f+=fld('الفلو المستهدف',`<select data-k="flow"><option value="">— اختر الفلو —</option>${FLOWS_LIST.map(x=>`<option ${x===d.flow?'selected':''}>${x}</option>`).join('')}</select>`);
  const R=rulesFor(n);
  const warnHtml=R.length?`<div class="warnbox">${R.map(r=>`<div class="wrow ${r.lvl}">${r.lvl==='err'?'⛔':'ℹ️'} ${esc(r.m)}</div>`).join('')}</div>`:'';
  p.innerHTML=`<div class="ehead"><h3 style="display:flex;align-items:center;gap:7px;color:${nodeIconColor(n,T)}">${nodeIcon(n)}<span style="color:var(--text)">${esc(nodeTitle(n,T))}</span></h3><button class="eclose" id="eclose" title="إغلاق (Esc)">✕</button></div><div class="etype">${T.d}</div>${warnHtml}${f}`;
