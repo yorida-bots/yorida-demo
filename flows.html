@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>يوريدا — الفلوهات</title>
+<link rel="stylesheet" href="assets/style.css?v=7">
+<style>
+.flows{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:20px;}
+.fcard{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:20px;box-shadow:var(--shadow);transition:transform .15s,border-color .15s;display:flex;flex-direction:column;}
+.fcard:hover{transform:translateY(-2px);border-color:var(--accent);}
+.fcard .ftop{display:flex;align-items:flex-start;gap:12px;}
+.fcard .fic{width:42px;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:19px;color:#fff;flex-shrink:0;}
+.fcard .fname{font-size:15px;font-weight:800;}
+.fcard .ftrig{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.7;}
+.fstats{display:flex;gap:16px;margin-top:16px;padding-top:14px;border-top:1px solid var(--border);}
+.fstats .fs{flex:1;}
+.fstats .fsn{font-size:16px;font-weight:800;}
+.fstats .fsl{font-size:10px;color:var(--muted);font-weight:600;margin-top:2px;}
+.statuschip{font-size:10px;font-weight:800;padding:4px 11px;border-radius:99px;flex-shrink:0;}
+.statuschip.pub{background:var(--accent-soft);color:var(--accent-softtext);}
+.statuschip.draft{background:#fdf3dc;color:#a06a10;}
+body.dark .statuschip.draft{background:#3a3018;color:#d8b36a;}
+.fedit{margin-top:14px;display:block;text-align:center;background:var(--accent);color:#fff;font-weight:800;font-size:12.5px;padding:11px;border-radius:13px;text-decoration:none;transition:opacity .15s;}
+.fedit:hover{opacity:.9;}
+.fnew{border:2px dashed var(--border);background:transparent;box-shadow:none;align-items:center;justify-content:center;min-height:220px;cursor:pointer;text-decoration:none;color:var(--text);}
+.fnew:hover{border-color:var(--accent);}
+.fnew .plus{width:52px;height:52px;border-radius:18px;background:var(--accent-soft);color:var(--accent-softtext);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:300;}
+.fnew .t{font-size:14px;font-weight:800;margin-top:12px;}
+.fnew .s{font-size:11px;color:var(--muted);margin-top:5px;}
+.fedited{font-size:10px;color:var(--faint);margin-top:10px;}
+@media(max-width:1023px){.flows{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand"><div class="mark" style="width:30px;height:30px;border-radius:9px;"><div class="bub" style="width:13px;height:10px;"></div></div><div class="bname" style="font-size:15px;">يوريدا</div></div>
+  <div class="links"><a href="dashboard.html">الرئيسية</a><a href="inbox.html">المحادثات</a><a href="flows.html" class="on">الفلوهات</a></div>
+</div>
+<div class="layout">
+  <div class="sidebar">
+    <div class="brand">
+      <div class="mark"><div class="bub"></div></div>
+      <div><div class="bname">يوريدا</div><div class="bsub">بوتات واتساب لمنشأتك</div></div>
+    </div>
+    <div class="nav">
+      <a href="dashboard.html"><span class="nic">ر</span>الرئيسية</a>
+      <a href="inbox.html"><span class="nic">م</span>المحادثات<span class="tag">2 جديدة</span></a>
+      <a class="soon"><span class="nic">ع</span>جهات الاتصال<span class="tag">قريباً</span></a>
+      <a class="soon"><span class="nic">ق</span>القوالب<span class="tag">قريباً</span></a>
+      <a class="soon"><span class="nic">ب</span>البث<span class="tag">قريباً</span></a>
+      <a href="flows.html" class="on"><span class="nic">ف</span>الفلوهات</a>
+    </div>
+    <div class="sidefoot"><button class="themebtn" onclick="toggleTheme()" id="themebtn">الوضع الداكن</button></div>
+  </div>
+  <div class="main">
+    <div class="greet">الفلوهات</div>
+    <div class="greet-sub">هنا تبني رحلة عميلك مع البوت: يرحّب، يسأل، يجمع البيانات، ينشئ الطلب في نظامك، ويحوّل لموظف عند الحاجة. بيانات تجريبية للمعاينة.</div>
+    <div class="flows">
+      <div class="fcard">
+        <div class="ftop">
+          <div class="fic" style="background:#1b6b58">🚗</div>
+          <div><div class="fname">حجز سطحة الرياض</div><div class="ftrig">⚡ المحفز: كلمة «سطحة» أو أول رسالة من عميل جديد</div></div>
+          <span class="statuschip pub" style="margin-right:auto">منشور</span>
+        </div>
+        <div class="fstats">
+          <div class="fs"><div class="fsn">124</div><div class="fsl">محادثة هذا الأسبوع</div></div>
+          <div class="fs"><div class="fsn">91%</div><div class="fsl">أكملوا الحجز</div></div>
+          <div class="fs"><div class="fsn">11</div><div class="fsl">بلوكاً</div></div>
+        </div>
+        <a class="fedit" href="builder.html">فتح الباني ←</a>
+        <div class="fedited">آخر تعديل: اليوم 13:40</div>
+      </div>
+      <div class="fcard">
+        <div class="ftop">
+          <div class="fic" style="background:#2563eb">👋</div>
+          <div><div class="fname">ترحيب العملاء الجدد</div><div class="ftrig">⚡ المحفز: أول رسالة من رقم غير مسجل</div></div>
+          <span class="statuschip pub" style="margin-right:auto">منشور</span>
+        </div>
+        <div class="fstats">
+          <div class="fs"><div class="fsn">57</div><div class="fsl">محادثة هذا الأسبوع</div></div>
+          <div class="fs"><div class="fsn">100%</div><div class="fsl">أكملوا الترحيب</div></div>
+          <div class="fs"><div class="fsn">3</div><div class="fsl">بلوكات</div></div>
+        </div>
+        <a class="fedit" href="builder.html">فتح الباني ←</a>
+        <div class="fedited">آخر تعديل: أمس 18:12</div>
+      </div>
+      <div class="fcard">
+        <div class="ftop">
+          <div class="fic" style="background:#d97706">📦</div>
+          <div><div class="fname">متابعة حالة البلاغ</div><div class="ftrig">⚡ المحفز: كلمة «حالة» أو «وين الفني»</div></div>
+          <span class="statuschip draft" style="margin-right:auto">مسودة</span>
+        </div>
+        <div class="fstats">
+          <div class="fs"><div class="fsn">—</div><div class="fsl">لم يُنشر بعد</div></div>
+          <div class="fs"><div class="fsn">—</div><div class="fsl">—</div></div>
+          <div class="fs"><div class="fsn">6</div><div class="fsl">بلوكات</div></div>
+        </div>
+        <a class="fedit" href="builder.html">إكمال البناء ←</a>
+        <div class="fedited">آخر تعديل: قبل 3 أيام</div>
+      </div>
+      <a class="fcard fnew" href="builder.html">
+        <div class="plus">+</div>
+        <div class="t">فلو جديد</div>
+        <div class="s">ابدأ من صفحة بيضاء واربط البلوكات بالسحب</div>
+      </a>
+    </div>
+  </div>
+</div>
+<script>
+function toggleTheme(){const d=!document.body.classList.contains('dark');document.body.classList.toggle('dark',d);document.getElementById('themebtn').textContent=d?'الوضع الفاتح':'الوضع الداكن';try{localStorage.setItem('ytheme',d?'dark':'light');}catch(e){}}
+try{if(localStorage.getItem('ytheme')==='dark'){document.body.classList.add('dark');document.getElementById('themebtn').textContent='الوضع الفاتح';}}catch(e){}
+</script>
+</body>
+</html>

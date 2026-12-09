@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>يوريدا — باني الفلو</title>
+<link rel="stylesheet" href="assets/style.css?v=7">
+<style>
+body{overflow:hidden;}
+.mtop{display:none;}
+.bwrap{display:flex;flex-direction:column;height:100vh;}
+.btop{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--border);flex-shrink:0;z-index:5;}
+.btop .backbtn{width:34px;height:34px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:15px;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;text-decoration:none;}
+.btop .backbtn:hover{background:var(--panel2);color:var(--text);}
+.btop .fname{font-size:14.5px;font-weight:800;border:1.5px solid transparent;background:transparent;color:var(--text);font-family:inherit;padding:6px 10px;border-radius:10px;min-width:180px;outline:none;}
+.btop .fname:focus{border-color:var(--accent);background:var(--panel2);}
+.btop .trig{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px;background:var(--panel2);border-radius:99px;padding:5px 12px;}
+.pubtoggle{display:flex;align-items:center;gap:8px;margin-right:auto;}
+.pubtoggle .st{font-size:11px;font-weight:800;}
+.pubtoggle .st.draft{color:#a06a10;}
+.pubtoggle .st.pub{color:var(--accent-softtext);}
+.switch{width:40px;height:22px;border-radius:99px;background:var(--panel2);border:1px solid var(--border);position:relative;cursor:pointer;transition:background .2s;}
+.switch.on{background:var(--accent);}
+.switch:after{content:'';position:absolute;top:2px;right:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.25);}
+.switch.on:after{transform:translateX(-18px);}
+.btop .savebtn{background:var(--accent);color:#fff;border:none;font-weight:800;font-size:12px;padding:9px 18px;border-radius:11px;cursor:pointer;font-family:inherit;}
+.bmain{display:flex;flex:1;overflow:hidden;}
+/* لوحة البلوكات */
+.palette{width:210px;background:var(--panel);border-left:1px solid var(--border);padding:14px 12px;overflow-y:auto;flex-shrink:0;}
+.palette h3{font-size:11px;font-weight:800;color:var(--accent-softtext);margin:0 0 10px;}
+.pitem{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:12px;border:1px solid var(--border);background:var(--bg);margin-bottom:7px;cursor:grab;user-select:none;transition:all .15s;}
+.pitem:hover{border-color:var(--accent);transform:translateY(-1px);box-shadow:var(--shadow);}
+.pitem .pi{width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;flex-shrink:0;}
+.pitem .pn{font-size:12px;font-weight:700;}
+.pitem .pd{font-size:9.5px;color:var(--faint);}
+.pal-hint{font-size:10px;color:var(--faint);line-height:1.7;margin-top:10px;padding:8px;background:var(--panel2);border-radius:10px;}
+/* الكانفس */
+.canvaswrap{flex:1;position:relative;overflow:hidden;background:var(--bg);cursor:default;}
+.canvaswrap.panning{cursor:grabbing;}
+#canvas{position:absolute;top:0;left:0;transform-origin:0 0;}
+#edges{position:absolute;top:0;left:0;overflow:visible;pointer-events:none;}
+#edges path{stroke:var(--faint);stroke-width:2;fill:none;pointer-events:stroke;cursor:pointer;}
+#edges path:hover{stroke:var(--accent);}
+#edges .elabel{pointer-events:auto;cursor:default;}
+.zoombar{position:absolute;bottom:16px;left:16px;display:flex;gap:6px;z-index:4;}
+.zoombar button{width:34px;height:34px;border-radius:10px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:15px;cursor:pointer;font-family:inherit;box-shadow:var(--shadow);}
+.zoombar button:hover{border-color:var(--accent);}
+/* العقدة */
+.node{position:absolute;width:230px;background:var(--panel);border:1.5px solid var(--border);border-radius:16px;box-shadow:var(--shadow);cursor:grab;transition:border-color .15s, box-shadow .15s;user-select:none;}
+.node:active{cursor:grabbing;}
+.node.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft),var(--shadow);}
+.node .nhead{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--border);border-radius:16px 16px 0 0;}
+.node .ni{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;flex-shrink:0;}
+.node .nt{font-size:11px;font-weight:800;color:var(--muted);}
+.node .ndel{margin-right:auto;background:none;border:none;color:var(--faint);font-size:13px;cursor:pointer;padding:2px 4px;border-radius:6px;}
+.node .ndel:hover{color:#c0392b;background:var(--panel2);}
+.node .nbody{padding:10px 12px;font-size:11.5px;line-height:1.7;color:var(--text);word-break:break-word;}
+.node .nbody .dim{color:var(--faint);}
+.node .opt{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;background:var(--panel2);border-radius:8px;padding:4px 9px;margin-top:5px;position:relative;}
+.node .opt .odot{width:8px;height:8px;border-radius:50%;background:var(--accent2);flex-shrink:0;}
+.port{position:absolute;width:14px;height:14px;border-radius:50%;background:var(--accent);border:2.5px solid var(--panel);cursor:crosshair;z-index:3;transition:transform .1s;}
+.port:hover{transform:scale(1.35);}
+.port.out{bottom:-8px;left:50%;margin-left:-7px;}
+.port.in{top:-8px;left:50%;margin-left:-7px;background:var(--faint);}
+/* لوحة التحرير */
+.editpane{width:280px;background:var(--panel);border-right:1px solid var(--border);padding:16px 14px;overflow-y:auto;flex-shrink:0;display:none;}
+.editpane.open{display:block;}
+.editpane h3{font-size:12px;font-weight:800;margin:0 0 2px;}
+.editpane .etype{font-size:10.5px;color:var(--accent-softtext);font-weight:700;margin-bottom:14px;}
+.efield{margin-bottom:12px;}
+.efield label{display:block;font-size:10.5px;font-weight:700;color:var(--muted);margin-bottom:5px;}
+.efield input,.efield textarea,.efield select{width:100%;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;padding:8px 11px;font-size:12px;color:var(--text);outline:none;font-family:inherit;transition:border .15s;}
+.efield input:focus,.efield textarea:focus,.efield select:focus{border-color:var(--accent);}
+.efield textarea{resize:vertical;min-height:70px;line-height:1.7;}
+.eoptrow{display:flex;gap:6px;margin-bottom:6px;}
+.eoptrow input{flex:1;}
+.eoptrow button{background:var(--panel2);border:none;border-radius:8px;color:var(--faint);cursor:pointer;padding:0 10px;font-family:inherit;}
+.eaddopt{width:100%;background:var(--panel2);border:1px dashed var(--border);border-radius:10px;color:var(--accent-softtext);font-weight:800;font-size:11px;padding:8px;cursor:pointer;font-family:inherit;}
+.eclose{position:absolute;top:12px;left:12px;background:var(--panel2);border:none;border-radius:8px;width:26px;height:26px;color:var(--muted);cursor:pointer;font-family:inherit;}
+.emptyedit{text-align:center;color:var(--faint);font-size:11.5px;padding:30px 10px;line-height:2;}
+.toast{position:fixed;bottom:22px;right:50%;transform:translateX(50%);background:var(--text);color:var(--bg);font-size:12px;font-weight:700;padding:10px 22px;border-radius:99px;opacity:0;transition:opacity .25s;z-index:99;pointer-events:none;}
+.toast.show{opacity:1;}
+@media(max-width:1023px){
+  .mtop{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--border);}
+  .mtop .links{margin-right:auto;display:flex;gap:6px;}
+  .mtop .links a{font-size:11px;font-weight:700;color:var(--muted);text-decoration:none;padding:6px 9px;border-radius:9px;}
+  .mtop .links a.on{background:var(--accent-soft);color:var(--accent-softtext);}
+  .palette{position:absolute;bottom:0;right:0;left:0;width:auto;height:118px;display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:10px;border-top:1px solid var(--border);border-left:none;z-index:6;align-items:center;}
+  .palette h3,.pal-hint{display:none;}
+  .pitem{flex-shrink:0;margin-bottom:0;}
+  .editpane{position:absolute;top:0;bottom:0;right:0;width:85%;max-width:320px;z-index:8;box-shadow:var(--shadow-lg);}
+  .btop .trig{display:none;}
+  .btop .fname{min-width:110px;}
+}
+</style>
+</head>
+<body>
+<div class="mtop">
+  <div class="brand"><div class="mark" style="width:30px;height:30px;border-radius:9px;"><div class="bub" style="width:12px;height:9px;"></div></div><div><div class="bname" style="font-size:14px;">يوريدا</div></div></div>
+  <div class="links"><a href="dashboard.html">الرئيسية</a><a href="inbox.html">المحادثات</a><a href="flows.html" class="on">الفلوهات</a></div>
+</div>
+<div class="bwrap">
+  <div class="btop">
+    <a class="backbtn" href="flows.html" title="رجوع للفلوهات">→</a>
+    <input class="fname" id="fname" value="حجز سطحة الرياض">
+    <span class="trig">⚡ المحفز: كلمة «سطحة» أو أول رسالة</span>
+    <div class="pubtoggle">
+      <span class="st draft" id="stdraft">مسودة</span>
+      <div class="switch on" id="pubsw" title="نشر / إيقاف"></div>
+      <span class="st pub" id="stpub">منشور</span>
+    </div>
+    <button class="savebtn" id="savebtn">حفظ</button>
+  </div>
+  <div class="bmain">
+    <div class="palette" id="palette">
+      <h3>البلوكات — اضغط للإضافة</h3>
+      <div class="pal-hint">اضغط بلوكاً لإضافته بعد البلوك المحدد. اسحب من النقطة أسفل أي بلوك لربطه ببلوك آخر. اسحب الخلفية لتحريك الكانفس.</div>
+    </div>
+    <div class="canvaswrap" id="cwrap">
+      <div id="canvas">
+        <svg id="edges" width="4000" height="3000"></svg>
+      </div>
+      <div class="zoombar">
+        <button id="zin" title="تكبير">+</button>
+        <button id="zout" title="تصغير">−</button>
+        <button id="zfit" title="ملاءمة">⌂</button>
+      </div>
+    </div>
+    <div class="editpane" id="editpane"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="assets/builder.js?v=1"></script>
+</body>
+</html>
