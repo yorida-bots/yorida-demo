@@ -4,9 +4,31 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>يوريدا — الفلوهات</title>
-<link rel="stylesheet" href="assets/style.css?v=7">
+<link rel="stylesheet" href="assets/style.css?v=8">
 <style>
-.flows{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:20px;}
+.flows{display:flex;flex-direction:column;gap:10px;margin-top:20px;}
+.frow{display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:13px 16px;transition:border-color .15s,box-shadow .15s;}
+.frow:hover{border-color:var(--accent);box-shadow:var(--shadow);}
+.frow .fic{width:40px;height:40px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;flex-shrink:0;}
+.fmain{flex:1;min-width:0;}
+.fmain .fname{font-size:14px;font-weight:800;}
+.fmain .ftrig{font-size:11px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.fcell{flex-shrink:0;text-align:center;min-width:70px;}
+.fcell .n{font-size:14.5px;font-weight:800;}
+.fcell .l{font-size:9.5px;color:var(--faint);font-weight:700;margin-top:2px;}
+.fedited2{font-size:10.5px;color:var(--faint);min-width:118px;text-align:center;flex-shrink:0;}
+.facts{display:flex;gap:8px;flex-shrink:0;align-items:center;}
+.fopen{background:var(--accent);color:#fff;font-weight:800;font-size:12px;padding:9px 16px;border-radius:11px;text-decoration:none;transition:opacity .15s;}
+.fopen:hover{opacity:.88;}
+.fdel2{width:36px;height:36px;border-radius:11px;border:1.5px solid var(--border);background:transparent;color:var(--muted);font-size:14px;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;}
+.fdel2:hover{color:#c0392b;border-color:#c0392b;background:var(--panel2);}
+.fnew2{border:1.5px dashed var(--border);background:transparent;color:var(--text);text-decoration:none;justify-content:center;gap:10px;padding:16px;}
+.fnew2:hover{border-color:var(--accent);box-shadow:none;}
+.fnew2 .plus{width:34px;height:34px;border-radius:11px;background:var(--accent-soft);color:var(--accent-softtext);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:400;}
+.fnew2 .t{font-size:13px;font-weight:800;}
+.fnew2 .s{font-size:11px;color:var(--muted);}
+.fempty{text-align:center;color:var(--faint);font-size:12.5px;padding:34px 10px;border:1.5px dashed var(--border);border-radius:16px;line-height:2;}
+@media(max-width:760px){.fcell,.fedited2{display:none;}.frow{padding:12px;gap:10px;}.fopen{padding:8px 13px;}}
 .fcard{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:20px;box-shadow:var(--shadow);transition:transform .15s,border-color .15s;display:flex;flex-direction:column;}
 .fcard:hover{transform:translateY(-2px);border-color:var(--accent);}
 .fcard .ftop{display:flex;align-items:flex-start;gap:12px;}
@@ -74,53 +96,36 @@ body.dark .statuschip.draft{background:#3a3018;color:#d8b36a;}
     <div class="greetrow"><a class="backbtn" href="dashboard.html" title="رجوع للرئيسية">→</a><div class="greet">الفلوهات</div></div>
     <div class="greet-sub">هنا تبني رحلة عميلك مع البوت: يرحّب، يسأل، يجمع البيانات، ينشئ الطلب في نظامك، ويحوّل لموظف عند الحاجة. بيانات تجريبية للمعاينة.</div>
     <div class="flows">
-      <div class="fcard" data-demo="d1">
-        <div class="ftop">
-          <div class="fic" style="background:#1b6b58">🚗</div>
-          <div><div class="fname">حجز سطحة الرياض</div><div class="ftrig">⚡ المحفز: كلمة «سطحة» أو أول رسالة من عميل جديد</div></div>
-          <span class="statuschip pub" style="margin-right:auto">منشور</span>
-        </div>
-        <div class="fstats">
-          <div class="fs"><div class="fsn">124</div><div class="fsl">محادثة هذا الأسبوع</div></div>
-          <div class="fs"><div class="fsn">91%</div><div class="fsl">أكملوا الحجز</div></div>
-          <div class="fs"><div class="fsn">13</div><div class="fsl">بلوكاً</div></div>
-        </div>
-        <a class="fedit" href="builder.html">فتح الباني ←</a>
-        <div class="fedited">آخر تعديل: اليوم 13:40</div>
+      <div class="frow" data-demo="d1">
+        <div class="fic" style="background:#1b6b58">🚗</div>
+        <div class="fmain"><div class="fname">حجز سطحة الرياض</div><div class="ftrig">⚡ المحفز: كلمة «سطحة» أو أول رسالة من عميل جديد</div></div>
+        <span class="statuschip pub">منشور</span>
+        <div class="fcell"><div class="n">13</div><div class="l">بلوكاً</div></div>
+        <div class="fedited2">آخر تعديل: اليوم 13:40</div>
+        <div class="facts"><a class="fopen" href="builder.html">فتح الباني</a></div>
       </div>
-      <div class="fcard" data-demo="d2">
-        <div class="ftop">
-          <div class="fic" style="background:#2563eb">👋</div>
-          <div><div class="fname">ترحيب العملاء الجدد</div><div class="ftrig">⚡ المحفز: أول رسالة من رقم غير مسجل</div></div>
-          <span class="statuschip pub" style="margin-right:auto">منشور</span>
-        </div>
-        <div class="fstats">
-          <div class="fs"><div class="fsn">57</div><div class="fsl">محادثة هذا الأسبوع</div></div>
-          <div class="fs"><div class="fsn">100%</div><div class="fsl">أكملوا الترحيب</div></div>
-          <div class="fs"><div class="fsn">3</div><div class="fsl">بلوكات</div></div>
-        </div>
-        <a class="fedit" href="builder.html">فتح الباني ←</a>
-        <div class="fedited">آخر تعديل: أمس 18:12</div>
+      <div class="frow" data-demo="d2">
+        <div class="fic" style="background:#2563eb">👋</div>
+        <div class="fmain"><div class="fname">ترحيب العملاء الجدد</div><div class="ftrig">⚡ المحفز: أول رسالة من رقم غير مسجل</div></div>
+        <span class="statuschip pub">منشور</span>
+        <div class="fcell"><div class="n">3</div><div class="l">بلوكات</div></div>
+        <div class="fedited2">آخر تعديل: أمس 18:12</div>
+        <div class="facts"><a class="fopen" href="builder.html">فتح الباني</a></div>
       </div>
-      <div class="fcard" data-demo="d3">
-        <div class="ftop">
-          <div class="fic" style="background:#d97706">📦</div>
-          <div><div class="fname">متابعة حالة البلاغ</div><div class="ftrig">⚡ المحفز: كلمة «حالة» أو «وين الفني»</div></div>
-          <span class="statuschip draft" style="margin-right:auto">مسودة</span>
-        </div>
-        <div class="fstats">
-          <div class="fs"><div class="fsn">—</div><div class="fsl">لم يُنشر بعد</div></div>
-          <div class="fs"><div class="fsn">—</div><div class="fsl">—</div></div>
-          <div class="fs"><div class="fsn">6</div><div class="fsl">بلوكات</div></div>
-        </div>
-        <a class="fedit" href="builder.html">إكمال البناء ←</a>
-        <div class="fedited">آخر تعديل: قبل 3 أيام</div>
+      <div class="frow" data-demo="d3">
+        <div class="fic" style="background:#d97706">📦</div>
+        <div class="fmain"><div class="fname">متابعة حالة البلاغ</div><div class="ftrig">⚡ المحفز: كلمة «حالة» أو «وين الفني»</div></div>
+        <span class="statuschip draft">مسودة</span>
+        <div class="fcell"><div class="n">6</div><div class="l">بلوكات</div></div>
+        <div class="fedited2">آخر تعديل: قبل 3 أيام</div>
+        <div class="facts"><a class="fopen" href="builder.html">إكمال البناء</a></div>
       </div>
-      <a class="fcard fnew" href="builder.html?new=1">
+      <a class="frow fnew2" href="builder.html?new=1">
         <div class="plus">+</div>
         <div class="t">فلو جديد</div>
-        <div class="s">ابدأ من صفحة بيضاء واربط البلوكات بالسحب</div>
+        <div class="s">ابدأ من صفحة بيضاء</div>
       </a>
+    </a>
     </div>
   </div>
 </div>
@@ -142,14 +147,17 @@ document.getElementById('dmno').onclick=()=>{pendingDel=null;document.getElement
 document.getElementById('dmyes').onclick=()=>{const f=pendingDel;pendingDel=null;document.getElementById('dmodal').classList.remove('open');if(f)f();};
 document.getElementById('dmodal').addEventListener('click',e=>{if(e.target.id==='dmodal'){pendingDel=null;document.getElementById('dmodal').classList.remove('open');}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){pendingDel=null;document.getElementById('dmodal').classList.remove('open');}});
-function addTrash(card,name,fn){const b=document.createElement('button');b.className='fdel';b.title='حذف الفلو';b.textContent='🗑';b.onclick=e=>{e.preventDefault();e.stopPropagation();askDelete(name,fn);};card.appendChild(b);}
+function addTrash(row,name,fn){const b=document.createElement('button');b.className='fdel2';b.title='حذف الفلو';b.textContent='🗑';b.onclick=e=>{e.preventDefault();e.stopPropagation();askDelete(name,fn);};const acts=row.querySelector('.facts');if(acts)acts.appendChild(b);else row.appendChild(b);}
 /* البطاقات التجريبية */
-document.querySelectorAll('.fcard[data-demo]').forEach(c=>{
+document.querySelectorAll('.frow[data-demo]').forEach(c=>{
  if(hiddenDemo().includes(c.dataset.demo)){c.remove();return;}
  const name=c.querySelector('.fname').textContent;
  addTrash(c,name,()=>{hideDemo(c.dataset.demo);c.remove();refreshRestore();});
 });
-function refreshRestore(){document.getElementById('restorebtn').style.display=hiddenDemo().length?'inline-block':'none';}
+function refreshRestore(){document.getElementById('restorebtn').style.display=hiddenDemo().length?'inline-block':'none';
+ const rows=document.querySelectorAll('.frow[data-demo]');let emp=document.getElementById('fempty');
+ if(!rows.length&&!emp){emp=document.createElement('div');emp.id='fempty';emp.className='fempty';emp.textContent='الفلوهات التجريبية محذوفة — تقدر تستعيدها بالزر تحت، أو تبدأ فلو جديد من عندك.';document.querySelector('.fnew2').before(emp);}
+ if(rows.length&&emp)emp.remove();}
 document.getElementById('restorebtn').onclick=()=>{try{localStorage.removeItem('yorida-hidden-demo');}catch(e){}location.reload();};
 refreshRestore();
 /* الفلوهات المحفوظة من الباني تظهر كبطاقات قبل بطاقة «فلو جديد» */
@@ -157,10 +165,10 @@ try{
  const ix=JSON.parse(localStorage.getItem('yorida-flows')||'[]');
  const host=document.querySelector('.fnew');
  ix.forEach(f=>{
-  const d=document.createElement('div');d.className='fcard';
-  d.innerHTML=`<div class="ftop"><div class="fic" style="background:#0e7490">⚡</div><div><div class="fname"></div><div class="ftrig">فلو أنشأته من الباني</div></div><span class="statuschip ${f.published?'pub':'draft'}" style="margin-right:auto">${f.published?'منشور':'مسودة'}</span></div><div class="fstats"><div class="fs"><div class="fsn">${f.blocks||0}</div><div class="fsl">بلوكات</div></div></div><a class="fedit" href="builder.html?flow=${f.id}">فتح الباني ←</a><div class="fedited"></div>`;
+  const d=document.createElement('div');d.className='frow';
+  d.innerHTML=`<div class="fic" style="background:#0e7490">⚡</div><div class="fmain"><div class="fname"></div><div class="ftrig">فلو أنشأته من الباني</div></div><span class="statuschip ${f.published?'pub':'draft'}">${f.published?'منشور':'مسودة'}</span><div class="fcell"><div class="n">${f.blocks||0}</div><div class="l">بلوكات</div></div><div class="fedited2"></div><div class="facts"><a class="fopen" href="builder.html?flow=${f.id}">فتح الباني</a></div>`;
   d.querySelector('.fname').textContent=f.name||'فلو بدون اسم';
-  d.querySelector('.fedited').textContent='آخر تعديل: '+new Date(f.updated||Date.now()).toLocaleString('ar-SA');
+  d.querySelector('.fedited2').textContent='آخر تعديل: '+new Date(f.updated||Date.now()).toLocaleString('ar-SA');
   addTrash(d,f.name||'فلو بدون اسم',()=>{try{localStorage.removeItem('yorida-flow-'+f.id);const ix2=JSON.parse(localStorage.getItem('yorida-flows')||'[]').filter(x=>x.id!==f.id);localStorage.setItem('yorida-flows',JSON.stringify(ix2));}catch(e){}d.remove();});
   host.parentNode.insertBefore(d,host);
  });
