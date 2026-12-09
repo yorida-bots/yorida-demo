@@ -352,7 +352,11 @@ function keepOpen(n){/* يبقي اللوحة مفتوحة أثناء الكتا
   const w=Math.max(...xs)+260-Math.min(...xs),h=Math.max(...ys)+220-Math.min(...ys);
   const r=cw.getBoundingClientRect();
   scale=Math.min(1.1,Math.max(.35,Math.min((r.width-60)/w,(r.height-60)/h)));
-  panX=r.width/2-(Math.min(...xs)+w/2)*scale;panY=40-Math.min(...ys)*scale+20;
+  apply();
+  /* تصحيح التمركز بالقياس الفعلي للبلوكات على الشاشة */
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  cv.querySelectorAll('.node').forEach(el=>{const b=el.getBoundingClientRect();x0=Math.min(x0,b.left);y0=Math.min(y0,b.top);x1=Math.max(x1,b.right);y1=Math.max(y1,b.bottom);});
+  panX+=(r.left+r.width/2)-(x0+x1)/2;panY+=(r.top+r.height/2)-(y0+y1)/2;
   apply();
  };
  apply();
