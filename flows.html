@@ -104,7 +104,7 @@ body.dark .statuschip.draft{background:#3a3018;color:#d8b36a;}
         <a class="fedit" href="builder.html">إكمال البناء ←</a>
         <div class="fedited">آخر تعديل: قبل 3 أيام</div>
       </div>
-      <a class="fcard fnew" href="builder.html">
+      <a class="fcard fnew" href="builder.html?new=1">
         <div class="plus">+</div>
         <div class="t">فلو جديد</div>
         <div class="s">ابدأ من صفحة بيضاء واربط البلوكات بالسحب</div>
@@ -113,6 +113,18 @@ body.dark .statuschip.draft{background:#3a3018;color:#d8b36a;}
   </div>
 </div>
 <script>
+/* الفلوهات المحفوظة من الباني تظهر كبطاقات قبل بطاقة «فلو جديد» */
+try{
+ const ix=JSON.parse(localStorage.getItem('yorida-flows')||'[]');
+ const host=document.querySelector('.fnew');
+ ix.forEach(f=>{
+  const d=document.createElement('div');d.className='fcard';
+  d.innerHTML=`<div class="ftop"><div class="fic" style="background:#0e7490">⚡</div><div><div class="fname"></div><div class="ftrig">فلو أنشأته من الباني</div></div><span class="statuschip ${f.published?'pub':'draft'}" style="margin-right:auto">${f.published?'منشور':'مسودة'}</span></div><div class="fstats"><div class="fs"><div class="fsn">${f.blocks||0}</div><div class="fsl">بلوكات</div></div></div><a class="fedit" href="builder.html?flow=${f.id}">فتح الباني ←</a><div class="fedited"></div>`;
+  d.querySelector('.fname').textContent=f.name||'فلو بدون اسم';
+  d.querySelector('.fedited').textContent='آخر تعديل: '+new Date(f.updated||Date.now()).toLocaleString('ar-SA');
+  host.parentNode.insertBefore(d,host);
+ });
+}catch(e){}
 function toggleTheme(){const d=!document.body.classList.contains('dark');document.body.classList.toggle('dark',d);document.getElementById('themebtn').textContent=d?'الوضع الفاتح':'الوضع الداكن';try{localStorage.setItem('ytheme',d?'dark':'light');}catch(e){}}
 try{if(localStorage.getItem('ytheme')==='dark'){document.body.classList.add('dark');document.getElementById('themebtn').textContent='الوضع الفاتح';}}catch(e){}
 </script>

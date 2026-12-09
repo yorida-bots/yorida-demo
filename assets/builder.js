@@ -48,8 +48,20 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
 
 function load(){
+ const q=new URLSearchParams(location.search);
+ if(q.get('new')){
+  flow={id:'f'+Date.now(),name:'',published:false,nodes:[{id:'n1',type:'start',x:3300,y:380,d:{trigger:'كلمة مفتاحية'}}],edges:[]};
+  $('fname').value='';$('fname').placeholder='اسم الفلو…';setPub(false);normalize();return;
+ }
+ const fid=q.get('flow');
+ if(fid){try{const s=localStorage.getItem('yorida-flow-'+fid);if(s){flow=JSON.parse(s);$('fname').value=flow.name||'';setPub(!!flow.published);normalize();return;}}catch(e){}}
  try{const s=localStorage.getItem(LS);if(s){flow=JSON.parse(s);$('fname').value=flow.name||'فلو جديد';normalize();return;}}catch(e){}
  flow=JSON.parse(JSON.stringify(SAMPLE));normalize();
+}
+function setPub(pub){
+ flow.published=!!pub;
+ $('pubsw').classList.toggle('on',!!pub);
+ $('stpub').style.opacity=pub?1:.4;$('stdraft').style.opacity=pub?.4:1;
 }
 function normalize(){
  flow.nodes.forEach(n=>{
@@ -79,7 +91,23 @@ function rulesFor(n){
  if(n.type==='template')info('القوالب المعتمدة هي الوحيدة المسموح بها خارج نافذة 24 ساعة، وتتطلب اعتماد ميتا قبل الاستخدام.');
  return w;
 }
-function save(){flow.name=$('fname').value;try{localStorage.setItem(LS,JSON.stringify(flow));}catch(e){} toast('تم الحفظ ✓');}
+function save(){
+ flow.name=$('fname').value.trim()||'فلو بدون اسم';
+ $('fname').value=flow.name;
+ if(flow.id&&String(flow.id).startsWith('f')){
+  try{
+   localStorage.setItem('yorida-flow-'+flow.id,JSON.stringify(flow));
+   const ix=JSON.parse(localStorage.getItem('yorida-flows')||'[]');
+   const meta={id:flow.id,name:flow.name,published:!!flow.published,blocks:flow.nodes.length,updated:Date.now()};
+   const i=ix.findIndex(x=>x.id===flow.id);if(i>=0)ix[i]=meta;else ix.unshift(meta);
+   localStorage.setItem('yorida-flows',JSON.stringify(ix));
+  }catch(e){}
+  toast('تم الحفظ ✓ — يظهر في صفحة الفلوهات');
+ }else{
+  try{localStorage.setItem(LS,JSON.stringify(flow));}catch(e){}
+  toast('تم الحفظ ✓');
+ }
+}
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._x);t._x=setTimeout(()=>t.classList.remove('show'),1800);}
 function nid(){return 'n'+(++uidc)+Date.now().toString(36);}
 
@@ -382,10 +410,8 @@ function keepOpen(n){/* يبقي اللوحة مفتوحة أثناء الكتا
 
 $('savebtn').onclick=save;
 $('pubsw').onclick=function(){
- this.classList.toggle('on');
- const pub=this.classList.contains('on');
- $('stpub').style.opacity=pub?1:.4;$('stdraft').style.opacity=pub?.4:1;
- toast(pub?'الفلو منشور الآن':'الفلو مسودة — متوقف عن العملاء');
+ setPub(!this.classList.contains('on'));
+ toast(flow.published?'الفلو منشور الآن — اضغط حفظ':'الفلو مسودة — اضغط حفظ');
 };
 $('fname').addEventListener('input',()=>{flow.name=$('fname').value;});
 if(localStorage.theme==='ytheme'){/* shared theme key used by inbox */ }
