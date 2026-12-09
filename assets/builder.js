@@ -20,6 +20,8 @@ const TYPES={
  followup:{n:'متابعة تلقائية',i:'📨',c:'#b45309',d:'رسالة متابعة إذا لم يرد العميل'},
  split:{n:'توزيع تجريبي',i:'⚖️',c:'#475569',d:'يوزّع العملاء عشوائياً بين مسارات A/B'},
  note:{n:'ملاحظة',i:'🗒',c:'#57534e',d:'ملاحظة على اللوحة لا تُرسل للعميل'},
+ sheets:{n:'Google Sheets',i:'📊',c:'#15803d',d:'إضافة أو قراءة صف في جدول Google'},
+ email:{n:'إرسال بريد',i:'✉️',c:'#b91c1c',d:'بريد عبر Gmail يدعم المتغيرات'},
  end:{n:'نهاية الفلو',i:'🏁',c:'#334155',d:'إغلاق المحادثة مع البوت'}
 };
 const SAMPLE={
@@ -102,6 +104,8 @@ function rulesFor(n){
  if(n.type==='tag'&&!(d.tag||'').trim())err('حدد اسم الوسم.');
  if(n.type==='setfield'&&!(d.field||'').trim())err('حدد الحقل المراد تعيينه.');
  if(n.type==='startflow'&&!(d.flow||'').trim())err('حدد الفلو المستهدف.');
+ if(n.type==='sheets'){if(!(d.sheet||'').trim())err('حدد الجدول (رابط Google Sheets).');info('ديمو: البلوك لا يلمس أي جدول فعلي — التوصيل الحقيقي يُربط لاحقاً بحساب Google المربوط بيوريدا.');}
+ if(n.type==='email'){if(!(d.to||'').trim())err('حدد المستلم (بريد ثابت أو {{حقل}}).');info('ديمو: لا يُرسل بريد حقيقي — الإرسال الفعلي يُفعّل لاحقاً عبر Gmail المربوط.');}
  return w;
 }
 function save(){
@@ -177,6 +181,8 @@ function preview(n){
   case 'followup':return `إذا لم يرد خلال ${esc(d.after||'24')} ${esc(d.unit||'ساعة')}:<div>${esc(d.body||'')}</div>`;
   case 'split':return `<span class="dim">يوزّع العملاء عشوائياً بين ${(d.options||[]).length} مسارات</span>`;
   case 'note':return `<span class="dim">🗒 ${esc(d.text||'')}</span>`;
+  case 'sheets':return `📊 ${esc(d.mode||'إضافة صف')} — ${esc(d.sheet||'جدول غير محدد')}<div class="dim">${(d.map||'').split('\n').filter(Boolean).length} أعمدة مربوطة</div>`;
+  case 'email':return `✉️ إلى: ${esc(d.to||'—')}<div class="dim">${esc(d.subject||'')}</div>`;
   case 'end':return '<span class="dim">تنتهي المحادثة مع البوت هنا</span>';
   default:return '';
  }
@@ -319,7 +325,7 @@ document.addEventListener('pointerdown',ev=>{
 /* إضافة بلوك */
 function addNode(type,after){
  const T=TYPES[type];
- const base={start:{trigger:'كلمة مفتاحية'},msg:{body:'نص الرسالة…'},image:{src:'',caption:''},video:{src:'',caption:''},doc:{src:'',caption:''},buttons:{body:'اختر:',options:[{t:'reply',label:'زر 1'},{t:'reply',label:'زر 2'}]},list:{body:'اختر من القائمة:',options:['خيار 1','خيار 2','خيار 3']},question:{body:'اكتب السؤال…',field:'answer'},condition:{field:'district',op:'يساوي',value:''},api:{method:'POST',url:'https://',field:'result',note:''},delay:{secs:'10'},template:{name:'اسم القالب'},assign:{team:'فريق المندوبين',note:''},startflow:{flow:''},tag:{mode:'إضافة',tag:''},setfield:{field:'',value:''},notify:{note:''},followup:{after:'24',unit:'ساعة',body:'ما زلنا بانتظارك 🙏'},split:{body:'',options:['مسار أ','مسار ب']},note:{text:''},end:{}}[type];
+ const base={start:{trigger:'كلمة مفتاحية'},msg:{body:'نص الرسالة…'},image:{src:'',caption:''},video:{src:'',caption:''},doc:{src:'',caption:''},buttons:{body:'اختر:',options:[{t:'reply',label:'زر 1'},{t:'reply',label:'زر 2'}]},list:{body:'اختر من القائمة:',options:['خيار 1','خيار 2','خيار 3']},question:{body:'اكتب السؤال…',field:'answer'},condition:{field:'district',op:'يساوي',value:''},api:{method:'POST',url:'https://',field:'result',note:''},delay:{secs:'10'},template:{name:'اسم القالب'},assign:{team:'فريق المندوبين',note:''},startflow:{flow:''},tag:{mode:'إضافة',tag:''},setfield:{field:'',value:''},notify:{note:''},followup:{after:'24',unit:'ساعة',body:'ما زلنا بانتظارك 🙏'},split:{body:'',options:['مسار أ','مسار ب']},note:{text:''},sheets:{mode:'إضافة صف',sheet:'',tab:'Sheet1',map:'A = {{order_no}}\nB = {{customer_name}}\nC = {{district}}',key:'order_no',out:'sheet_row'},email:{to:'',subject:'',body:''},end:{}}[type];
  const a=flow.nodes.find(x=>x.id===after);
  let nx=(a?a.x-320:600),ny=(a?a.y:380);
  while(flow.nodes.some(m=>Math.abs(m.x-nx)<250&&Math.abs(m.y-ny)<150))ny+=170;
@@ -380,6 +386,18 @@ function openEdit(n){
  if(n.type==='notify')f+=fld('نص الإشعار للفريق',`<textarea data-k="note">${esc(n.d.note||'')}</textarea>`);
  if(n.type==='followup'){f+=fld('إذا لم يرد العميل خلال',`<input data-k="after" value="${esc(n.d.after||'24')}">`);f+=fld('الوحدة',`<select data-k="unit">${['دقيقة','ساعة','يوم'].map(o=>`<option ${o===(n.d.unit||'ساعة')?'selected':''}>${o}</option>`).join('')}</select>`);f+=fld('رسالة المتابعة',`<textarea data-k="body">${esc(n.d.body||'')}</textarea>`);}
  if(n.type==='note')f+=fld('ملاحظة داخلية (لا تُرسل للعميل)',`<textarea data-k="text">${esc(n.d.text||'')}</textarea>`);
+ if(n.type==='sheets'){
+  f+=fld('العملية',`<select data-k="mode">${['إضافة صف','قراءة صف'].map(o=>`<option ${o===(n.d.mode||'إضافة صف')?'selected':''}>${o}</option>`).join('')}</select>`);
+  f+=fld('رابط الجدول (Google Sheets)',`<input data-k="sheet" style="direction:ltr" value="${esc(n.d.sheet||'')}" placeholder="https://docs.google.com/spreadsheets/…">`);
+  f+=fld('اسم الورقة',`<input data-k="tab" style="direction:ltr" value="${esc(n.d.tab||'Sheet1')}">`);
+  f+=fld('ربط الأعمدة — كل سطر: العمود = {{الحقل}}',`<textarea data-k="map" style="direction:ltr">${esc(n.d.map||'')}</textarea>`);
+  if((n.d.mode||'')==='قراءة صف'){f+=fld('ابحث بقيمة حقل',`<input data-k="key" value="${esc(n.d.key||'')}">`);f+=fld('يُحفظ الصف في حقل',`<input data-k="out" value="${esc(n.d.out||'')}">`);}
+ }
+ if(n.type==='email'){
+  f+=fld('إلى (بريد ثابت أو {{حقل}})',`<input data-k="to" style="direction:ltr" value="${esc(n.d.to||'')}" placeholder="ops@example.com أو {{customer_email}}">`);
+  f+=fld('الموضوع',`<input data-k="subject" value="${esc(n.d.subject||'')}">`);
+  f+=fld('نص البريد (يدعم {{المتغيرات}})',`<textarea data-k="body">${esc(n.d.body||'')}</textarea>`);
+ }
  if(n.type==='end')f+='<div class="emptyedit">نهاية الفلو 🏁<br>كل المسارات لازم تنتهي ببلوك نهاية أو تحويل لموظف.</div>';
  const R=rulesFor(n);
  const warnHtml=R.length?`<div class="warnbox">${R.map(r=>`<div class="wrow ${r.lvl}">${r.lvl==='err'?'⛔':'ℹ️'} ${esc(r.m)}</div>`).join('')}</div>`:'';
@@ -391,6 +409,7 @@ function openEdit(n){
  p.querySelectorAll('[data-oph]').forEach(inp=>inp.addEventListener('input',()=>{n.d.options[+inp.dataset.oph].phone=inp.value;}));
  p.querySelectorAll('[data-ocp]').forEach(inp=>inp.addEventListener('input',()=>{n.d.options[+inp.dataset.ocp].field=inp.value;}));
  p.querySelectorAll('select[data-k="ctype"]').forEach(s2=>s2.addEventListener('change',()=>{n.d.ctype=s2.value;render();openEdit(n);}));
+ if(n.type==='sheets')p.querySelectorAll('select[data-k="mode"]').forEach(s2=>s2.addEventListener('change',()=>{n.d.mode=s2.value;render();openEdit(n);}));
  p.querySelectorAll('[data-delopt]').forEach(b=>b.onclick=()=>{const i=+b.dataset.delopt;n.d.options.splice(i,1);flow.edges=flow.edges.filter(e=>!(e.f===n.id&&e.o===i));flow.edges.forEach(e=>{if(e.f===n.id&&e.o>i)e.o--;});render();openEdit(n);});
  const ao=$('addopt');if(ao)ao.onclick=()=>{const max=n.type==='buttons'?3:(n.type==='split'?5:10);if(n.d.options.length>=max){toast((n.type==='buttons'?'الحد الأقصى 3 أزرار في واتساب — استخدم رسالة قائمة لخيارات أكثر':'الحد الأقصى 10 خيارات في واتساب'));return;}n.d.options.push(n.type==='buttons'?{t:'reply',label:'زر '+(n.d.options.length+1)}:'خيار '+(n.d.options.length+1));render();openEdit(n);};
  $('eclose').onclick=()=>{p.classList.remove('open');sel=null;render();};
