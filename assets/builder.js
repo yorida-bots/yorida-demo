@@ -224,7 +224,7 @@ function updateMinimap(){
  const xs=flow.nodes.map(n=>n.x),ys=flow.nodes.map(n=>n.y);
  const x0=Math.min(...xs)-100,y0=Math.min(...ys)-100,x1=Math.max(...xs)+330,y1=Math.max(...ys)+230;
  const mscale=Math.min(150/(x1-x0),100/(y1-y0));
- flow.nodes.forEach(n=>{const b=document.createElement('div');b.className='mn';b.style.left=(n.x-x0)*mscale+'px';b.style.top=(n.y-y0)*mscale+'px';b.style.width=Math.max(6,230*mscale)+'px';b.style.height=Math.max(4,90*mscale)+'px';mm.appendChild(b);});
+ flow.nodes.forEach(n=>{const b=document.createElement('div');b.className='mn';b.style.left=(n.x-x0)*mscale+'px';b.style.top=(n.y-y0)*mscale+'px';b.style.width=Math.max(6,248*mscale)+'px';b.style.height=Math.max(4,90*mscale)+'px';mm.appendChild(b);});
  const cwr=$('cwrap').getBoundingClientRect();
  const v=document.createElement('div');v.className='mview';
  v.style.left=((0-panX)/scale-x0)*mscale+'px';v.style.top=((0-panY)/scale-y0)*mscale+'px';
