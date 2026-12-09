@@ -130,7 +130,7 @@ function save(){
 /* تراجع / إعادة */
 let HIST=[],HI=-1,SNAPLOCK=false;
 function snap(){if(SNAPLOCK)return;HIST=HIST.slice(0,HI+1);HIST.push(JSON.stringify({nodes:flow.nodes,edges:flow.edges}));if(HIST.length>120)HIST.shift();HI=HIST.length-1;updUR();}
-function undo(){if(HI<=0)return;HI--;restore();}
+function undo(){if(HI<=0)return;HIST[HI]=JSON.stringify({nodes:flow.nodes,edges:flow.edges});HI--;restore();}
 function redo(){if(HI>=HIST.length-1)return;HI++;restore();}
 function restore(){SNAPLOCK=true;try{const s=JSON.parse(HIST[HI]);flow.nodes=s.nodes;flow.edges=s.edges;if(sel&&!flow.nodes.some(n=>n.id===sel)){sel=null;$('editpane').classList.remove('open');}render();}finally{SNAPLOCK=false;}updUR();}
 function updUR(){const u=$('undobtn'),r=$('redobtn');if(u)u.style.opacity=HI>0?1:.35;if(r)r.style.opacity=HI<HIST.length-1?1:.35;}
