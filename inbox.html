@@ -19,8 +19,8 @@ html,body{height:100%;overflow:hidden;}
 .lhead h1{font-size:17px;font-weight:800;}
 .lhead .pill{font-size:10.5px;font-weight:700;color:var(--accent-softtext);background:var(--accent-soft);border-radius:99px;padding:3px 9px;}
 .searchbox{margin-top:12px;position:relative;}
-.searchbox input{width:100%;background:var(--panel2);border:1px solid transparent;border-radius:12px;padding:9px 34px 9px 12px;font-size:12.5px;color:var(--text);outline:none;font-family:inherit;transition:border .15s;}
-.searchbox input:focus{border-color:var(--accent);}
+.searchbox input{width:100%;background:var(--panel);border:1.5px solid var(--border);border-radius:12px;padding:9px 34px 9px 12px;font-size:12.5px;color:var(--text);outline:none;font-family:inherit;transition:all .15s;box-shadow:0 1px 3px rgba(0,0,0,.05);}
+.searchbox input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);}
 .searchbox .sic{position:absolute;top:50%;right:11px;transform:translateY(-50%);color:var(--faint);font-size:13px;}
 .tabs{display:flex;gap:5px;padding:10px 18px 4px;}
 .tabs button{font-size:11.5px;font-weight:700;padding:6px 12px;border-radius:99px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-family:inherit;transition:all .15s;}
@@ -82,8 +82,8 @@ body.dark .note .nh{color:#d8b36a;}
 .mode button.on{background:var(--panel);color:var(--text);box-shadow:var(--shadow);}
 .mode button.on.notemode{color:#a06a10;}
 .crow2{display:flex;gap:9px;align-items:center;}
-.cinput{flex:1;background:var(--panel2);border:1px solid transparent;border-radius:14px;padding:11px 15px;font-size:13px;color:var(--text);outline:none;font-family:inherit;transition:border .15s;}
-.cinput:focus{border-color:var(--accent);}
+.cinput{flex:1;background:var(--panel);border:1.5px solid var(--border);border-radius:14px;padding:11px 15px;font-size:13px;color:var(--text);outline:none;font-family:inherit;transition:all .15s;box-shadow:0 1px 3px rgba(0,0,0,.05);}
+.cinput:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);}
 .sendbtn{background:var(--accent);color:#fff;border:none;font-weight:800;font-size:12.5px;padding:12px 20px;border-radius:14px;cursor:pointer;font-family:inherit;transition:opacity .15s;}
 .sendbtn:hover{opacity:.9;}
 .sendbtn.notemode{background:#c98a12;}
