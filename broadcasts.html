@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>يوريدا — الرسائل الجماعية</title>
+<link rel="stylesheet" href="assets/style.css?v=8">
+<style>
+.prog{height:6px;background:var(--panel2);border-radius:99px;overflow:hidden;margin-top:6px;width:130px;}
+.prog i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .5s;}
+.stat-chip{font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap;}
+.stat-chip.sent{background:#e3f4ec;color:#237a4d;}
+.stat-chip.pend{background:#fdf3e0;color:#9a6b1a;}
+body.dark .stat-chip.sent{background:#1e3d2f;color:#7fd6a8;}
+body.dark .stat-chip.pend{background:#3d3220;color:#f0c878;}
+.bcname{display:flex;align-items:center;gap:9px;font-weight:700;}
+.bcname .wai{width:26px;height:26px;border-radius:9px;background:#25D366;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.bcname .wai svg{width:14px;height:14px;fill:#fff;}
+.num{direction:ltr;display:inline-block;}
+.dimc{color:var(--faint);font-size:11.5px;}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand"><div class="mark" style="width:30px;height:30px;border-radius:9px;"><div class="bub" style="width:13px;height:10px;"></div></div><div class="bname" style="font-size:15px;">يوريدا</div></div>
+  <div class="links"><a href="dashboard.html">التحليلات</a><a href="inbox.html">الوارد</a><a href="contacts.html">جهات الاتصال</a><a href="flows.html">الفلوهات</a></div>
+</div>
+<div class="layout">
+  <div class="sidebar">
+    <div class="brand">
+      <div class="mark"><div class="bub"></div></div>
+      <div><div class="bname">يوريدا</div><div class="bsub">بوتات واتساب لمنشأتك</div></div>
+    </div>
+    <div class="nav">
+      <a href="dashboard.html"><span class="nic">ت</span>التحليلات</a>
+      <a href="inbox.html"><span class="nic">ص</span>صندوق الوارد<span class="tag">2</span></a>
+      <a class="soon"><span class="nic">م</span>المسارات<span class="tag">قريباً</span></a>
+      <a href="contacts.html"><span class="nic">ج</span>جهات الاتصال</a>
+      <a class="soon"><span class="nic">ذ</span>مركز الذكاء<span class="tag">قريباً</span></a>
+      <a href="flows.html"><span class="nic">ف</span>الفلوهات</a>
+      <a href="broadcasts.html" class="on"><span class="nic">ر</span>الرسائل الجماعية</a>
+      <a class="soon"><span class="nic">أ</span>الأدوات<span class="tag">قريباً</span></a>
+      <a class="soon"><span class="nic">إ</span>الإعدادات<span class="tag">قريباً</span></a>
+      <a class="soon"><span class="nic">ق</span>قوالب واتساب<span class="tag">قريباً</span></a>
+      <a class="soon"><span class="nic">ن</span>نوّال البوت<span class="tag">قريباً</span></a>
+    </div>
+    <div class="sidefoot"><button class="themebtn" onclick="toggleTheme()" id="themebtn">الوضع الداكن</button></div>
+  </div>
+  <div class="main">
+    <div class="pagehead">
+      <h2>الرسائل الجماعية</h2>
+      <button class="btn" id="sendbtn">+ إرسال</button>
+    </div>
+    <div class="tblwrap">
+      <table class="tbl">
+        <thead><tr>
+          <th>الاسم</th><th>الحالة</th><th>الجمهور المقدّر ⓘ</th><th>أُرسلت</th><th>سُلّمت</th><th>شوهدت</th><th>نُقر رابطها</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="tblfoot"><span id="total"></span><span style="margin-right:auto">صفحة 1 من 1</span></div>
+    </div>
+  </div>
+</div>
+<div class="cmodal" id="cmodal">
+  <div class="box">
+    <div class="t">إرسال رسالة جماعية</div>
+    <div id="cmb">
+      <label>اسم الحملة</label><input id="bn" placeholder="مثال: عرض السطحة الأسبوعي">
+      <label>القالب</label><select id="bt"><option>otp_</option><option>booking_confirm</option><option selected>appointment_reminder</option></select>
+      <label>الجمهور</label><select id="ba"><option>كل العملاء (8)</option><option>وسم: بلاغ سطحة</option><option>وسم: VIP</option><option>وسم: عميل جديد</option></select>
+    </div>
+    <div class="row"><button class="btn ghost" id="cmcancel">إلغاء</button><button class="btn" id="cmok">إرسال الآن</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="assets/broadcasts.js?v=1"></script>
+<script>
+function toggleTheme(){const d=!document.body.classList.contains('dark');document.body.classList.toggle('dark',d);document.getElementById('themebtn').textContent=d?'الوضع الفاتح':'الوضع الداكن';try{localStorage.setItem('ytheme',d?'dark':'light');}catch(e){}}
+try{if(localStorage.getItem('ytheme')==='dark'){document.body.classList.add('dark');document.getElementById('themebtn').textContent='الوضع الفاتح';}}catch(e){}
+</script>
+</body>
+</html>
