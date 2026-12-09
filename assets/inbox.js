@@ -61,7 +61,7 @@ let cur=null,filter='all',notemode=false;
 
 function list(){return DB.convos.map(c=>{const ct=DB.contacts.find(x=>x.id===c.cid);const m=c.msgs[c.msgs.length-1];
  return{id:c.id,name:ct.name,online:ct.online,time:m.time,unread:c.unread,status:c.status,ch:c.ch,
-  last:m.type==='note'?'🔒 ملاحظة داخلية':m.body,tags:ct.tags};}).sort((a,b)=>b.time.localeCompare(a.time));}
+  last:m.type==='note'?'🔒 ملاحظة داخلية':m.body,tags:ct.tags,card:ct.card};}).sort((a,b)=>b.time.localeCompare(a.time));}
 
 function renderList(q=''){
  let L=list();
