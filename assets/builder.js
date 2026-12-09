@@ -23,9 +23,23 @@ const ICONS={
  email:'<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>',
  split:'<line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/>',
  landing:'<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
- note:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>'
+ note:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+ omni:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+ eye:'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
+ play:'<polygon points="6 3 20 12 6 21 6 3"/>',
+ link:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+ hash:'<line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/>',
+ edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>',
+ clone:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+ trash:'<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'
 };
-function icon(k,s){return `<svg width="${s||19}" height="${s||19}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]||ICONS.msg}</svg>`;}
+const FILLED_ICONS={
+ whatsapp:'M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z'
+};
+function icon(k,s){if(FILLED_ICONS[k])return `<svg width="${s||19}" height="${s||19}" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="${FILLED_ICONS[k]}"/></svg>`;return `<svg width="${s||19}" height="${s||19}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]||ICONS.msg}</svg>`;}
+function nodeIcon(n){if(n.type==='msg'){const ch=n.d.channel||'WhatsApp';if(ch==='WhatsApp')return icon('whatsapp');if(ch==='Omnichannel')return icon('omni');}return icon(n.type);}
+function nodeIconColor(n,T){if(n.type==='msg'&&(n.d.channel||'WhatsApp')==='WhatsApp')return '#25D366';return T.c;}
+function nodeTitle(n,T){if((n.d.customTitle||'').trim())return n.d.customTitle.trim();let t=T.n;if(n.type==='msg'){if(n._ord>0)t+=' #'+n._ord;}else if(n.type!=='start'&&n.type!=='note'){t+=' #'+(n._ord+1);}return t;}
 const PALETTE=['msg','startflow','actions','condition','wait','followup','email','split','landing','note'];
 const CHANNELS=['Omnichannel','Messenger','Instagram','WhatsApp','TikTok','Google Business Message','SMS','Telegram','Webchat','RCS','Viber','Voice','Facebook Comment Reply','Instagram Comment Reply'];
 const CONTENT_MENU=[['text','نص'],['image','صورة'],['card','بطاقة'],['carousel','كاروسيل'],['audio','مقطع صوتي'],['userdata','طلب بيانات المستخدم'],['video','فيديو'],['options','قائمة خيارات'],['template','رسالة قالب'],['typing','مؤشر كتابة…'],['file','ملف'],['waflows','WhatsApp Flows'],['reqcall','طلب الاتصال بالمستخدم'],['reqperm','طلب إذن الاتصال'],['catalog','عرض الكتالوج'],['products','إرسال منتجات'],['location','موقع']];
@@ -160,6 +174,7 @@ function rulesFor(n){
    btns.forEach(b=>{if((b.label||'').length>20)err(`نص الزر «${b.label}» يتجاوز 20 حرفاً.`);});
    if(it.kind==='options'){if((it.options||[]).length>10)err('قائمة الخيارات: 10 كحد أقصى (قاعدة ميتا).');(it.options||[]).forEach(o=>{if(o.length>24)err(`عنوان الخيار «${o}» يتجاوز 24 حرفاً.`);});}
    if(it.kind==='userdata'&&!(it.field||'').trim())err('طلب بيانات المستخدم: حدد الحقل الذي يُحفظ فيه الرد.');
+   if(it.kind==='carousel'){const cs=it.cards||[];if(cs.length<2)err('الكاروسيل: بطاقتان على الأقل (قاعدة ميتا).');if(cs.length>10)err('الكاروسيل: 10 بطاقات كحد أقصى (قاعدة ميتا).');cs.forEach((c,j)=>{if(!(c.title||'').trim())err(`بطاقة الكاروسيل ${j+1}: العنوان مطلوب.`);if((c.buttons||[]).length>3)err(`بطاقة ${j+1}: 3 أزرار كحد أقصى (قاعدة ميتا).`);(c.buttons||[]).forEach(b=>{if((b.label||'').length>20)err(`نص الزر «${b.label}» يتجاوز 20 حرفاً.`);});});}
    if(it.kind==='template'){if(!(it.name||'').trim())err('رسالة القالب: اختر قالباً معتمداً.');info('القوالب المعتمدة هي الوحيدة المسموح بها خارج نافذة 24 ساعة.');}
   });
   if((d.items||[]).length===0)err('بلوك الرسالة بلا محتوى — أضف محتوى من لوحة التحرير.');
@@ -216,7 +231,7 @@ function itemRow(it){
   case 'audio':return `<div class="ibox">🎵 ${esc(it.src||'مقطع صوتي')}</div>`;
   case 'file':return `<div class="ibox">📎 ${esc(it.src||'ملف')}</div>`;
   case 'card':return `<div class="ibox">🃏 بطاقة: ${esc(it.title||'')}</div>`;
-  case 'carousel':return `<div class="ibox">🎠 كاروسيل (${(it.cards||[]).length||2} بطاقات)</div>`;
+  case 'carousel':{const cards=(it.cards||[]);return `<div class="carp">${cards.map(c=>`<div class="carc">${c.img?`<img src="${esc(c.img)}" onerror="this.outerHTML='<div class=carph></div>'">`:'<div class="carph"></div>'}<div class="carct">${esc(c.title||'بدون عنوان')}</div>${(c.buttons||[]).map(b=>`<div class="bpill">${esc(b.label)}</div>`).join('')}</div>`).join('')}</div>`;}
   case 'userdata':return `<div class="bub2">${esc(it.body||'اطلب البيانات…')}</div><div class="dim" style="font-size:11px">النوع: ${esc(it.replytype||'نص')} → يُحفظ في {{${esc(it.field||'؟')}}}</div>`;
   case 'options':return `<div class="bub2">${esc(it.body||'اختر:')}</div><div class="dim" style="font-size:11px">قائمة واتساب — ${(it.options||[]).length} خيارات</div>`;
   case 'template':{const t=TPLS.find(x=>x.name===it.name);return `<div class="tpllabel">${esc(it.lang||'ar')} - ${esc(it.name||'')}</div><div class="bub2">${esc(t?t.body:(it.body||'محتوى القالب…')).replace(/\{\{(\d+)\}\}/g,'{{$1}}')}</div>${(t?t.buttons:[]).map(b=>`<div class="bpill">${esc(b.label)}</div>`).join('')}`;}
@@ -284,6 +299,7 @@ function render(){
  updTrig();
  const cv=$('canvas');
  cv.querySelectorAll('.node').forEach(e=>e.remove());
+ const _ords={};flow.nodes.forEach(n=>{_ords[n.type]=(_ords[n.type]||0)+1;n._ord=_ords[n.type]-1;});
  flow.nodes.forEach(n=>{
   const T=TYPES[n.type];
   const el=document.createElement('div');
@@ -307,11 +323,22 @@ function render(){
   if(!opts&&n.type!=='note'&&n.type!=='start')opts=`<div class="opt cont" data-o="-1"><span class="odot" style="border-color:#94a3b8"></span><span>متابعة</span></div>`;
   const wErr=rulesFor(n).filter(r=>r.lvl==='err');
   if(wErr.length)el.classList.add('warn');
-  el.innerHTML=`<div class="nhead" style="border-bottom:2.5px solid ${T.c}"><span class="ni" style="color:${T.c}">${icon(n.type)}</span><span class="nt">${T.n}</span>${wErr.length?`<span class="wbadge" title="${esc(wErr.map(x=>x.m).join(' / '))}">⚠${wErr.length}</span>`:''}<button class="ndel" title="حذف البلوك">✕</button></div><div class="nbody">${preview(n)}${opts}</div>`;
+  el.innerHTML=`<div class="ntools"><button data-nt="preview" title="معاينة من هذه الخطوة">${icon('eye',13)}</button><button data-nt="setstart" title="تعيين كنقطة بداية">${icon('play',13)}</button><button data-nt="link" title="نسخ رابط الخطوة">${icon('link',13)}</button><button data-nt="getid" title="نسخ معرف الخطوة (ID)">${icon('hash',13)}</button><button data-nt="rename" title="إعادة تسمية">${icon('edit',13)}</button><button data-nt="clone" title="تكرار">${icon('clone',13)}</button><button data-nt="del" title="حذف">${icon('trash',13)}</button></div><div class="nhead" style="border-bottom:2.5px solid ${T.c}"><span class="ni" style="color:${nodeIconColor(n,T)}">${nodeIcon(n)}</span><span class="nt">${esc(nodeTitle(n,T))}</span>${wErr.length?`<span class="wbadge" title="${esc(wErr.map(x=>x.m).join(' / '))}">⚠${wErr.length}</span>`:''}</div><div class="nbody">${preview(n)}${opts}</div>`;
   if(opts)el.classList.add('hasouts');
   if(n.type!=='start'&&n.type!=='note'){const p=document.createElement('div');p.className='port in';el.appendChild(p);}
   if(n.type!=='note'){const p=document.createElement('div');p.className='port out';p.dataset.id=n.id;el.appendChild(p);}
-  el.querySelector('.ndel').onclick=ev=>{ev.stopPropagation();snap();delNode(n.id);};
+  el.querySelectorAll('.ntools button').forEach(b=>b.onclick=ev=>{
+   ev.stopPropagation();
+   const act=b.dataset.nt;
+   const copyText=(t,msg)=>{try{navigator.clipboard.writeText(t).then(()=>toast(msg));}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast(msg);}};
+   if(act==='del'){snap();delNode(n.id);}
+   else if(act==='getid'){copyText(n.id,'تم نسخ معرف الخطوة: '+n.id);}
+   else if(act==='link'){copyText(location.origin+location.pathname+'#step-'+n.id,'تم نسخ رابط الخطوة');}
+   else if(act==='rename'){const t=prompt('اسم الخطوة:',nodeTitle(n,T));if(t!==null){snap();n.d.customTitle=t.trim();render();}}
+   else if(act==='clone'){snap();const c=JSON.parse(JSON.stringify(n));c.id=nid();c.x=n.x+44;c.y=n.y+44;delete c._ord;flow.nodes.push(c);sel=c.id;render();toast('تم تكرار الخطوة');}
+   else if(act==='setstart'){const st=flow.nodes.find(x=>x.type==='start');if(!st||st.id===n.id){toast('هذه هي نقطة البداية');return;}snap();flow.edges=flow.edges.filter(e=>e.f!==st.id);flow.edges.push({f:st.id,t:n.id,o:null});render();toast('تم تعيينها نقطة بداية الفلو');}
+   else if(act==='preview'){toast('المعاينة الحية تتاح عند ربط رقم واتساب — هذا ديمو للتصميم');}
+  });
   el.addEventListener('pointerdown',ev=>startNodeDrag(ev,n,el));
   el.addEventListener('click',ev=>{if(!el._moved){sel=n.id;render();openEdit(n);}});
   cv.appendChild(el);
@@ -490,7 +517,7 @@ function openEdit(n){
  if(n.type==='startflow')f+=fld('الفلو المستهدف',`<input data-k="flow" value="${esc(d.flow||'')}" placeholder="اسم الفلو">`);
  const R=rulesFor(n);
  const warnHtml=R.length?`<div class="warnbox">${R.map(r=>`<div class="wrow ${r.lvl}">${r.lvl==='err'?'⛔':'ℹ️'} ${esc(r.m)}</div>`).join('')}</div>`:'';
- p.innerHTML=`<div class="ehead"><h3 style="display:flex;align-items:center;gap:7px;color:${T.c}">${icon(n.type,16)}<span style="color:var(--text)">${T.n}</span></h3><button class="eclose" id="eclose" title="إغلاق (Esc)">✕</button></div><div class="etype">${T.d}</div>${warnHtml}${f}`;
+ p.innerHTML=`<div class="ehead"><h3 style="display:flex;align-items:center;gap:7px;color:${nodeIconColor(n,T)}">${nodeIcon(n)}<span style="color:var(--text)">${esc(nodeTitle(n,T))}</span></h3><button class="eclose" id="eclose" title="إغلاق (Esc)">✕</button></div><div class="etype">${T.d}</div>${warnHtml}${f}`;
  bindEdit(n,p);
 }
 function actName(it){const f=[].concat(...ACTIONS_MENU.map(g=>g[1])).find(x=>x[0]===it.kind);return f?f[1]:it.kind;}
@@ -503,6 +530,8 @@ function itemEditor(it,i){
   case 'template':{const t=TPLS.find(x=>x.name===it.name);const phs=t?(t.body.match(/\{\{\d+\}\}/g)||[]):[];const tbody=t?t.body:'';const tname=t?it.name:'';return `<div class="efield"><label>القالب المعتمد</label><select data-ik="${i}:name">${TPLS.map(x=>`<option value="${x.name}" ${x.name===it.name?'selected':''}>ar - ${x.name}</option>`).join('')}</select></div><div class="bub2" style="margin-bottom:8px">${esc(tbody)}</div><div class="efield"><label>ربط متغيرات القالب بحقول</label>${phs.map(ph=>{const num=ph.replace(/[{}]/g,'');const pr=(it.params||[]).find(x=>x.from===num)||{};return `<div class="eoptrow"><span class="bpill" style="flex:none">{{${num}}}</span> ← ${cfSelect('tp'+i+'_'+num,pr.to)}</div>`;}).join('')}</div>`;}
   case 'typing':return `<div class="eoptrow"><input data-ik="${i}:secs" type="number" min="1" max="25" value="${esc(it.secs||'3')}"><span class="dim">ثوانٍ</span></div>`;
   case 'card':return `<input data-ik="${i}:title" value="${esc(it.title||'')}" placeholder="عنوان البطاقة">`;
+  case 'carousel':{const cards=it.cards||(it.cards=[{},{}]);const btnRow=(b,j,k)=>`<div class="eoptrow"><input data-cb="${i}:${j}:${k}" value="${esc(b.label||'')}" placeholder="نص الزر (20 حرفاً)"><select data-cba="${i}:${j}:${k}"><option value="msg" ${b.action==='msg'?'selected':''}>إرسال رسالة</option><option value="url" ${b.action==='url'?'selected':''}>فتح موقع</option><option value="phone" ${b.action==='phone'?'selected':''}>اتصال برقم</option><option value="flow" ${b.action==='flow'?'selected':''}>تشغيل فلو آخر</option><option value="step" ${b.action==='step'?'selected':''}>الانتقال لخطوة</option></select><button data-delcb="${i}:${j}:${k}">✕</button></div>${b.action==='url'?`<div class="eoptrow"><input data-cbu="${i}:${j}:${k}" style="direction:ltr" placeholder="https://…" value="${esc(b.url||'')}"></div>`:''}${b.action==='phone'?`<div class="eoptrow"><input data-cbp="${i}:${j}:${k}" style="direction:ltr" placeholder="9665xxxxxxxx" value="${esc(b.phone||'')}"></div>`:''}`;
+   return `<div class="dim" style="font-size:11px;margin-bottom:6px">كل بطاقة: صورة + عنوان (مطلوب) + نص فرعي + حتى 3 أزرار. من 2 إلى 10 بطاقات (قاعدة ميتا).</div>`+cards.map((c,j)=>`<div class="ecard"><div class="ecardh"><b>بطاقة ${j+1}</b><button data-delcard="${i}:${j}" ${cards.length<=2?'disabled':''}>✕</button></div><input data-cimg="${i}:${j}" style="direction:ltr" placeholder="رابط الصورة https://… (أو ارفعها)" value="${esc(c.img||'')}"><input data-ctitle="${i}:${j}" placeholder="العنوان (مطلوب)" value="${esc(c.title||'')}"><input data-csub="${i}:${j}" placeholder="النص الفرعي" value="${esc(c.sub||'')}"><div class="efield"><label>أزرار البطاقة (حتى 3)</label>${(c.buttons||[]).map((b,k)=>btnRow(b,j,k)).join('')}<button class="eaddopt" data-addcb="${i}:${j}">+ زر</button></div></div>`).join('')+`<button class="eaddopt" data-addcard="${i}" ${cards.length>=10?'disabled':''}>+ بطاقة (${cards.length}/10)</button>`;}
   default:return `<div class="dim" style="font-size:11px">عنصر ${esc(it.kind)} — يُعرض للعميل كما في واتساب.</div>`;
  }
 }
@@ -541,6 +570,17 @@ function bindEdit(n,p){
  p.querySelectorAll('[data-ibp]').forEach(inp=>inp.addEventListener('input',()=>{const[i,j]=inp.dataset.ibp.split(':');n.d.items[+i].buttons[+j].phone=inp.value;}));
  p.querySelectorAll('[data-addib]').forEach(b=>b.onclick=()=>{snap();const it=n.d.items[+b.dataset.addib];it.buttons=it.buttons||[];if(it.buttons.length>=3){toast('الحد الأقصى 3 أزرار (قاعدة ميتا)');return;}it.buttons.push({label:'زر '+(it.buttons.length+1),action:'msg'});reopen();});
  p.querySelectorAll('[data-delib]').forEach(b=>b.onclick=()=>{snap();const[i,j]=b.dataset.delib.split(':');n.d.items[+i].buttons.splice(+j,1);reopen();});
+ p.querySelectorAll('[data-cimg]').forEach(inp=>inp.addEventListener('input',()=>{const[i,j]=inp.dataset.cimg.split(':');n.d.items[+i].cards[+j].img=inp.value.trim();rerender();}));
+ p.querySelectorAll('[data-ctitle]').forEach(inp=>inp.addEventListener('input',()=>{const[i,j]=inp.dataset.ctitle.split(':');n.d.items[+i].cards[+j].title=inp.value;rerender();}));
+ p.querySelectorAll('[data-csub]').forEach(inp=>inp.addEventListener('input',()=>{const[i,j]=inp.dataset.csub.split(':');n.d.items[+i].cards[+j].sub=inp.value;}));
+ p.querySelectorAll('[data-cb]').forEach(inp=>inp.addEventListener('input',()=>{const[i,j,k]=inp.dataset.cb.split(':');n.d.items[+i].cards[+j].buttons[+k].label=inp.value;rerender();}));
+ p.querySelectorAll('[data-cba]').forEach(s=>s.addEventListener('change',()=>{snap();const[i,j,k]=s.dataset.cba.split(':');n.d.items[+i].cards[+j].buttons[+k].action=s.value;reopen();}));
+ p.querySelectorAll('[data-cbu]').forEach(inp=>inp.addEventListener('input',()=>{const[i,j,k]=inp.dataset.cbu.split(':');n.d.items[+i].cards[+j].buttons[+k].url=inp.value;}));
+ p.querySelectorAll('[data-cbp]').forEach(inp=>inp.addEventListener('input',()=>{const[i,j,k]=inp.dataset.cbp.split(':');n.d.items[+i].cards[+j].buttons[+k].phone=inp.value;}));
+ p.querySelectorAll('[data-addcb]').forEach(b=>b.onclick=()=>{snap();const[i,j]=b.dataset.addcb.split(':');const c=n.d.items[+i].cards[+j];c.buttons=c.buttons||[];if(c.buttons.length>=3){toast('الحد الأقصى 3 أزرار لكل بطاقة (قاعدة ميتا)');return;}c.buttons.push({label:'زر '+(c.buttons.length+1),action:'msg'});reopen();});
+ p.querySelectorAll('[data-delcb]').forEach(b=>b.onclick=()=>{snap();const[i,j,k]=b.dataset.delcb.split(':');n.d.items[+i].cards[+j].buttons.splice(+k,1);reopen();});
+ p.querySelectorAll('[data-addcard]').forEach(b=>b.onclick=()=>{snap();const it=n.d.items[+b.dataset.addcard];it.cards=it.cards||[];if(it.cards.length>=10){toast('الحد الأقصى 10 بطاقات (قاعدة ميتا)');return;}it.cards.push({buttons:[]});reopen();});
+ p.querySelectorAll('[data-delcard]').forEach(b=>b.onclick=()=>{snap();const[i,j]=b.dataset.delcard.split(':');const it=n.d.items[+i];if(it.cards.length<=2){toast('الكاروسيل يحتاج بطاقتين على الأقل (قاعدة ميتا)');return;}it.cards.splice(+j,1);reopen();});
  p.querySelectorAll('[data-io]').forEach(inp=>inp.addEventListener('input',()=>{softSnap();const[i,j]=inp.dataset.io.split(':');n.d.items[+i].options[+j]=inp.value;rerender();}));
  p.querySelectorAll('[data-addio]').forEach(b=>b.onclick=()=>{snap();const it=n.d.items[+b.dataset.addio];if(it.options.length>=10){toast('الحد الأقصى 10 خيارات (قاعدة ميتا)');return;}it.options.push('خيار '+(it.options.length+1));reopen();});
  p.querySelectorAll('[data-delio]').forEach(b=>b.onclick=()=>{snap();const[i,j]=b.dataset.delio.split(':');n.d.items[+i].options.splice(+j,1);reopen();});
