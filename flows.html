@@ -18,6 +18,9 @@
 .fstats .fsn{font-size:16px;font-weight:800;}
 .fstats .fsl{font-size:10px;color:var(--muted);font-weight:600;margin-top:2px;}
 .statuschip{font-size:10px;font-weight:800;padding:4px 11px;border-radius:99px;flex-shrink:0;}
+.backbtn{width:34px;height:34px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:15px;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;flex-shrink:0;}
+.backbtn:hover{background:var(--panel2);color:var(--text);}
+.greetrow{display:flex;align-items:center;gap:12px;}
 .statuschip.pub{background:var(--accent-soft);color:var(--accent-softtext);}
 .statuschip.draft{background:#fdf3dc;color:#a06a10;}
 body.dark .statuschip.draft{background:#3a3018;color:#d8b36a;}
@@ -34,6 +37,7 @@ body.dark .statuschip.draft{background:#3a3018;color:#d8b36a;}
 </head>
 <body>
 <div class="topbar">
+  <a class="backbtn" href="dashboard.html" title="رجوع للرئيسية">→</a>
   <div class="brand"><div class="mark" style="width:30px;height:30px;border-radius:9px;"><div class="bub" style="width:13px;height:10px;"></div></div><div class="bname" style="font-size:15px;">يوريدا</div></div>
   <div class="links"><a href="dashboard.html">الرئيسية</a><a href="inbox.html">المحادثات</a><a href="flows.html" class="on">الفلوهات</a></div>
 </div>
@@ -54,7 +58,7 @@ body.dark .statuschip.draft{background:#3a3018;color:#d8b36a;}
     <div class="sidefoot"><button class="themebtn" onclick="toggleTheme()" id="themebtn">الوضع الداكن</button></div>
   </div>
   <div class="main">
-    <div class="greet">الفلوهات</div>
+    <div class="greetrow"><a class="backbtn" href="dashboard.html" title="رجوع للرئيسية">→</a><div class="greet">الفلوهات</div></div>
     <div class="greet-sub">هنا تبني رحلة عميلك مع البوت: يرحّب، يسأل، يجمع البيانات، ينشئ الطلب في نظامك، ويحوّل لموظف عند الحاجة. بيانات تجريبية للمعاينة.</div>
     <div class="flows">
       <div class="fcard">
@@ -66,7 +70,7 @@ body.dark .statuschip.draft{background:#3a3018;color:#d8b36a;}
         <div class="fstats">
           <div class="fs"><div class="fsn">124</div><div class="fsl">محادثة هذا الأسبوع</div></div>
           <div class="fs"><div class="fsn">91%</div><div class="fsl">أكملوا الحجز</div></div>
-          <div class="fs"><div class="fsn">11</div><div class="fsl">بلوكاً</div></div>
+          <div class="fs"><div class="fsn">13</div><div class="fsl">بلوكاً</div></div>
         </div>
         <a class="fedit" href="builder.html">فتح الباني ←</a>
         <div class="fedited">آخر تعديل: اليوم 13:40</div>

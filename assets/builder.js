@@ -2,6 +2,9 @@
 const TYPES={
  start:{n:'بداية الفلو',i:'⚡',c:'#7c5cbf',d:'المحفز الذي يشغّل الفلو'},
  msg:{n:'رسالة نصية',i:'💬',c:'#1b6b58',d:'نص مع متغيرات مثل {{order_no}}'},
+ image:{n:'صورة',i:'🖼',c:'#0ea5e9',d:'JPEG/PNG حتى 5MB مع تعليق'},
+ video:{n:'فيديو',i:'🎬',c:'#f43f5e',d:'MP4 حتى 16MB مع تعليق'},
+ doc:{n:'مستند',i:'📎',c:'#78716c',d:'PDF وملفات حتى 100MB مع تعليق'},
  buttons:{n:'أزرار رد سريع',i:'🔘',c:'#2563eb',d:'حتى 3 أزرار'},
  list:{n:'قائمة واتساب',i:'📋',c:'#0891b2',d:'حتى 10 خيارات'},
  question:{n:'سؤال وحفظ',i:'❓',c:'#d97706',d:'يسأل ويحفظ الجواب في حقل'},
@@ -16,20 +19,21 @@ const SAMPLE={
  name:'حجز سطحة الرياض',
  nodes:[
   {id:'n1',type:'start',x:3300,y:380,d:{trigger:'كلمة «سطحة» أو أول رسالة'}},
-  {id:'n2',type:'msg',x:2980,y:380,d:{body:'أهلاً بك في سطحة الرياض 🚗 كيف نقدر نخدمك اليوم؟'}},
-  {id:'n3',type:'list',x:2660,y:380,d:{body:'اختر الخدمة:',options:['سطحة داخل الرياض','سطحة خارج الرياض','استفسار آخر']}},
-  {id:'n4',type:'question',x:2340,y:380,d:{body:'في أي حي السيارة الآن؟',field:'district'}},
-  {id:'nC',type:'condition',x:2020,y:380,d:{field:'district',op:'يحتوي',value:'الرياض'}},
-  {id:'nNo',type:'msg',x:2020,y:650,d:{body:'نعتذر منك، تغطيتنا حالياً داخل الرياض فقط ونوسّع قريباً بإذن الله 🙏'}},
-  {id:'nE2',type:'end',x:1700,y:650,d:{}},
-  {id:'n5',type:'buttons',x:1700,y:380,d:{body:'ما نوع السيارة؟',options:['خفيفة (سيدان)','متوسطة (SUV)','ثقيلة (بيك اب)']}},
-  {id:'n6',type:'api',x:1380,y:380,d:{method:'POST',url:'https://api.yorida.chat/orders',field:'order_no',note:'ينشئ البلاغ في نظامك ويرجع رقمه'}},
-  {id:'n7',type:'msg',x:1060,y:380,d:{body:'تم إنشاء بلاغك رقم {{order_no}} ✅ الفني يتواصل معك خلال دقائق.'}},
-  {id:'n8',type:'assign',x:740,y:380,d:{team:'فريق المندوبين',note:'عند طلب العميل أو تعذّر الإنشاء'}},
-  {id:'n9',type:'end',x:420,y:380,d:{}}
+  {id:'n2',type:'msg',x:2990,y:380,d:{body:'أهلاً بك في سطحة الرياض 🚗 كيف نقدر نخدمك اليوم؟'}},
+  {id:'n2b',type:'image',x:2680,y:380,d:{src:'صورة أسطول السطحات',caption:'أسطولنا جاهز لخدمتك ٢٤ ساعة ✅'}},
+  {id:'n3',type:'list',x:2370,y:380,d:{body:'اختر الخدمة:',options:['سطحة داخل الرياض','سطحة خارج الرياض','استفسار آخر']}},
+  {id:'n4',type:'question',x:2060,y:380,d:{body:'في أي حي السيارة الآن؟',field:'district'}},
+  {id:'nC',type:'condition',x:1750,y:380,d:{field:'district',op:'يحتوي',value:'الرياض'}},
+  {id:'nNo',type:'msg',x:1750,y:650,d:{body:'نعتذر منك، تغطيتنا حالياً داخل الرياض فقط ونوسّع قريباً بإذن الله 🙏'}},
+  {id:'nE2',type:'end',x:1440,y:650,d:{}},
+  {id:'n5',type:'buttons',x:1440,y:380,d:{body:'ما نوع السيارة؟',options:[{t:'reply',label:'خفيفة (سيدان)'},{t:'reply',label:'متوسطة (SUV)'},{t:'reply',label:'ثقيلة (بيك اب)'}]}},
+  {id:'n6',type:'api',x:1130,y:380,d:{method:'POST',url:'https://api.yorida.chat/orders',field:'order_no',note:'ينشئ البلاغ في نظامك ويرجع رقمه'}},
+  {id:'n7',type:'msg',x:820,y:380,d:{body:'تم إنشاء بلاغك رقم {{order_no}} ✅ الفني يتواصل معك خلال دقائق.'}},
+  {id:'n8',type:'assign',x:510,y:380,d:{team:'فريق المندوبين',note:'عند طلب العميل أو تعذّر الإنشاء'}},
+  {id:'n9',type:'end',x:200,y:380,d:{}}
  ],
  edges:[
-  {f:'n1',t:'n2'},{f:'n2',t:'n3'},
+  {f:'n1',t:'n2'},{f:'n2',t:'n2b'},{f:'n2b',t:'n3'},
   {f:'n3',t:'n4',o:0},{f:'n3',t:'n4',o:1},{f:'n3',t:'n8',o:2},
   {f:'n4',t:'nC'},
   {f:'nC',t:'n5',o:0,label:'نعم'},{f:'nC',t:'nNo',o:1,label:'لا'},
@@ -44,8 +48,36 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
 
 function load(){
- try{const s=localStorage.getItem(LS);if(s){flow=JSON.parse(s);$('fname').value=flow.name||'فلو جديد';return;}}catch(e){}
- flow=JSON.parse(JSON.stringify(SAMPLE));
+ try{const s=localStorage.getItem(LS);if(s){flow=JSON.parse(s);$('fname').value=flow.name||'فلو جديد';normalize();return;}}catch(e){}
+ flow=JSON.parse(JSON.stringify(SAMPLE));normalize();
+}
+function normalize(){
+ flow.nodes.forEach(n=>{
+  if(n.type==='buttons')(n.d.options||[]).forEach((o,i)=>{if(typeof o==='string')n.d.options[i]={t:'reply',label:o};});
+ });
+}
+/* قواعد ميتا — تُفحص لحظياً وتظهر تحذيراً على البلوك */
+function rulesFor(n){
+ const w=[],d=n.d||{};
+ const err=m=>w.push({m,lvl:'err'}),info=m=>w.push({m,lvl:'info'});
+ const lbl=o=>typeof o==='string'?o:(o.label||'');
+ if(n.type==='msg'&&(d.body||'').length>1024)err('جسم الرسالة يتجاوز 1024 حرف — الحد الرسمي من ميتا.');
+ if(n.type==='buttons'){
+  const opts=d.options||[];
+  if(opts.length>3)err('أزرار الرد السريع: 3 كحد أقصى في الرسالة الواحدة (قاعدة ميتا) — انقل الباقي لرسالة قائمة.');
+  opts.forEach(o=>{if(lbl(o).length>20)err(`نص الزر «${lbl(o)}» يتجاوز 20 حرفاً.`);});
+  if(opts.some(o=>o.t==='phone'))err('زر الاتصال غير مسموح في الرسائل الحرة — ميتا تتيحه فقط داخل قالب معتمد. انقله لبلوك «قالب معتمد».');
+  if(opts.some(o=>o.t==='url')&&opts.length>1)err('زر الرابط (CTA) في الرسائل الحرة يُرسل منفرداً في رسالة مستقلة — لا يجتمع مع أزرار أخرى في نفس الرسالة.');
+ }
+ if(n.type==='list'){
+  const opts=d.options||[];
+  if(opts.length>10)err('قائمة واتساب: 10 خيارات كحد أقصى (قاعدة ميتا).');
+  opts.forEach(o=>{if(lbl(o).length>24)err(`عنوان الخيار «${lbl(o)}» يتجاوز 24 حرفاً.`);});
+ }
+ if(['image','video','doc'].includes(n.type)&&(d.caption||'').length>1024)err('تعليق الوسائط يتجاوز 1024 حرف.');
+ if(n.type==='buttons'||n.type==='list')info('الرسائل التفاعلية (أزرار/قوائم) تُرسل فقط داخل نافذة 24 ساعة من آخر رسالة وصلت من العميل. خارج النافذة: بلوك «قالب معتمد» فقط.');
+ if(n.type==='template')info('القوالب المعتمدة هي الوحيدة المسموح بها خارج نافذة 24 ساعة، وتتطلب اعتماد ميتا قبل الاستخدام.');
+ return w;
 }
 function save(){flow.name=$('fname').value;try{localStorage.setItem(LS,JSON.stringify(flow));}catch(e){} toast('تم الحفظ ✓');}
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._x);t._x=setTimeout(()=>t.classList.remove('show'),1800);}
@@ -54,7 +86,8 @@ function nid(){return 'n'+(++uidc)+Date.now().toString(36);}
 /* منافذ الخروج لكل بلوك */
 function outlets(n){
  if(n.type==='condition')return[{o:0,label:'نعم'},{o:1,label:'لا'}];
- if(n.type==='buttons'||n.type==='list')return(n.d.options||[]).map((op,i)=>({o:i,label:op}));
+ if(n.type==='buttons')return(n.d.options||[]).map((op,i)=>({o:i,label:op.label||op}));
+ if(n.type==='list')return(n.d.options||[]).map((op,i)=>({o:i,label:op.label||op}));
  if(n.type==='end')return[];
  return[{o:null,label:''}];
 }
@@ -75,6 +108,9 @@ function preview(n){
  switch(n.type){
   case 'start':return `<span class="dim">المحفز:</span> ${esc(d.trigger||'')}`;
   case 'msg':return esc(d.body||'')||'<span class="dim">رسالة فارغة</span>';
+  case 'image':return `🖼 ${esc(d.src||'صورة')}<div class="dim">${esc(d.caption||'')}</div>`;
+  case 'video':return `🎬 ${esc(d.src||'فيديو')}<div class="dim">${esc(d.caption||'')}</div>`;
+  case 'doc':return `📎 ${esc(d.src||'مستند')}<div class="dim">${esc(d.caption||'')}</div>`;
   case 'buttons':case 'list':return `${esc(d.body||'')}<span class="dim">${(d.options||[]).length} خيارات — كل خيار مسار</span>`;
   case 'question':return `${esc(d.body||'')}<div class="dim">يُحفظ في: {{${esc(d.field||'')}}}</div>`;
   case 'condition':return `<span class="dim">إذا</span> {{${esc(d.field||'')}}} ${esc(d.op||'')} «${esc(d.value||'')}»`;
@@ -97,9 +133,12 @@ function render(){
   el.dataset.id=n.id;
   el.style.left=n.x+'px';el.style.top=n.y+'px';
   let opts='';
-  if(n.type==='buttons'||n.type==='list')opts=(n.d.options||[]).map((op,i)=>`<div class="opt" data-o="${i}"><span class="odot"></span>${esc(op)}</div>`).join('');
+  if(n.type==='buttons')opts=(n.d.options||[]).map((op,i)=>{const ic=op.t==='url'?' 🔗':op.t==='phone'?' 📞':'';return `<div class="opt" data-o="${i}"><span class="odot"></span>${esc(op.label||'')}${ic}</div>`;}).join('');
+  if(n.type==='list')opts=(n.d.options||[]).map((op,i)=>`<div class="opt" data-o="${i}"><span class="odot"></span>${esc(op)}</div>`).join('');
   if(n.type==='condition')opts=`<div class="opt" data-o="0"><span class="odot" style="background:#2e8a70"></span>نعم</div><div class="opt" data-o="1"><span class="odot" style="background:#dc2626"></span>لا</div>`;
-  el.innerHTML=`<div class="nhead"><span class="ni" style="background:${T.c}">${T.i}</span><span class="nt">${T.n}</span><button class="ndel" title="حذف البلوك">✕</button></div><div class="nbody">${preview(n)}${opts}</div>`;
+  const wErr=rulesFor(n).filter(r=>r.lvl==='err');
+  if(wErr.length)el.classList.add('warn');
+  el.innerHTML=`<div class="nhead"><span class="ni" style="background:${T.c}">${T.i}</span><span class="nt">${T.n}</span>${wErr.length?`<span class="wbadge" title="${esc(wErr.map(x=>x.m).join(' / '))}">⚠${wErr.length}</span>`:''}<button class="ndel" title="حذف البلوك">✕</button></div><div class="nbody">${preview(n)}${opts}</div>`;
   if(n.type!=='start'){const p=document.createElement('div');p.className='port in';el.appendChild(p);}
   if(n.type!=='end'){const p=document.createElement('div');p.className='port out';p.dataset.id=n.id;el.appendChild(p);}
   el.querySelector('.ndel').onclick=ev=>{ev.stopPropagation();delNode(n.id);};
@@ -189,7 +228,7 @@ document.addEventListener('pointerdown',ev=>{
 /* إضافة بلوك */
 function addNode(type,after){
  const T=TYPES[type];
- const base={start:{trigger:'كلمة مفتاحية'},msg:{body:'نص الرسالة…'},buttons:{body:'اختر:',options:['خيار 1','خيار 2']},list:{body:'اختر من القائمة:',options:['خيار 1','خيار 2','خيار 3']},question:{body:'اكتب السؤال…',field:'answer'},condition:{field:'district',op:'يساوي',value:''},api:{method:'POST',url:'https://',field:'result',note:''},delay:{secs:'10'},template:{name:'اسم القالب'},assign:{team:'فريق المندوبين',note:''},end:{}}[type];
+ const base={start:{trigger:'كلمة مفتاحية'},msg:{body:'نص الرسالة…'},image:{src:'',caption:''},video:{src:'',caption:''},doc:{src:'',caption:''},buttons:{body:'اختر:',options:[{t:'reply',label:'زر 1'},{t:'reply',label:'زر 2'}]},list:{body:'اختر من القائمة:',options:['خيار 1','خيار 2','خيار 3']},question:{body:'اكتب السؤال…',field:'answer'},condition:{field:'district',op:'يساوي',value:''},api:{method:'POST',url:'https://',field:'result',note:''},delay:{secs:'10'},template:{name:'اسم القالب'},assign:{team:'فريق المندوبين',note:''},end:{}}[type];
  const a=flow.nodes.find(x=>x.id===after);
  let nx=(a?a.x-320:600),ny=(a?a.y:380);
  while(flow.nodes.some(m=>Math.abs(m.x-nx)<250&&Math.abs(m.y-ny)<150))ny+=170;
@@ -218,7 +257,15 @@ function openEdit(n){
  if(n.type==='msg'||n.type==='template'){f+=fld('نص الرسالة',`<textarea data-k="body">${esc(n.d.body||'')}</textarea>`);if(n.type==='template')f+=fld('اسم القالب المعتمد',`<input data-k="name" value="${esc(n.d.name||'')}">`);}
  if(n.type==='buttons'||n.type==='list'){
   f+=fld('نص السؤال',`<textarea data-k="body">${esc(n.d.body||'')}</textarea>`);
-  f+=`<div class="efield"><label>الخيارات (كل خيار = مسار خروج)</label><div id="opts">`+(n.d.options||[]).map((op,i)=>`<div class="eoptrow"><input data-opt="${i}" value="${esc(op)}"><button data-delopt="${i}">✕</button></div>`).join('')+`</div><button class="eaddopt" id="addopt">+ إضافة خيار</button></div>`;
+  if(n.type==='buttons'){
+   f+=`<div class="efield"><label>الأزرار (رد سريع حتى 3 — الرابط يرسل منفرداً — الاتصال للقوالب فقط)</label><div id="opts">`+(n.d.options||[]).map((op,i)=>`<div class="eoptrow"><select data-ot="${i}"><option value="reply" ${op.t==='reply'?'selected':''}>رد سريع</option><option value="url" ${op.t==='url'?'selected':''}>رابط</option><option value="phone" ${op.t==='phone'?'selected':''}>اتصال</option></select><input data-opt="${i}" value="${esc(op.label||'')}" placeholder="نص الزر (حتى 20 حرفاً)"><button data-delopt="${i}">✕</button></div>${op.t==='url'?`<div class="eoptrow"><input data-ourl="${i}" style="direction:ltr" placeholder="https://…" value="${esc(op.url||'')}"></div>`:''}${op.t==='phone'?`<div class="eoptrow"><input data-oph="${i}" style="direction:ltr" placeholder="9665xxxxxxxx" value="${esc(op.phone||'')}"></div>`:''}`).join('')+`</div><button class="eaddopt" id="addopt">+ إضافة زر</button></div>`;
+  } else {
+   f+=`<div class="efield"><label>الخيارات (كل خيار = مسار خروج، 10 كحد أقصى)</label><div id="opts">`+(n.d.options||[]).map((op,i)=>`<div class="eoptrow"><input data-opt="${i}" value="${esc(op)}"><button data-delopt="${i}">✕</button></div>`).join('')+`</div><button class="eaddopt" id="addopt">+ إضافة خيار</button></div>`;
+  }
+ }
+ if(['image','video','doc'].includes(n.type)){
+  f+=fld(n.type==='image'?'الصورة (JPEG/PNG حتى 5MB)':n.type==='video'?'الفيديو (MP4 حتى 16MB)':'المستند (PDF وملفات حتى 100MB)',`<input data-k="src" value="${esc(n.d.src||'')}" placeholder="اسم الملف أو رابطه">`);
+  f+=fld('التعليق (حتى 1024 حرف)',`<textarea data-k="caption">${esc(n.d.caption||'')}</textarea>`);
  }
  if(n.type==='question'){f+=fld('السؤال',`<textarea data-k="body">${esc(n.d.body||'')}</textarea>`)+fld('يُحفظ في حقل',`<input data-k="field" value="${esc(n.d.field||'')}">`);}
  if(n.type==='condition'){
@@ -235,11 +282,16 @@ function openEdit(n){
  if(n.type==='delay')f+=fld('ثواني الانتظار',`<input data-k="secs" value="${esc(n.d.secs||'10')}">`);
  if(n.type==='assign'){f+=fld('الفريق / الموظف',`<input data-k="team" value="${esc(n.d.team||'')}">`)+fld('متى يتحول؟',`<input data-k="note" value="${esc(n.d.note||'')}">`);}
  if(n.type==='end')f+='<div class="emptyedit">نهاية الفلو 🏁<br>كل المسارات لازم تنتهي ببلوك نهاية أو تحويل لموظف.</div>';
- p.innerHTML=`<button class="eclose" id="eclose">✕</button><h3>${T.i} ${T.n}</h3><div class="etype">${T.d}</div>${f}`;
+ const R=rulesFor(n);
+ const warnHtml=R.length?`<div class="warnbox">${R.map(r=>`<div class="wrow ${r.lvl}">${r.lvl==='err'?'⛔':'ℹ️'} ${esc(r.m)}</div>`).join('')}</div>`:'';
+ p.innerHTML=`<button class="eclose" id="eclose">✕</button><h3>${T.i} ${T.n}</h3><div class="etype">${T.d}</div>${warnHtml}${f}`;
  p.querySelectorAll('[data-k]').forEach(inp=>inp.addEventListener('input',()=>{n.d[inp.dataset.k]=inp.value;render();keepOpen(n);}));
- p.querySelectorAll('[data-opt]').forEach(inp=>inp.addEventListener('input',()=>{n.d.options[+inp.dataset.opt]=inp.value;render();keepOpen(n);}));
+ p.querySelectorAll('[data-opt]').forEach(inp=>inp.addEventListener('input',()=>{const o=n.d.options[+inp.dataset.opt];if(typeof o==='object')o.label=inp.value;else n.d.options[+inp.dataset.opt]=inp.value;render();keepOpen(n);}));
+ p.querySelectorAll('[data-ot]').forEach(s=>s.addEventListener('change',()=>{n.d.options[+s.dataset.ot].t=s.value;render();openEdit(n);}));
+ p.querySelectorAll('[data-ourl]').forEach(inp=>inp.addEventListener('input',()=>{n.d.options[+inp.dataset.ourl].url=inp.value;}));
+ p.querySelectorAll('[data-oph]').forEach(inp=>inp.addEventListener('input',()=>{n.d.options[+inp.dataset.oph].phone=inp.value;}));
  p.querySelectorAll('[data-delopt]').forEach(b=>b.onclick=()=>{const i=+b.dataset.delopt;n.d.options.splice(i,1);flow.edges=flow.edges.filter(e=>!(e.f===n.id&&e.o===i));flow.edges.forEach(e=>{if(e.f===n.id&&e.o>i)e.o--;});render();openEdit(n);});
- const ao=$('addopt');if(ao)ao.onclick=()=>{const max=n.type==='buttons'?3:10;if(n.d.options.length>=max){toast('الحد الأقصى '+max+' خيارات في واتساب');return;}n.d.options.push('خيار '+(n.d.options.length+1));render();openEdit(n);};
+ const ao=$('addopt');if(ao)ao.onclick=()=>{const max=n.type==='buttons'?3:10;if(n.d.options.length>=max){toast((n.type==='buttons'?'الحد الأقصى 3 أزرار في واتساب — استخدم رسالة قائمة لخيارات أكثر':'الحد الأقصى 10 خيارات في واتساب'));return;}n.d.options.push(n.type==='buttons'?{t:'reply',label:'زر '+(n.d.options.length+1)}:'خيار '+(n.d.options.length+1));render();openEdit(n);};
  $('eclose').onclick=()=>{p.classList.remove('open');sel=null;render();};
 }
 function keepOpen(n){/* يبقي اللوحة مفتوحة أثناء الكتابة دون إعادة بنائها */}
