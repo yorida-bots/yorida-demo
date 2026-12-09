@@ -1,0 +1,159 @@
+/* يوريدا — منطق صندوق المحادثات (عرض تجريبي ببيانات وهمية) */
+const TAGS={green:'tg-green',purple:'tg-purple',amber:'tg-amber',red:'tg-red'};
+const DB={
+ contacts:[
+  {id:1,name:"سعود العنزي",online:true,lastSeen:"",tags:[["عميل متكرر","green"],["متابعة فني","amber"]],assignee:"بوت يوريدا",
+   card:[["رقم البلاغ","CTC-1042","ltr"],["الحي","الملقا"],["الخدمة","سطحة داخل الرياض"],["الجوال","0556 218 904","ltr"],["وزن السيارة","خفيفة (سيدان)"],["سنة الصنع","2021"]],
+   photos:["صورة السيارة","الموقع","الاستمارة"],
+   timeline:[["طلب جديد CTC-1042","اليوم 14:02"],["آخر طلب سابق CTC-0987","قبل 3 أسابيع"],["انضم للمنصة","مارس 2026"]],
+   notes:[["سارة","العميل يفضّل التواصل صباحاً."]]},
+  {id:2,name:"أم محمد",online:false,lastSeen:"13:40",tags:[["عميل جديد","purple"]],assignee:"بوت يوريدا",
+   card:[["رقم البلاغ","CTC-1041","ltr"],["الحي","النرجس"],["الخدمة","سطحة داخل الرياض"],["الجوال","0504 772 318","ltr"],["وزن السيارة","متوسطة (SUV)"],["سنة الصنع","2019"]],
+   photos:["صورة السيارة","الموقع"],
+   timeline:[["طلب جديد CTC-1041","اليوم 13:58"],["انضم للمنصة","اليوم"]],notes:[]},
+  {id:3,name:"خالد الدوسري",online:false,lastSeen:"13:25",tags:[],assignee:"سارة",
+   card:[["رقم البلاغ","CTC-1038","ltr"],["الحي","حطين"],["الخدمة","سطحة خارج الرياض"],["الجوال","0551 930 466","ltr"],["وزن السيارة","خفيفة (سيدان)"],["سنة الصنع","2023"]],
+   photos:["صورة السيارة"],
+   timeline:[["إعادة جدولة الحجز","اليوم 13:20"],["طلب جديد CTC-1038","أمس"]],notes:[]},
+  {id:4,name:"ريم الشمري",online:false,lastSeen:"12:58",tags:[["استفسار","purple"]],assignee:"بوت يوريدا",
+   card:[["رقم البلاغ","CTC-1035","ltr"],["الحي","العقيق"],["الخدمة","استفسار تغطية"],["الجوال","0567 114 802","ltr"]],
+   photos:[],timeline:[["استفسار عن التغطية","اليوم 12:58"]],notes:[]},
+  {id:5,name:"فهد المطيري",online:false,lastSeen:"11:45",tags:[],assignee:"سارة",
+   card:[["رقم البلاغ","CTC-1029","ltr"],["الحي","الياسمين"],["الخدمة","سطحة داخل الرياض"],["الجوال","0533 608 127","ltr"],["وزن السيارة","ثقيلة (بيك اب)"],["سنة الصنع","2017"]],
+   photos:["صورة السيارة","الموقع"],
+   timeline:[["تم الحل - وصل الفني","اليوم 11:45"],["طلب جديد CTC-1029","اليوم 10:15"]],
+   notes:[["سارة","سيارة ثقيلة، يحتاج سطحة مجهزة."]]}
+ ],
+ convos:[
+  {id:1,cid:1,status:"open",unread:1,msgs:[
+    {dir:"in",body:"السلام عليكم، حجزت عندكم اليوم الساعة ٢ والفني للحين ما وصل",time:"14:02"},
+    {dir:"out",body:"وعليكم السلام، أعتذر منك. أتحقق من موقع الفني الحين وأرد عليك فوراً",time:"14:03",by:"بوت يوريدا"},
+    {type:"note",body:"تأكدت من المندوب: الفني تأخر بسبب الزحام على طريق الملك فهد، يوصل خلال ١٥ دقيقة.",time:"14:03",by:"سارة"},
+    {dir:"in",body:"طيب بسرعة لو سمحت، عندي مشوار",time:"14:04"}],
+   smart:["الفني في الطريق إليك، يوصل خلال ١٥ دقيقة بإذن الله.","نعتذر منك عن التأخير، تم تصعيد طلبك للمشرف.","تحب أحوّل طلبك لموظف مختص يكلمك مباشرة؟"]},
+  {id:2,cid:2,status:"open",unread:2,msgs:[
+    {dir:"in",body:"السلام عليكم",time:"13:58"},
+    {dir:"in",body:"كم المبلغ المطلوب؟",time:"14:01"}],
+   smart:["وعليكم السلام ورحمة الله، حياك الله.","سطحة داخل الرياض تبدأ من 150 ريال حسب المسافة.","ممكن رقم البلاغ عشان أخدمك أسرع؟"]},
+  {id:3,cid:3,status:"pending",unread:0,msgs:[
+    {dir:"in",body:"أبغى أغير موعد الحجز لبكرة",time:"13:19"},
+    {dir:"out",body:"تم، حجزك بكرة الساعة ١٠ صباحاً",time:"13:20",by:"سارة"}],
+   smart:["تأكيد: حجزك بكرة الساعة ١٠ صباحاً في حطين.","نرسل لك تذكير قبل الموعد بساعة."]},
+  {id:4,cid:4,status:"open",unread:0,msgs:[
+    {dir:"in",body:"هل تغطون حي العارض؟",time:"12:58"}],
+   smart:["نعم نغطي حي العارض وجميع أحياء شمال الرياض.","التغطية تشمل الرياض كاملة حالياً."]},
+  {id:5,cid:5,status:"solved",unread:0,msgs:[
+    {dir:"out",body:"وصل الفني لموقعك، بالتوفيق",time:"11:40",by:"بوت يوريدا"},
+    {dir:"in",body:"شكراً لكم، وصل الفني",time:"11:45"}],
+   smart:["العفو، سعداء بخدمتك! تقييمك يهمنا."]}
+ ]
+};
+const CANNED=[["ترحيب","وعليكم السلام، حياك الله. كيف أقدر أخدمك اليوم؟"],["تأكيد حجز","تم تأكيد حجزك، ورقم البلاغ وصلك برسالة. الفني بيتواصل معك قبل الوصول."],["الأسعار","أسعارنا: سطحة داخل الرياض من 150 ريال، وخارجها حسب المسافة."],["رابط التتبع","هذا رابط تتبع الفني مباشرة، ويوضح وقت الوصول المتوقع."],["شكر وختام","شكراً لتواصلك معنا، وسعداء بخدمتك في أي وقت."]];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const AV=[["#1b6b58","#2e8a70"],["#7440b8","#9a63d8"],["#a06a10","#cf9227"],["#c03d2e","#e06a58"],["#2463b8","#4a8ad8"]];
+const avStyle=id=>`background:linear-gradient(135deg,${AV[(id-1)%5][0]},${AV[(id-1)%5][1]});`;
+const initials=n=>{const p=n.trim().split(/\s+/);return p.length>1?p[0][0]+' '+p[1][0]:n.slice(0,2);};
+const nowT=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
+let cur=null,filter='all',notemode=false;
+
+function list(){return DB.convos.map(c=>{const ct=DB.contacts.find(x=>x.id===c.cid);const m=c.msgs[c.msgs.length-1];
+ return{id:c.id,name:ct.name,online:ct.online,time:m.time,unread:c.unread,status:c.status,
+  last:m.type==='note'?'🔒 ملاحظة داخلية':m.body,tags:ct.tags};}).sort((a,b)=>b.time.localeCompare(a.time));}
+
+function renderList(q=''){
+ let L=list();
+ if(filter==='unread')L=L.filter(c=>c.unread>0);
+ if(filter==='pending')L=L.filter(c=>c.status==='pending');
+ if(filter==='solved')L=L.filter(c=>c.status==='solved');
+ if(q)L=L.filter(c=>c.name.includes(q)||c.last.includes(q));
+ $('convs').innerHTML=L.map(c=>`<div class="conv ${c.unread?'un':''} ${c.id===cur?'on':''}" data-id="${c.id}">
+   <div class="avt" style="${avStyle(c.id)}">${esc(initials(c.name))}<span class="chan">✆</span></div>
+   <div class="cinfo">
+     <div class="crow"><span class="cname">${esc(c.name)}</span><span class="ctime">${c.time}</span></div>
+     <div class="clast">${esc(c.last)}</div>
+     <div class="cfoot">${c.tags.slice(0,2).map(t=>`<span class="ctag ${TAGS[t[1]]}">${esc(t[0])}</span>`).join('')}${c.status==='solved'?'<span class="ctag tg-green">تم الحل ✓</span>':''}${c.status==='pending'?'<span class="ctag tg-amber">معلّقة</span>':''}${c.unread?`<span class="ubadge">${c.unread}</span>`:''}</div>
+   </div></div>`).join('');
+ $('noresult').style.display=L.length?'none':'flex';
+ $('convs').querySelectorAll('.conv').forEach(el=>el.onclick=()=>openConv(+el.dataset.id));
+ const n=list().reduce((s,c)=>s+c.unread,0);
+ $('count').textContent=n?n+' جديدة':'';
+}
+
+function openConv(id,user){
+ cur=id;const c=DB.convos.find(x=>x.id===id);c.unread=0;
+ const ct=DB.contacts.find(x=>x.id===c.cid);
+ $('chav').innerHTML=esc(initials(ct.name));$('chav').setAttribute('style',avStyle(ct.id));
+ $('chnm').textContent=ct.name;
+ $('chst').innerHTML=(ct.online?'<span class="on"></span> متصل الآن':'آخر ظهور '+ct.lastSeen)+' <span class="wchip">واتساب</span>'+(ct.assignee?` <span style="color:var(--faint)">• مسندة إلى: ${esc(ct.assignee)}</span>`:'');
+ $('solvebtn').style.display=c.status==='solved'?'none':'';
+ $('msgs').innerHTML='<div class="day">اليوم • محادثة واتساب</div>'+c.msgs.map(m=>{
+   if(m.type==='note')return `<div class="note"><div class="nh">🔒 ملاحظة داخلية • ${esc(m.by||'فريق')} <span style="margin-right:auto;font-weight:400;">${m.time}</span></div>${esc(m.body)}</div>`;
+   if(m.dir==='out')return `<div class="bub out">${esc(m.body)}<div class="meta">${m.by?esc(m.by)+' • ':''}${m.time} <span>✓✓</span></div></div>`;
+   return `<div class="bub in">${esc(m.body)}<div class="meta">${m.time}</div></div>`;}).join('');
+ $('msgs').scrollTop=$('msgs').scrollHeight;
+ $('smart').innerHTML='<span class="sl">✨ ردود ذكية</span>'+c.smart.map(s=>`<button>${esc(s)}</button>`).join('');
+ $('smart').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('cinput').value=b.textContent;$('cinput').focus();});
+ renderCard(ct);
+ renderList($('q').value.trim());
+ if(user&&innerWidth<1024)$('cpane').classList.add('mob');
+}
+
+function renderCard(ct){
+ $('kav').innerHTML=esc(initials(ct.name));$('kav').setAttribute('style',avStyle(ct.id));
+ $('kn').textContent=ct.name;
+ const ph=ct.card.find(r=>r[0]==='الجوال');$('kph').textContent=ph?ph[1]:'';
+ $('ktags').innerHTML=ct.tags.map(t=>`<span class="ctag ${TAGS[t[1]]}">${esc(t[0])}</span>`).join('');
+ $('krows').innerHTML=ct.card.map(r=>`<div class="krow"><span class="k">${esc(r[0])}</span><span class="v ${r[2]||''}">${esc(r[1])}</span></div>`).join('');
+ $('kphotossec').style.display=ct.photos.length?'':'none';
+ $('kphotos').innerHTML=ct.photos.map(p=>`<span class="kph">📎 ${esc(p)}</span>`).join('');
+ $('ktl').innerHTML=ct.timeline.map(t=>`<div class="tli"><span class="dotc"></span><div><div class="tt">${esc(t[0])}</div><div class="td">${esc(t[1])}</div></div></div>`).join('');
+ renderNotes(ct);
+}
+function renderNotes(ct){
+ $('knotes').innerHTML=ct.notes.map(n=>`<div class="note" style="max-width:100%;margin:0 0 8px;"><div class="nh">🔒 ${esc(n[0])}</div>${esc(n[1])}</div>`).join('')||'<div style="font-size:11.5px;color:var(--faint);margin-bottom:8px;">لا توجد ملاحظات بعد</div>';
+}
+
+function send(){
+ const v=$('cinput').value.trim();if(!v||!cur)return;
+ const c=DB.convos.find(x=>x.id===cur);
+ if(notemode){c.msgs.push({type:'note',body:v,time:nowT(),by:'أنت'});}
+ else{c.msgs.push({dir:'out',body:v,time:nowT(),by:'أنت'});}
+ $('cinput').value='';openConv(cur,false);
+}
+
+$('sendbtn').onclick=send;
+$('cinput').addEventListener('keydown',e=>{if(e.key==='Enter')send();
+ if(e.key==='/'){$('canned').classList.add('open');}});
+$('cinput').addEventListener('input',()=>{if(!$('cinput').value.includes('/'))$('canned').classList.remove('open');});
+$('cannedbtn').onclick=e=>{e.stopPropagation();$('canned').classList.toggle('open');};
+$('canned').innerHTML=CANNED.map(c=>`<button><span class="cb">${esc(c[0])}</span><br>${esc(c[1])}</button>`).join('');
+$('canned').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{$('cinput').value=CANNED[i][1];$('canned').classList.remove('open');$('cinput').focus();});
+document.addEventListener('click',e=>{if(!e.target.closest('.cwrap'))$('canned').classList.remove('open');});
+
+$('modereply').onclick=()=>{notemode=false;$('modereply').classList.add('on');$('modenote').classList.remove('on');$('sendbtn').classList.remove('notemode');$('sendbtn').textContent='إرسال';$('cinput').placeholder='اكتب ردك هنا... ( / للردود الجاهزة )';};
+$('modenote').onclick=()=>{notemode=true;$('modenote').classList.add('on');$('modereply').classList.remove('on');$('sendbtn').classList.add('notemode');$('sendbtn').textContent='حفظ الملاحظة';$('cinput').placeholder='ملاحظة داخلية لا يراها العميل...';};
+
+$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+ $('tabs').querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+ filter=b.dataset.f;renderList($('q').value.trim());});
+$('q').addEventListener('input',()=>renderList($('q').value.trim()));
+$('backbtn').onclick=()=>$('cpane').classList.remove('mob');
+$('cardbtn').onclick=()=>{if(innerWidth<1024)$('kpane').classList.add('mob');else $('kpane').style.display=$('kpane').style.display==='none'?'':'none';};
+$('kback').onclick=()=>$('kpane').classList.remove('mob');
+$('solvebtn').onclick=()=>{const c=DB.convos.find(x=>x.id===cur);c.status='solved';
+ c.msgs.push({type:'note',body:'تم إغلاق المحادثة وحلّها.',time:nowT(),by:'أنت'});openConv(cur,false);};
+$('assignbtn').onclick=()=>{const ct=DB.contacts.find(x=>x.id===DB.convos.find(c=>c.id===cur).cid);
+ ct.assignee=ct.assignee==='بوت يوريدا'?'سارة':'بوت يوريدا';openConv(cur,false);};
+$('knotesave').onclick=()=>{const v=$('knotein').value.trim();if(!v)return;
+ const ct=DB.contacts.find(x=>x.id===DB.convos.find(c=>c.id===cur).cid);
+ ct.notes.push(['أنت',v]);$('knotein').value='';renderNotes(ct);};
+
+/* المظهر */
+const applyT=t=>{document.body.classList.toggle('dark',t==='dark');try{localStorage.setItem('ytheme',t)}catch(e){}};
+$('themebtn').onclick=()=>applyT(document.body.classList.contains('dark')?'light':'dark');
+let t0='light';try{t0=localStorage.getItem('ytheme')||'light'}catch(e){}
+applyT(t0);
+
+renderList();
+openConv(1);
