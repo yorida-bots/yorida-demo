@@ -206,7 +206,7 @@ function render(){
   if(n.type==='split')opts=(n.d.options||[]).map((op,i)=>`<div class="opt" data-o="${i}"><span class="odot" style="background:#94a3b8"></span>${esc(op)}</div>`).join('');
   const wErr=rulesFor(n).filter(r=>r.lvl==='err');
   if(wErr.length)el.classList.add('warn');
-  el.innerHTML=`<div class="nhead"><span class="ni" style="background:${T.c}">${T.i}</span><span class="nt">${T.n}</span>${wErr.length?`<span class="wbadge" title="${esc(wErr.map(x=>x.m).join(' / '))}">⚠${wErr.length}</span>`:''}<button class="ndel" title="حذف البلوك">✕</button></div><div class="nbody">${preview(n)}${opts}</div>`;
+  el.innerHTML=`<div class="nhead"><span class="ni" style="color:${T.c}">${T.i}</span><span class="nt">${T.n}</span>${wErr.length?`<span class="wbadge" title="${esc(wErr.map(x=>x.m).join(' / '))}">⚠${wErr.length}</span>`:''}<button class="ndel" title="حذف البلوك">✕</button></div><div class="nbody">${preview(n)}${opts}</div>`;
   if(n.type!=='start'&&n.type!=='note'){const p=document.createElement('div');p.className='port in';el.appendChild(p);}
   if(n.type!=='end'&&n.type!=='note'){const p=document.createElement('div');p.className='port out';p.dataset.id=n.id;el.appendChild(p);}
   el.querySelector('.ndel').onclick=ev=>{ev.stopPropagation();delNode(n.id);};
