@@ -6,7 +6,7 @@
 <title>يوريدا — المحادثات</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v=3">
 <style>
 html,body{height:100%;overflow:hidden;}
 /* شريط علوي للجوال */
@@ -164,6 +164,10 @@ body.dark .note .nh{color:#d8b36a;}
 .keditrow.open{display:flex;}
 .keditrow input{flex:1;background:var(--panel2);border:1px solid var(--accent);border-radius:10px;padding:7px 10px;font-size:12.5px;color:var(--text);outline:none;font-family:inherit;text-align:center;font-weight:700;}
 .keditrow button{background:var(--accent);color:#fff;border:none;border-radius:10px;padding:7px 13px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit;}
+.chans{display:flex;gap:5px;padding:10px 18px 0;flex-wrap:wrap;}
+.chans button{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;padding:5px 11px;border-radius:99px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-family:inherit;transition:all .15s;}
+.chans button.on{background:var(--panel2);border-color:var(--accent);color:var(--accent-softtext);}
+.chans .cdot{width:8px;height:8px;border-radius:50%;display:inline-block;}
 </style>
 </head>
 <body>
@@ -179,6 +183,12 @@ body.dark .note .nh{color:#d8b36a;}
         <button class="abtn ibtn" id="themebtn" title="تبديل المظهر" style="margin-right:auto;"><span id="ic"></span></button>
       </div>
       <div class="searchbox"><span class="sic">⌕</span><input id="q" placeholder="ابحث باسم عميل أو رقم بلاغ..."></div>
+    </div>
+    <div class="chans" id="chans">
+      <button data-ch="all" class="on">جميع القنوات</button>
+      <button data-ch="wa"><span class="cdot" style="background:#25d366;"></span>واتساب</button>
+      <button data-ch="ig"><span class="cdot" style="background:#e1306c;"></span>إنستغرام</button>
+      <button data-ch="ms"><span class="cdot" style="background:#0084ff;"></span>ماسنجر</button>
     </div>
     <div class="tabs" id="tabs">
       <button data-f="all" class="on">الكل</button>
@@ -239,6 +249,6 @@ body.dark .note .nh{color:#d8b36a;}
     </div>
   </div>
 </div>
-<script src="assets/inbox.js"></script>
+<script src="assets/inbox.js?v=3"></script>
 </body>
 </html>

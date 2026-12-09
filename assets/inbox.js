@@ -25,30 +25,32 @@ const DB={
    notes:[["سارة","سيارة ثقيلة، يحتاج سطحة مجهزة."]]}
  ],
  convos:[
-  {id:1,cid:1,status:"open",unread:1,msgs:[
+  {id:1,cid:1,ch:"wa",status:"open",unread:1,msgs:[
     {dir:"in",body:"السلام عليكم، حجزت عندكم اليوم الساعة ٢ والفني للحين ما وصل",time:"14:02"},
     {dir:"out",body:"وعليكم السلام، أعتذر منك. أتحقق من موقع الفني الحين وأرد عليك فوراً",time:"14:03",by:"بوت يوريدا"},
     {type:"note",body:"تأكدت من المندوب: الفني تأخر بسبب الزحام على طريق الملك فهد، يوصل خلال ١٥ دقيقة.",time:"14:03",by:"سارة"},
     {dir:"in",body:"طيب بسرعة لو سمحت، عندي مشوار",time:"14:04"}],
    smart:["الفني في الطريق إليك، يوصل خلال ١٥ دقيقة بإذن الله.","نعتذر منك عن التأخير، تم تصعيد طلبك للمشرف.","تحب أحوّل طلبك لموظف مختص يكلمك مباشرة؟"]},
-  {id:2,cid:2,status:"open",unread:2,msgs:[
+  {id:2,cid:2,ch:"wa",status:"open",unread:2,msgs:[
     {dir:"in",body:"السلام عليكم",time:"13:58"},
     {dir:"in",body:"كم المبلغ المطلوب؟",time:"14:01"}],
    smart:["وعليكم السلام ورحمة الله، حياك الله.","سطحة داخل الرياض تبدأ من 150 ريال حسب المسافة.","ممكن رقم البلاغ عشان أخدمك أسرع؟"]},
-  {id:3,cid:3,status:"pending",unread:0,msgs:[
+  {id:3,cid:3,ch:"wa",status:"pending",unread:0,msgs:[
     {dir:"in",body:"أبغى أغير موعد الحجز لبكرة",time:"13:19"},
     {dir:"out",body:"تم، حجزك بكرة الساعة ١٠ صباحاً",time:"13:20",by:"سارة"}],
    smart:["تأكيد: حجزك بكرة الساعة ١٠ صباحاً في حطين.","نرسل لك تذكير قبل الموعد بساعة."]},
-  {id:4,cid:4,status:"open",unread:0,msgs:[
+  {id:4,cid:4,ch:"ig",status:"open",unread:0,msgs:[
     {dir:"in",body:"هل تغطون حي العارض؟",time:"12:58"}],
    smart:["نعم نغطي حي العارض وجميع أحياء شمال الرياض.","التغطية تشمل الرياض كاملة حالياً."]},
-  {id:5,cid:5,status:"solved",unread:0,msgs:[
+  {id:5,cid:5,ch:"ms",status:"solved",unread:0,msgs:[
     {dir:"out",body:"وصل الفني لموقعك، بالتوفيق",time:"11:40",by:"بوت يوريدا"},
     {dir:"in",body:"شكراً لكم، وصل الفني",time:"11:45"}],
    smart:["العفو، سعداء بخدمتك! تقييمك يهمنا."]}
  ]
 };
 const CANNED=[["ترحيب","وعليكم السلام، حياك الله. كيف أقدر أخدمك اليوم؟"],["تأكيد حجز","تم تأكيد حجزك، ورقم البلاغ وصلك برسالة. الفني بيتواصل معك قبل الوصول."],["الأسعار","أسعارنا: سطحة داخل الرياض من 150 ريال، وخارجها حسب المسافة."],["رابط التتبع","هذا رابط تتبع الفني مباشرة، ويوضح وقت الوصول المتوقع."],["شكر وختام","شكراً لتواصلك معنا، وسعداء بخدمتك في أي وقت."]];
+const CH={wa:{n:'واتساب',c:'#25d366',g:'✆'},ig:{n:'إنستغرام',c:'#e1306c',g:'◎'},ms:{n:'ماسنجر',c:'#0084ff',g:'✉'}};
+let chF='all';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const AV=[["#1b6b58","#2e8a70"],["#7440b8","#9a63d8"],["#a06a10","#cf9227"],["#c03d2e","#e06a58"],["#2463b8","#4a8ad8"]];
@@ -58,17 +60,18 @@ const nowT=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+'
 let cur=null,filter='all',notemode=false;
 
 function list(){return DB.convos.map(c=>{const ct=DB.contacts.find(x=>x.id===c.cid);const m=c.msgs[c.msgs.length-1];
- return{id:c.id,name:ct.name,online:ct.online,time:m.time,unread:c.unread,status:c.status,
+ return{id:c.id,name:ct.name,online:ct.online,time:m.time,unread:c.unread,status:c.status,ch:c.ch,
   last:m.type==='note'?'🔒 ملاحظة داخلية':m.body,tags:ct.tags};}).sort((a,b)=>b.time.localeCompare(a.time));}
 
 function renderList(q=''){
  let L=list();
+ if(chF!=='all')L=L.filter(c=>c.ch===chF);
  if(filter==='unread')L=L.filter(c=>c.unread>0);
  if(filter==='pending')L=L.filter(c=>c.status==='pending');
  if(filter==='solved')L=L.filter(c=>c.status==='solved');
  if(q)L=L.filter(c=>c.name.includes(q)||c.last.includes(q));
  $('convs').innerHTML=L.map(c=>`<div class="conv ${c.unread?'un':''} ${c.id===cur?'on':''}" data-id="${c.id}">
-   <div class="avt" style="${avStyle(c.id)}">${esc(initials(c.name))}<span class="chan">✆</span></div>
+   <div class="avt" style="${avStyle(c.id)}">${esc(initials(c.name))}<span class="chan" style="background:${CH[c.ch].c};">${CH[c.ch].g}</span></div>
    <div class="cinfo">
      <div class="crow"><span class="cname">${esc(c.name)}</span><span class="ctime">${c.time}</span></div>
      <div class="clast">${esc(c.last)}</div>
@@ -85,9 +88,9 @@ function openConv(id,user){
  const ct=DB.contacts.find(x=>x.id===c.cid);
  $('chav').innerHTML=esc(initials(ct.name));$('chav').setAttribute('style',avStyle(ct.id));
  $('chnm').textContent=ct.name;
- $('chst').innerHTML=(ct.online?'<span class="on"></span> متصل الآن':'آخر ظهور '+ct.lastSeen)+' <span class="wchip">واتساب</span>'+(ct.assignee?` <span style="color:var(--faint)">• مسندة إلى: ${esc(ct.assignee)}</span>`:'');
+ $('chst').innerHTML=(ct.online?'<span class="on"></span> متصل الآن':'آخر ظهور '+ct.lastSeen)+' <span class="wchip">'+CH[c.ch].n+'</span>'+(ct.assignee?` <span style="color:var(--faint)">• مسندة إلى: ${esc(ct.assignee)}</span>`:'');
  $('solvebtn').style.display=c.status==='solved'?'none':'';
- $('msgs').innerHTML='<div class="day">اليوم • محادثة واتساب</div>'+c.msgs.map(m=>{
+ $('msgs').innerHTML='<div class="day">اليوم • محادثة عبر '+CH[c.ch].n+'</div>'+c.msgs.map(m=>{
    if(m.type==='note')return `<div class="note"><div class="nh">🔒 ملاحظة داخلية • ${esc(m.by||'فريق')} <span style="margin-right:auto;font-weight:400;">${m.time}</span></div>${esc(m.body)}</div>`;
    if(m.dir==='out')return `<div class="bub out">${esc(m.body)}<div class="meta">${m.by?esc(m.by)+' • ':''}${m.time} <span>✓✓</span></div></div>`;
    return `<div class="bub in">${esc(m.body)}<div class="meta">${m.time}</div></div>`;}).join('');
@@ -134,6 +137,9 @@ document.addEventListener('click',e=>{if(!e.target.closest('.cwrap'))$('canned')
 $('modereply').onclick=()=>{notemode=false;$('modereply').classList.add('on');$('modenote').classList.remove('on');$('sendbtn').classList.remove('notemode');$('sendbtn').textContent='إرسال';$('cinput').placeholder='اكتب ردك هنا... ( / للردود الجاهزة )';};
 $('modenote').onclick=()=>{notemode=true;$('modenote').classList.add('on');$('modereply').classList.remove('on');$('sendbtn').classList.add('notemode');$('sendbtn').textContent='حفظ الملاحظة';$('cinput').placeholder='ملاحظة داخلية لا يراها العميل...';};
 
+$('chans').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+ $('chans').querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+ chF=b.dataset.ch;renderList($('q').value.trim());});
 $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{
  $('tabs').querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
  filter=b.dataset.f;renderList($('q').value.trim());});
