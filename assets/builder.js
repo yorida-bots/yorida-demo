@@ -54,7 +54,7 @@ let flow,sel=null,scale=1,panX=0,panY=0,uidc=0;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
 
-function updTrig(){const el=document.querySelector('.trig');if(!el)return;const st=flow.nodes.find(n=>n.type==='start');el.textContent='⚡ المحفز: '+(((st&&st.d&&st.d.trigger)||'غير محدد'));}
+function updTrig(){const el=document.querySelector('.trig');if(!el)return;const st=flow.nodes.find(n=>n.type==='start');el.textContent='⚡ المحفز: '+(((st&&st.d&&st.d.trigger)||'حددها من بلوك البداية'));}
 function load(){
  const q=new URLSearchParams(location.search);
  if(q.get('new')){
@@ -390,7 +390,7 @@ function openEdit(n){
  p.querySelectorAll('[data-ourl]').forEach(inp=>inp.addEventListener('input',()=>{n.d.options[+inp.dataset.ourl].url=inp.value;}));
  p.querySelectorAll('[data-oph]').forEach(inp=>inp.addEventListener('input',()=>{n.d.options[+inp.dataset.oph].phone=inp.value;}));
  p.querySelectorAll('[data-ocp]').forEach(inp=>inp.addEventListener('input',()=>{n.d.options[+inp.dataset.ocp].field=inp.value;}));
- p.querySelectorAll('select[data-k="ctype"]').forEach(s2=>s2.addEventListener('change',()=>openEdit(n)));
+ p.querySelectorAll('select[data-k="ctype"]').forEach(s2=>s2.addEventListener('change',()=>{n.d.ctype=s2.value;render();openEdit(n);}));
  p.querySelectorAll('[data-delopt]').forEach(b=>b.onclick=()=>{const i=+b.dataset.delopt;n.d.options.splice(i,1);flow.edges=flow.edges.filter(e=>!(e.f===n.id&&e.o===i));flow.edges.forEach(e=>{if(e.f===n.id&&e.o>i)e.o--;});render();openEdit(n);});
  const ao=$('addopt');if(ao)ao.onclick=()=>{const max=n.type==='buttons'?3:(n.type==='split'?5:10);if(n.d.options.length>=max){toast((n.type==='buttons'?'الحد الأقصى 3 أزرار في واتساب — استخدم رسالة قائمة لخيارات أكثر':'الحد الأقصى 10 خيارات في واتساب'));return;}n.d.options.push(n.type==='buttons'?{t:'reply',label:'زر '+(n.d.options.length+1)}:'خيار '+(n.d.options.length+1));render();openEdit(n);};
  $('eclose').onclick=()=>{p.classList.remove('open');sel=null;render();};
