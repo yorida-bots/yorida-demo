@@ -151,7 +151,10 @@ $('cardbtn').onclick=()=>{
  if(innerWidth<1024){$('kpane').classList.add('mob');}
  else if(innerWidth<=1400){$('kpane').classList.toggle('show');}
  else{$('kpane').style.display=$('kpane').style.display==='none'?'':'none';}};
-$('kback').onclick=()=>$('kpane').classList.remove('mob');
+$('kback').onclick=()=>{
+ $('kpane').classList.remove('mob','show');
+ if(innerWidth>1400)$('kpane').style.display='none';
+};
 $('solvebtn').onclick=()=>{const c=DB.convos.find(x=>x.id===cur);c.status='solved';
  c.msgs.push({type:'note',body:'تم إغلاق المحادثة وحلّها.',time:nowT(),by:'أنت'});openConv(cur,false);};
 $('assignbtn').onclick=()=>{const ct=DB.contacts.find(x=>x.id===DB.convos.find(c=>c.id===cur).cid);
