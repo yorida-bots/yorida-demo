@@ -152,7 +152,7 @@ async function execMsg(n){
    const b=botBub(html||'<span style="color:var(--faint)">رسالة فارغة</span>');
    const btns=(it.buttons||[]).filter(x=>(x.label||'').trim());
    if(btns.length){
-    const box=document.createElement('div');box.className='opts';
+    const box=document.createElement('div');box.className='opts';b.appendChild(box);
     const port=await new Promise(res=>{
      btns.forEach((x,i)=>{
       const bn=document.createElement('button');bn.className='optbtn';bn.textContent=interp(x.label);
@@ -160,13 +160,12 @@ async function execMsg(n){
       box.appendChild(bn);
      });
     });
-    b.appendChild(box);
     return port;
    }
   }else if(it.kind==='options'){
    await typing(400);
    const b=botBub(esc(interp(it.body||'اختر:')));
-   const box=document.createElement('div');box.className='opts';
+   const box=document.createElement('div');box.className='opts';b.appendChild(box);
    const opts=(it.options||[]).filter(o=>(o||'').trim());
    const port=await new Promise(res=>{
     opts.forEach((o,i)=>{
@@ -175,7 +174,6 @@ async function execMsg(n){
      box.appendChild(bn);
     });
    });
-   b.appendChild(box);
    meBub(interp(opts[port]||''));
    S.lastInput=opts[port]||'';S.fields['آخر إدخال من العميل']=S.lastInput;
    return port;
