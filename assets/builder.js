@@ -218,7 +218,7 @@ function render(){
  updateMinimap();
 }
 function updateMinimap(){
- const mm=$('minimap');if(!mm)return;
+ const mm=$('minimap');if(!mm||!flow)return;
  mm.querySelectorAll('.mn,.mview').forEach(e=>e.remove());
  if(!flow.nodes.length)return;
  const xs=flow.nodes.map(n=>n.x),ys=flow.nodes.map(n=>n.y);
