@@ -150,6 +150,13 @@ $('solvebtn').onclick=()=>{const c=DB.convos.find(x=>x.id===cur);c.status='solve
  c.msgs.push({type:'note',body:'تم إغلاق المحادثة وحلّها.',time:nowT(),by:'أنت'});openConv(cur,false);};
 $('assignbtn').onclick=()=>{const ct=DB.contacts.find(x=>x.id===DB.convos.find(c=>c.id===cur).cid);
  ct.assignee=ct.assignee==='بوت يوريدا'?'سارة':'بوت يوريدا';openConv(cur,false);};
+$('kedbtn').onclick=()=>{const ct=DB.contacts.find(x=>x.id===DB.convos.find(c=>c.id===cur).cid);
+ $('keditin').value=ct.name;$('keditrow').classList.add('open');$('keditin').focus();};
+function saveName(){const v=$('keditin').value.trim();if(!v)return;
+ const ct=DB.contacts.find(x=>x.id===DB.convos.find(c=>c.id===cur).cid);
+ ct.name=v;$('keditrow').classList.remove('open');openConv(cur,false);}
+$('keditsave').onclick=saveName;
+$('keditin').addEventListener('keydown',e=>{if(e.key==='Enter')saveName();if(e.key==='Escape')$('keditrow').classList.remove('open');});
 $('knotesave').onclick=()=>{const v=$('knotein').value.trim();if(!v)return;
  const ct=DB.contacts.find(x=>x.id===DB.convos.find(c=>c.id===cur).cid);
  ct.notes.push(['أنت',v]);$('knotein').value='';renderNotes(ct);};

@@ -157,6 +157,13 @@ body.dark .note .nh{color:#d8b36a;}
 }
 @media(min-width:1401px){.kpane.show{display:block;}}
 #ic{display:inline-block;width:13px;height:13px;border-radius:50%;border:2.5px solid currentColor;vertical-align:-2px;}
+.knwrap{display:flex;align-items:center;gap:7px;justify-content:center;}
+.kedbtn{background:var(--panel2);border:1px solid var(--border);border-radius:8px;width:24px;height:24px;font-size:11px;color:var(--muted);cursor:pointer;line-height:1;font-family:inherit;}
+.kedbtn:hover{color:var(--accent);border-color:var(--accent);}
+.keditrow{display:none;gap:6px;margin-top:8px;width:100%;}
+.keditrow.open{display:flex;}
+.keditrow input{flex:1;background:var(--panel2);border:1px solid var(--accent);border-radius:10px;padding:7px 10px;font-size:12.5px;color:var(--text);outline:none;font-family:inherit;text-align:center;font-weight:700;}
+.keditrow button{background:var(--accent);color:#fff;border:none;border-radius:10px;padding:7px 13px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit;}
 </style>
 </head>
 <body>
@@ -217,7 +224,8 @@ body.dark .note .nh{color:#d8b36a;}
     <div class="khead">
       <button class="backbtn" id="kback" style="align-self:flex-start;">→</button>
       <div class="avt" id="kav">س</div>
-      <div class="kn" id="kn"></div>
+      <div class="knwrap"><div class="kn" id="kn"></div><button class="kedbtn" id="kedbtn" title="تعديل الاسم">✎</button></div>
+      <div class="keditrow" id="keditrow"><input id="keditin"><button id="keditsave">حفظ</button></div>
       <div class="kp" id="kph"></div>
       <div class="ktags" id="ktags"></div>
     </div>
