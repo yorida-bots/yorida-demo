@@ -401,7 +401,7 @@ function openEdit(n){
  if(n.type==='end')f+='<div class="emptyedit">نهاية الفلو 🏁<br>كل المسارات لازم تنتهي ببلوك نهاية أو تحويل لموظف.</div>';
  const R=rulesFor(n);
  const warnHtml=R.length?`<div class="warnbox">${R.map(r=>`<div class="wrow ${r.lvl}">${r.lvl==='err'?'⛔':'ℹ️'} ${esc(r.m)}</div>`).join('')}</div>`:'';
- p.innerHTML=`<button class="eclose" id="eclose">✕</button><h3>${T.i} ${T.n}</h3><div class="etype">${T.d}</div>${warnHtml}${f}`;
+ p.innerHTML=`<div class="ehead"><h3>${T.i} ${T.n}</h3><button class="eclose" id="eclose" title="إغلاق اللوحة (Esc)">✕</button></div><div class="etype">${T.d}</div>${warnHtml}${f}`;
  p.querySelectorAll('[data-k]').forEach(inp=>inp.addEventListener('input',()=>{n.d[inp.dataset.k]=inp.value;render();keepOpen(n);}));
  p.querySelectorAll('[data-opt]').forEach(inp=>inp.addEventListener('input',()=>{const o=n.d.options[+inp.dataset.opt];if(typeof o==='object')o.label=inp.value;else n.d.options[+inp.dataset.opt]=inp.value;render();keepOpen(n);}));
  p.querySelectorAll('[data-ot]').forEach(s=>s.addEventListener('change',()=>{n.d.options[+s.dataset.ot].t=s.value;render();openEdit(n);}));
@@ -416,6 +416,8 @@ function openEdit(n){
 }
 function keepOpen(n){/* يبقي اللوحة مفتوحة أثناء الكتابة دون إعادة بنائها */}
 
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const p=$('editpane');if(p.classList.contains('open')){p.classList.remove('open');sel=null;render();}}});
+
 /* التحريك والتكبير */
 (function(){
  const cw=$('cwrap'),cv=$('canvas');
@@ -428,6 +430,7 @@ function keepOpen(n){/* يبقي اللوحة مفتوحة أثناء الكتا
   const up=()=>{cw.classList.remove('panning');document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);};
   document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);
  });
+ cw.addEventListener('click',e=>{if(e.target===cw||e.target===cv||e.target.id==='edges'){const p=$('editpane');if(p.classList.contains('open')){p.classList.remove('open');sel=null;render();}}});
  cw.addEventListener('wheel',e=>{
   e.preventDefault();
   const r=cw.getBoundingClientRect();
