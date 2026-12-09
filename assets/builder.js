@@ -12,6 +12,20 @@ const TYPES={
  landing:{n:'صفحة هبوط',i:'🌐',c:'#0ea5e9',d:'Landing Page — صفحة مرتبطة بالفلو'},
  note:{n:'ملاحظات',i:'🗒',c:'#57534e',d:'Add Notes — ملاحظة داخلية على اللوحة'}
 };
+const ICONS={
+ start:'<circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/>',
+ msg:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+ startflow:'<polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
+ actions:'<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+ condition:'<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>',
+ wait:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+ followup:'<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>',
+ email:'<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>',
+ split:'<line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/>',
+ landing:'<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+ note:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>'
+};
+function icon(k,s){return `<svg width="${s||19}" height="${s||19}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]||ICONS.msg}</svg>`;}
 const PALETTE=['msg','startflow','actions','condition','wait','followup','email','split','landing','note'];
 const CHANNELS=['Omnichannel','Messenger','Instagram','WhatsApp','TikTok','Google Business Message','SMS','Telegram','Webchat','RCS','Viber','Voice','Facebook Comment Reply','Instagram Comment Reply'];
 const CONTENT_MENU=[['text','نص'],['image','صورة'],['card','بطاقة'],['carousel','كاروسيل'],['audio','مقطع صوتي'],['userdata','طلب بيانات المستخدم'],['video','فيديو'],['options','قائمة خيارات'],['template','رسالة قالب'],['typing','مؤشر كتابة…'],['file','ملف'],['waflows','WhatsApp Flows'],['reqcall','طلب الاتصال بالمستخدم'],['reqperm','طلب إذن الاتصال'],['catalog','عرض الكتالوج'],['products','إرسال منتجات'],['location','موقع']];
@@ -178,8 +192,8 @@ function outlets(n){
   if(tpl)return[{o:0,label:'تم التسليم'},{o:1,label:'فشل الإرسال'},{o:null,label:''}];
   const opt=(d.items||[]).find(it=>it.kind==='options');
   if(opt)return opt.options.map((op,i)=>({o:i,label:op}));
-  const txt=(d.items||[]).find(it=>(it.buttons||[]).length);
-  if(txt)return txt.buttons.map((b,i)=>({o:i,label:b.label}));
+  const txt=(d.items||[]).find(it=>(it.buttons||[]).some(b=>!['url','phone','copy'].includes(b.action)));
+  if(txt)return txt.buttons.filter(b=>!['url','phone','copy'].includes(b.action)).map((b,i)=>({o:i,label:b.label}));
   return[{o:null,label:''}];
  }
  if(n.type==='split')return(d.variants||[]).map((v,i)=>({o:i,label:v.label}));
@@ -196,7 +210,7 @@ function inPos(n){const el=nodeEl(n);return{x:n.x+(el?el.offsetWidth:260),y:n.y+
 /* محتوى البلوك من الداخل — مطابق لكرزون */
 function itemRow(it){
  switch(it.kind){
-  case 'text':return `<div class="bub2">${esc(it.body||'')||'<span class="dim">اكتب رسالة…</span>'}</div>${(it.buttons||[]).map(b=>`<div class="bpill">${esc(b.label)}</div>`).join('')}`;
+  case 'text':{const cta=(it.buttons||[]).filter(b=>['url','phone','copy'].includes(b.action));return `<div class="bub2">${esc(it.body||'')||'<span class="dim">اكتب رسالة…</span>'}</div>${cta.map(b=>`<div class="bpill">${b.action==='url'?'🔗 ':b.action==='phone'?'📞 ':''}${esc(b.label)}</div>`).join('')}`;}
   case 'image':return `<div class="ibox">🖼 ${esc(it.src||'صورة')}</div>${it.caption?`<div class="bub2">${esc(it.caption)}</div>`:''}`;
   case 'video':return `<div class="ibox">🎬 ${esc(it.src||'فيديو')}</div>`;
   case 'audio':return `<div class="ibox">🎵 ${esc(it.src||'مقطع صوتي')}</div>`;
@@ -286,14 +300,14 @@ function render(){
   }else if(n.type==='msg'&&multi.length){
    const tpl=(n.d.items||[]).find(it=>it.kind==='template');
    if(tpl)opts=`<div class="opt" data-o="0"><span class="dim" style="font-size:12px">تم التسليم</span><span class="odot" style="border-color:#2e8a70"></span></div><div class="opt" data-o="1"><span class="dim" style="font-size:12px">فشل الإرسال</span><span class="odot" style="border-color:#dc2626"></span></div><div class="opt cont" data-o="-1"><span class="odot" style="border-color:#94a3b8"></span><span>متابعة</span></div>`;
-   else opts=multi.map(o=>`<div class="opt" data-o="${o.o}"><span class="odot"></span>${esc(o.label)}</div>`).join('');
+   else opts=`<div class="btnsbox">`+multi.map(o=>`<div class="opt btnrow" data-o="${o.o}"><span class="odot"></span>${esc(o.label)}</div>`).join('')+`</div>`;
   }else if(n.type==='split'){
    opts=multi.map(o=>`<div class="opt" data-o="${o.o}"><span class="odot" style="border-color:#94a3b8"></span>${esc(o.label)}</div>`).join('');
   }
   if(!opts&&n.type!=='note'&&n.type!=='start')opts=`<div class="opt cont" data-o="-1"><span class="odot" style="border-color:#94a3b8"></span><span>متابعة</span></div>`;
   const wErr=rulesFor(n).filter(r=>r.lvl==='err');
   if(wErr.length)el.classList.add('warn');
-  el.innerHTML=`<div class="nhead" style="border-bottom:2.5px solid ${T.c}"><span class="ni" style="color:${T.c}">${T.i}</span><span class="nt">${T.n}</span>${wErr.length?`<span class="wbadge" title="${esc(wErr.map(x=>x.m).join(' / '))}">⚠${wErr.length}</span>`:''}<button class="ndel" title="حذف البلوك">✕</button></div><div class="nbody">${preview(n)}${opts}</div>`;
+  el.innerHTML=`<div class="nhead" style="border-bottom:2.5px solid ${T.c}"><span class="ni" style="color:${T.c}">${icon(n.type)}</span><span class="nt">${T.n}</span>${wErr.length?`<span class="wbadge" title="${esc(wErr.map(x=>x.m).join(' / '))}">⚠${wErr.length}</span>`:''}<button class="ndel" title="حذف البلوك">✕</button></div><div class="nbody">${preview(n)}${opts}</div>`;
   if(opts)el.classList.add('hasouts');
   if(n.type!=='start'&&n.type!=='note'){const p=document.createElement('div');p.className='port in';el.appendChild(p);}
   if(n.type!=='note'){const p=document.createElement('div');p.className='port out';p.dataset.id=n.id;el.appendChild(p);}
@@ -476,7 +490,7 @@ function openEdit(n){
  if(n.type==='startflow')f+=fld('الفلو المستهدف',`<input data-k="flow" value="${esc(d.flow||'')}" placeholder="اسم الفلو">`);
  const R=rulesFor(n);
  const warnHtml=R.length?`<div class="warnbox">${R.map(r=>`<div class="wrow ${r.lvl}">${r.lvl==='err'?'⛔':'ℹ️'} ${esc(r.m)}</div>`).join('')}</div>`:'';
- p.innerHTML=`<div class="ehead"><h3>${T.i} ${T.n}</h3><button class="eclose" id="eclose" title="إغلاق (Esc)">✕</button></div><div class="etype">${T.d}</div>${warnHtml}${f}`;
+ p.innerHTML=`<div class="ehead"><h3 style="display:flex;align-items:center;gap:7px;color:${T.c}">${icon(n.type,16)}<span style="color:var(--text)">${T.n}</span></h3><button class="eclose" id="eclose" title="إغلاق (Esc)">✕</button></div><div class="etype">${T.d}</div>${warnHtml}${f}`;
  bindEdit(n,p);
 }
 function actName(it){const f=[].concat(...ACTIONS_MENU.map(g=>g[1])).find(x=>x[0]===it.kind);return f?f[1]:it.kind;}
@@ -673,7 +687,7 @@ document.addEventListener('keydown',e=>{
   const T=TYPES[k];
   const el=document.createElement('div');
   el.className='pitem';
-  el.innerHTML=`<span class="pi" style="background:${T.c}">${T.i}</span><span><div class="pn">${T.n}</div><div class="pd">${T.d}</div></span>`;
+  el.innerHTML=`<span class="pi" style="background:${T.c}">${icon(k,15)}</span><span><div class="pn">${T.n}</div><div class="pd">${T.d}</div></span>`;
   el.onclick=()=>addNode(k,sel);
   pal.insertBefore(el,pal.querySelector('.pal-hint'));
  });
