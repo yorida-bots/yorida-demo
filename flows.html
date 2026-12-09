@@ -10,6 +10,18 @@
 .fcard{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:20px;box-shadow:var(--shadow);transition:transform .15s,border-color .15s;display:flex;flex-direction:column;}
 .fcard:hover{transform:translateY(-2px);border-color:var(--accent);}
 .fcard .ftop{display:flex;align-items:flex-start;gap:12px;}
+.fcard{position:relative;}
+.fdel{position:absolute;top:12px;left:12px;width:30px;height:30px;border-radius:9px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:13px;cursor:pointer;font-family:inherit;line-height:1;}
+.fdel:hover{color:#c0392b;border-color:#c0392b;background:var(--panel2);}
+.fmodal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:50;}
+.fmodal.open{display:flex;}
+.fmbox{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:22px 24px;width:300px;text-align:center;box-shadow:var(--shadow-lg);}
+.fmbox .t{font-size:15px;font-weight:800;margin-bottom:6px;}
+.fmbox .s{font-size:12px;color:var(--muted);margin-bottom:16px;line-height:1.8;}
+.fmbox .row{display:flex;gap:10px;}
+.fmbox .row button{flex:1;padding:10px;border-radius:11px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;border:1.5px solid var(--border);background:var(--panel2);color:var(--text);}
+.fmbox .row .yes{background:#c0392b;border-color:#c0392b;color:#fff;}
+.restorebtn{display:none;margin-top:14px;background:transparent;border:1.5px dashed var(--border);color:var(--muted);border-radius:11px;padding:9px 16px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;}
 .fcard .fic{width:42px;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:19px;color:#fff;flex-shrink:0;}
 .fcard .fname{font-size:15px;font-weight:800;}
 .fcard .ftrig{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.7;}
@@ -62,7 +74,7 @@ body.dark .statuschip.draft{background:#3a3018;color:#d8b36a;}
     <div class="greetrow"><a class="backbtn" href="dashboard.html" title="رجوع للرئيسية">→</a><div class="greet">الفلوهات</div></div>
     <div class="greet-sub">هنا تبني رحلة عميلك مع البوت: يرحّب، يسأل، يجمع البيانات، ينشئ الطلب في نظامك، ويحوّل لموظف عند الحاجة. بيانات تجريبية للمعاينة.</div>
     <div class="flows">
-      <div class="fcard">
+      <div class="fcard" data-demo="d1">
         <div class="ftop">
           <div class="fic" style="background:#1b6b58">🚗</div>
           <div><div class="fname">حجز سطحة الرياض</div><div class="ftrig">⚡ المحفز: كلمة «سطحة» أو أول رسالة من عميل جديد</div></div>
@@ -76,7 +88,7 @@ body.dark .statuschip.draft{background:#3a3018;color:#d8b36a;}
         <a class="fedit" href="builder.html">فتح الباني ←</a>
         <div class="fedited">آخر تعديل: اليوم 13:40</div>
       </div>
-      <div class="fcard">
+      <div class="fcard" data-demo="d2">
         <div class="ftop">
           <div class="fic" style="background:#2563eb">👋</div>
           <div><div class="fname">ترحيب العملاء الجدد</div><div class="ftrig">⚡ المحفز: أول رسالة من رقم غير مسجل</div></div>
@@ -90,7 +102,7 @@ body.dark .statuschip.draft{background:#3a3018;color:#d8b36a;}
         <a class="fedit" href="builder.html">فتح الباني ←</a>
         <div class="fedited">آخر تعديل: أمس 18:12</div>
       </div>
-      <div class="fcard">
+      <div class="fcard" data-demo="d3">
         <div class="ftop">
           <div class="fic" style="background:#d97706">📦</div>
           <div><div class="fname">متابعة حالة البلاغ</div><div class="ftrig">⚡ المحفز: كلمة «حالة» أو «وين الفني»</div></div>
@@ -112,7 +124,34 @@ body.dark .statuschip.draft{background:#3a3018;color:#d8b36a;}
     </div>
   </div>
 </div>
+<div class="fmodal" id="dmodal">
+  <div class="fmbox">
+    <div class="t">حذف الفلو؟</div>
+    <div class="s" id="dmname"></div>
+    <div class="row"><button id="dmno">لا</button><button class="yes" id="dmyes">نعم، احذف</button></div>
+  </div>
+</div>
+<button class="restorebtn" id="restorebtn">↩ استعادة الفلوهات التجريبية المحذوفة</button>
 <script>
+/* حذف الفلوهات */
+let pendingDel=null;
+function hiddenDemo(){try{return JSON.parse(localStorage.getItem('yorida-hidden-demo')||'[]');}catch(e){return[];}}
+function hideDemo(id){const h=hiddenDemo();if(!h.includes(id))h.push(id);try{localStorage.setItem('yorida-hidden-demo',JSON.stringify(h));}catch(e){}}
+function askDelete(name,fn){pendingDel=fn;document.getElementById('dmname').textContent='«'+name+'»';document.getElementById('dmodal').classList.add('open');}
+document.getElementById('dmno').onclick=()=>{pendingDel=null;document.getElementById('dmodal').classList.remove('open');};
+document.getElementById('dmyes').onclick=()=>{const f=pendingDel;pendingDel=null;document.getElementById('dmodal').classList.remove('open');if(f)f();};
+document.getElementById('dmodal').addEventListener('click',e=>{if(e.target.id==='dmodal'){pendingDel=null;document.getElementById('dmodal').classList.remove('open');}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){pendingDel=null;document.getElementById('dmodal').classList.remove('open');}});
+function addTrash(card,name,fn){const b=document.createElement('button');b.className='fdel';b.title='حذف الفلو';b.textContent='🗑';b.onclick=e=>{e.preventDefault();e.stopPropagation();askDelete(name,fn);};card.appendChild(b);}
+/* البطاقات التجريبية */
+document.querySelectorAll('.fcard[data-demo]').forEach(c=>{
+ if(hiddenDemo().includes(c.dataset.demo)){c.remove();return;}
+ const name=c.querySelector('.fname').textContent;
+ addTrash(c,name,()=>{hideDemo(c.dataset.demo);c.remove();refreshRestore();});
+});
+function refreshRestore(){document.getElementById('restorebtn').style.display=hiddenDemo().length?'inline-block':'none';}
+document.getElementById('restorebtn').onclick=()=>{try{localStorage.removeItem('yorida-hidden-demo');}catch(e){}location.reload();};
+refreshRestore();
 /* الفلوهات المحفوظة من الباني تظهر كبطاقات قبل بطاقة «فلو جديد» */
 try{
  const ix=JSON.parse(localStorage.getItem('yorida-flows')||'[]');
@@ -122,6 +161,7 @@ try{
   d.innerHTML=`<div class="ftop"><div class="fic" style="background:#0e7490">⚡</div><div><div class="fname"></div><div class="ftrig">فلو أنشأته من الباني</div></div><span class="statuschip ${f.published?'pub':'draft'}" style="margin-right:auto">${f.published?'منشور':'مسودة'}</span></div><div class="fstats"><div class="fs"><div class="fsn">${f.blocks||0}</div><div class="fsl">بلوكات</div></div></div><a class="fedit" href="builder.html?flow=${f.id}">فتح الباني ←</a><div class="fedited"></div>`;
   d.querySelector('.fname').textContent=f.name||'فلو بدون اسم';
   d.querySelector('.fedited').textContent='آخر تعديل: '+new Date(f.updated||Date.now()).toLocaleString('ar-SA');
+  addTrash(d,f.name||'فلو بدون اسم',()=>{try{localStorage.removeItem('yorida-flow-'+f.id);const ix2=JSON.parse(localStorage.getItem('yorida-flows')||'[]').filter(x=>x.id!==f.id);localStorage.setItem('yorida-flows',JSON.stringify(ix2));}catch(e){}d.remove();});
   host.parentNode.insertBefore(d,host);
  });
 }catch(e){}

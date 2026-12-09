@@ -475,6 +475,28 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){const p=$('editpane
 })();
 
 $('savebtn').onclick=save;
+$('delbtn').onclick=()=>{
+ document.getElementById('dmname').textContent='«'+(flow.name||'فلو بدون اسم')+'»';
+ document.getElementById('dmodal').classList.add('open');
+};
+$('dmno').onclick=()=>document.getElementById('dmodal').classList.remove('open');
+$('dmodal').addEventListener('click',e=>{if(e.target.id==='dmodal')document.getElementById('dmodal').classList.remove('open');});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('dmodal').classList.remove('open');});
+$('dmyes').onclick=()=>{
+ try{
+  if(flow.id&&String(flow.id).startsWith('f')){
+   localStorage.removeItem('yorida-flow-'+flow.id);
+   const ix=JSON.parse(localStorage.getItem('yorida-flows')||'[]').filter(x=>x.id!==flow.id);
+   localStorage.setItem('yorida-flows',JSON.stringify(ix));
+  }else{
+   localStorage.removeItem(LS);
+   const h=JSON.parse(localStorage.getItem('yorida-hidden-demo')||'[]');
+   if(!h.includes('d1'))h.push('d1');
+   localStorage.setItem('yorida-hidden-demo',JSON.stringify(h));
+  }
+ }catch(e){}
+ location.href='flows.html';
+};
 $('pubsw').onclick=function(){
  setPub(!this.classList.contains('on'));
  toast(flow.published?'الفلو منشور الآن — اضغط حفظ':'الفلو مسودة — اضغط حفظ');
