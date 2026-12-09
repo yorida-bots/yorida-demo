@@ -13,6 +13,13 @@ const TYPES={
  delay:{n:'تأخير',i:'⏱',c:'#64748b',d:'ينتظر قبل الخطوة التالية'},
  template:{n:'قالب معتمد',i:'📄',c:'#0d9488',d:'قالب واتساب معتمد من ميتا'},
  assign:{n:'تحويل لموظف',i:'👤',c:'#be185d',d:'يحوّل المحادثة من البوت للفريق'},
+ startflow:{n:'تشغيل فلو آخر',i:'🔁',c:'#7c3aed',d:'ينقل العميل لفلو آخر ويكمل هناك'},
+ tag:{n:'وسم',i:'🏷',c:'#0891b2',d:'إضافة أو إزالة وسم من العميل'},
+ setfield:{n:'تعيين حقل',i:'✏️',c:'#0f766e',d:'يخزّن قيمة في حقل مخصص'},
+ notify:{n:'إشعار الفريق',i:'🔔',c:'#e11d48',d:'تنبيه داخلي للأدمن لحظة الوصول لهنا'},
+ followup:{n:'متابعة تلقائية',i:'📨',c:'#b45309',d:'رسالة متابعة إذا لم يرد العميل'},
+ split:{n:'توزيع تجريبي',i:'⚖️',c:'#475569',d:'يوزّع العملاء عشوائياً بين مسارات A/B'},
+ note:{n:'ملاحظة',i:'🗒',c:'#57534e',d:'ملاحظة على اللوحة لا تُرسل للعميل'},
  end:{n:'نهاية الفلو',i:'🏁',c:'#334155',d:'إغلاق المحادثة مع البوت'}
 };
 const SAMPLE={
@@ -47,10 +54,11 @@ let flow,sel=null,scale=1,panX=0,panY=0,uidc=0;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
 
+function updTrig(){const el=document.querySelector('.trig');if(!el)return;const st=flow.nodes.find(n=>n.type==='start');el.textContent='⚡ المحفز: '+(((st&&st.d&&st.d.trigger)||'غير محدد'));}
 function load(){
  const q=new URLSearchParams(location.search);
  if(q.get('new')){
-  flow={id:'f'+Date.now(),name:'',published:false,nodes:[{id:'n1',type:'start',x:3300,y:380,d:{trigger:'كلمة مفتاحية'}}],edges:[]};
+  flow={id:'f'+Date.now(),name:'',published:false,nodes:[{id:'n1',type:'start',x:3300,y:380,d:{trigger:''}}],edges:[]};
   $('fname').value='';$('fname').placeholder='اسم الفلو…';setPub(false);normalize();return;
  }
  const fid=q.get('flow');
@@ -89,6 +97,11 @@ function rulesFor(n){
  if(['image','video','doc'].includes(n.type)&&(d.caption||'').length>1024)err('تعليق الوسائط يتجاوز 1024 حرف.');
  if(n.type==='buttons'||n.type==='list')info('الرسائل التفاعلية (أزرار/قوائم) تُرسل فقط داخل نافذة 24 ساعة من آخر رسالة وصلت من العميل. خارج النافذة: بلوك «قالب معتمد» فقط.');
  if(n.type==='template')info('القوالب المعتمدة هي الوحيدة المسموح بها خارج نافذة 24 ساعة، وتتطلب اعتماد ميتا قبل الاستخدام.');
+ if(n.type==='buttons'&&(d.options||[]).some(o=>o.t==='copy'))err('زر «نسخ كود» يعمل فقط داخل قالب OTP معتمد من ميتا — انقله لبلوك «قالب معتمد».');
+ if(n.type==='followup'){const a=+(d.after||24)||0,u=d.unit||'ساعة';const hrs=u==='دقيقة'?a/60:u==='يوم'?a*24:a;if(hrs>24)info('المتابعة بعد أكثر من 24 ساعة من آخر رسالة من العميل تتطلب قالباً معتمداً.');}
+ if(n.type==='tag'&&!(d.tag||'').trim())err('حدد اسم الوسم.');
+ if(n.type==='setfield'&&!(d.field||'').trim())err('حدد الحقل المراد تعيينه.');
+ if(n.type==='startflow'&&!(d.flow||'').trim())err('حدد الفلو المستهدف.');
  return w;
 }
 function save(){
@@ -114,6 +127,9 @@ function nid(){return 'n'+(++uidc)+Date.now().toString(36);}
 /* منافذ الخروج لكل بلوك */
 function outlets(n){
  if(n.type==='condition')return[{o:0,label:'نعم'},{o:1,label:'لا'}];
+ if(n.type==='api')return[{o:0,label:'نجاح'},{o:1,label:'فشل'}];
+ if(n.type==='split')return(n.d.options||[]).map((op,i)=>({o:i,label:op}));
+ if(n.type==='note')return[];
  if(n.type==='buttons')return(n.d.options||[]).map((op,i)=>({o:i,label:op.label||op}));
  if(n.type==='list')return(n.d.options||[]).map((op,i)=>({o:i,label:op.label||op}));
  if(n.type==='end')return[];
@@ -141,17 +157,33 @@ function preview(n){
   case 'doc':return `📎 ${esc(d.src||'مستند')}<div class="dim">${esc(d.caption||'')}</div>`;
   case 'buttons':case 'list':return `${esc(d.body||'')}<span class="dim">${(d.options||[]).length} خيارات — كل خيار مسار</span>`;
   case 'question':return `${esc(d.body||'')}<div class="dim">يُحفظ في: {{${esc(d.field||'')}}}</div>`;
-  case 'condition':return `<span class="dim">إذا</span> {{${esc(d.field||'')}}} ${esc(d.op||'')} «${esc(d.value||'')}»`;
+  case 'condition':{
+   const ct=d.ctype||'custom';
+   if(ct==='h24')return '<span class="dim">تفاعل العميل خلال آخر 24 ساعة؟</span>';
+   if(ct==='unreplied')return '<span class="dim">العميل لم يرد؟</span>';
+   if(ct==='hours')return '<span class="dim">ضمن ساعات العمل؟</span>';
+   if(ct==='hastag')return `<span class="dim">لديه وسم:</span> ${esc(d.value||'—')}`;
+   if(ct==='lastinput')return `<span class="dim">آخر إدخال</span> ${esc(d.op||'يساوي')} «${esc(d.value||'')}»`;
+   return `<span class="dim">إذا</span> {{${esc(d.field||'')}}} ${esc(d.op||'')} «${esc(d.value||'')}»`;
+  }
   case 'api':return `${esc(d.method||'GET')} <span class="dim" style="direction:ltr;display:inline-block">${esc(d.url||'')}</span><div class="dim">${esc(d.note||'')} → {{${esc(d.field||'')}}}</div>`;
-  case 'delay':return `انتظار ${esc(d.secs||'10')} ثانية`;
-  case 'template':return `قالب: ${esc(d.name||'')}`;
+  case 'delay':return `انتظار ${esc(d.secs||'10')} ${esc(d.unit||'ثانية')}`;
+  case 'template':return `قالب: ${esc(d.name||'')}${d.vars?`<div class="dim">متغيرات: ${(d.vars||'').split('\n').filter(Boolean).length}</div>`:''}`;
   case 'assign':return `إلى: ${esc(d.team||'الفريق')}<div class="dim">${esc(d.note||'')}</div>`;
+  case 'startflow':return `🔁 ينقل العميل إلى: ${esc(d.flow||'—')}`;
+  case 'tag':return `${esc(d.mode||'إضافة')} وسم «${esc(d.tag||'—')}»`;
+  case 'setfield':return `{{${esc(d.field||'؟')}}} = ${esc(d.value||'—')}`;
+  case 'notify':return `🔔 ${esc(d.note||'إشعار للفريق')}`;
+  case 'followup':return `إذا لم يرد خلال ${esc(d.after||'24')} ${esc(d.unit||'ساعة')}:<div>${esc(d.body||'')}</div>`;
+  case 'split':return `<span class="dim">يوزّع العملاء عشوائياً بين ${(d.options||[]).length} مسارات</span>`;
+  case 'note':return `<span class="dim">🗒 ${esc(d.text||'')}</span>`;
   case 'end':return '<span class="dim">تنتهي المحادثة مع البوت هنا</span>';
   default:return '';
  }
 }
 
 function render(){
+ updTrig();
  const cv=$('canvas');
  cv.querySelectorAll('.node').forEach(e=>e.remove());
  flow.nodes.forEach(n=>{
@@ -164,11 +196,13 @@ function render(){
   if(n.type==='buttons')opts=(n.d.options||[]).map((op,i)=>{const ic=op.t==='url'?' 🔗':op.t==='phone'?' 📞':'';return `<div class="opt" data-o="${i}"><span class="odot"></span>${esc(op.label||'')}${ic}</div>`;}).join('');
   if(n.type==='list')opts=(n.d.options||[]).map((op,i)=>`<div class="opt" data-o="${i}"><span class="odot"></span>${esc(op)}</div>`).join('');
   if(n.type==='condition')opts=`<div class="opt" data-o="0"><span class="odot" style="background:#2e8a70"></span>نعم</div><div class="opt" data-o="1"><span class="odot" style="background:#dc2626"></span>لا</div>`;
+  if(n.type==='api')opts=`<div class="opt" data-o="0"><span class="odot" style="background:#2e8a70"></span>نجاح</div><div class="opt" data-o="1"><span class="odot" style="background:#dc2626"></span>فشل</div>`;
+  if(n.type==='split')opts=(n.d.options||[]).map((op,i)=>`<div class="opt" data-o="${i}"><span class="odot" style="background:#94a3b8"></span>${esc(op)}</div>`).join('');
   const wErr=rulesFor(n).filter(r=>r.lvl==='err');
   if(wErr.length)el.classList.add('warn');
   el.innerHTML=`<div class="nhead"><span class="ni" style="background:${T.c}">${T.i}</span><span class="nt">${T.n}</span>${wErr.length?`<span class="wbadge" title="${esc(wErr.map(x=>x.m).join(' / '))}">⚠${wErr.length}</span>`:''}<button class="ndel" title="حذف البلوك">✕</button></div><div class="nbody">${preview(n)}${opts}</div>`;
-  if(n.type!=='start'){const p=document.createElement('div');p.className='port in';el.appendChild(p);}
-  if(n.type!=='end'){const p=document.createElement('div');p.className='port out';p.dataset.id=n.id;el.appendChild(p);}
+  if(n.type!=='start'&&n.type!=='note'){const p=document.createElement('div');p.className='port in';el.appendChild(p);}
+  if(n.type!=='end'&&n.type!=='note'){const p=document.createElement('div');p.className='port out';p.dataset.id=n.id;el.appendChild(p);}
   el.querySelector('.ndel').onclick=ev=>{ev.stopPropagation();delNode(n.id);};
   el.addEventListener('pointerdown',ev=>startNodeDrag(ev,n,el));
   el.addEventListener('click',ev=>{if(!el._moved){sel=n.id;render();openEdit(n);}});
@@ -285,7 +319,7 @@ document.addEventListener('pointerdown',ev=>{
 /* إضافة بلوك */
 function addNode(type,after){
  const T=TYPES[type];
- const base={start:{trigger:'كلمة مفتاحية'},msg:{body:'نص الرسالة…'},image:{src:'',caption:''},video:{src:'',caption:''},doc:{src:'',caption:''},buttons:{body:'اختر:',options:[{t:'reply',label:'زر 1'},{t:'reply',label:'زر 2'}]},list:{body:'اختر من القائمة:',options:['خيار 1','خيار 2','خيار 3']},question:{body:'اكتب السؤال…',field:'answer'},condition:{field:'district',op:'يساوي',value:''},api:{method:'POST',url:'https://',field:'result',note:''},delay:{secs:'10'},template:{name:'اسم القالب'},assign:{team:'فريق المندوبين',note:''},end:{}}[type];
+ const base={start:{trigger:'كلمة مفتاحية'},msg:{body:'نص الرسالة…'},image:{src:'',caption:''},video:{src:'',caption:''},doc:{src:'',caption:''},buttons:{body:'اختر:',options:[{t:'reply',label:'زر 1'},{t:'reply',label:'زر 2'}]},list:{body:'اختر من القائمة:',options:['خيار 1','خيار 2','خيار 3']},question:{body:'اكتب السؤال…',field:'answer'},condition:{field:'district',op:'يساوي',value:''},api:{method:'POST',url:'https://',field:'result',note:''},delay:{secs:'10'},template:{name:'اسم القالب'},assign:{team:'فريق المندوبين',note:''},startflow:{flow:''},tag:{mode:'إضافة',tag:''},setfield:{field:'',value:''},notify:{note:''},followup:{after:'24',unit:'ساعة',body:'ما زلنا بانتظارك 🙏'},split:{body:'',options:['مسار أ','مسار ب']},note:{text:''},end:{}}[type];
  const a=flow.nodes.find(x=>x.id===after);
  let nx=(a?a.x-320:600),ny=(a?a.y:380);
  while(flow.nodes.some(m=>Math.abs(m.x-nx)<250&&Math.abs(m.y-ny)<150))ny+=170;
@@ -311,13 +345,13 @@ function openEdit(n){
  let f='';
  const fld=(l,inner)=>`<div class="efield"><label>${l}</label>${inner}</div>`;
  if(n.type==='start')f+=fld('المحفز',`<input data-k="trigger" value="${esc(n.d.trigger||'')}">`);
- if(n.type==='msg'||n.type==='template'){f+=fld('نص الرسالة',`<textarea data-k="body">${esc(n.d.body||'')}</textarea>`);if(n.type==='template')f+=fld('اسم القالب المعتمد',`<input data-k="name" value="${esc(n.d.name||'')}">`);}
- if(n.type==='buttons'||n.type==='list'){
-  f+=fld('نص السؤال',`<textarea data-k="body">${esc(n.d.body||'')}</textarea>`);
+ if(n.type==='msg'||n.type==='template'){f+=fld('نص الرسالة',`<textarea data-k="body">${esc(n.d.body||'')}</textarea>`);if(n.type==='template'){f+=fld('اسم القالب المعتمد',`<input data-k="name" value="${esc(n.d.name||'')}">`);f+=fld('متغيرات القالب — كل سطر: {{1}} = اسم_الحقل',`<textarea data-k="vars" style="direction:ltr">${esc(n.d.vars||'')}</textarea>`);}}
+ if(n.type==='buttons'||n.type==='list'||n.type==='split'){
+  f+=fld(n.type==='split'?'ملاحظة (اختيارية)':'نص السؤال',`<textarea data-k="body">${esc(n.d.body||'')}</textarea>`);
   if(n.type==='buttons'){
-   f+=`<div class="efield"><label>الأزرار (رد سريع حتى 3 — الرابط يرسل منفرداً — الاتصال للقوالب فقط)</label><div id="opts">`+(n.d.options||[]).map((op,i)=>`<div class="eoptrow"><select data-ot="${i}"><option value="reply" ${op.t==='reply'?'selected':''}>رد سريع</option><option value="url" ${op.t==='url'?'selected':''}>رابط</option><option value="phone" ${op.t==='phone'?'selected':''}>اتصال</option></select><input data-opt="${i}" value="${esc(op.label||'')}" placeholder="نص الزر (حتى 20 حرفاً)"><button data-delopt="${i}">✕</button></div>${op.t==='url'?`<div class="eoptrow"><input data-ourl="${i}" style="direction:ltr" placeholder="https://…" value="${esc(op.url||'')}"></div>`:''}${op.t==='phone'?`<div class="eoptrow"><input data-oph="${i}" style="direction:ltr" placeholder="9665xxxxxxxx" value="${esc(op.phone||'')}"></div>`:''}`).join('')+`</div><button class="eaddopt" id="addopt">+ إضافة زر</button></div>`;
+   f+=`<div class="efield"><label>الأزرار (رد سريع حتى 3 — الرابط يرسل منفرداً — الاتصال ونسخ الكود للقوالب فقط)</label><div id="opts">`+(n.d.options||[]).map((op,i)=>`<div class="eoptrow"><select data-ot="${i}"><option value="reply" ${op.t==='reply'?'selected':''}>رد سريع</option><option value="url" ${op.t==='url'?'selected':''}>رابط</option><option value="phone" ${op.t==='phone'?'selected':''}>اتصال</option><option value="copy" ${op.t==='copy'?'selected':''}>نسخ كود</option></select><input data-opt="${i}" value="${esc(op.label||'')}" placeholder="نص الزر (حتى 20 حرفاً)"><button data-delopt="${i}">✕</button></div>${op.t==='url'?`<div class="eoptrow"><input data-ourl="${i}" style="direction:ltr" placeholder="https://…" value="${esc(op.url||'')}"></div>`:''}${op.t==='phone'?`<div class="eoptrow"><input data-oph="${i}" style="direction:ltr" placeholder="9665xxxxxxxx" value="${esc(op.phone||'')}"></div>`:''}${op.t==='copy'?`<div class="eoptrow"><input data-ocp="${i}" style="direction:ltr" placeholder="الحقل الذي يحمل الكود مثل otp_code" value="${esc(op.field||'')}"></div>`:''}`).join('')+`</div><button class="eaddopt" id="addopt">+ إضافة زر</button></div>`;
   } else {
-   f+=`<div class="efield"><label>الخيارات (كل خيار = مسار خروج، 10 كحد أقصى)</label><div id="opts">`+(n.d.options||[]).map((op,i)=>`<div class="eoptrow"><input data-opt="${i}" value="${esc(op)}"><button data-delopt="${i}">✕</button></div>`).join('')+`</div><button class="eaddopt" id="addopt">+ إضافة خيار</button></div>`;
+   f+=`<div class="efield"><label>${n.type==='split'?'المسارات — يوزّع العملاء بينها عشوائياً':'الخيارات (كل خيار = مسار خروج، 10 كحد أقصى)'}</label><div id="opts">`+(n.d.options||[]).map((op,i)=>`<div class="eoptrow"><input data-opt="${i}" value="${esc(op)}"><button data-delopt="${i}">✕</button></div>`).join('')+`</div><button class="eaddopt" id="addopt">+ إضافة خيار</button></div>`;
   }
  }
  if(['image','video','doc'].includes(n.type)){
@@ -326,9 +360,11 @@ function openEdit(n){
  }
  if(n.type==='question'){f+=fld('السؤال',`<textarea data-k="body">${esc(n.d.body||'')}</textarea>`)+fld('يُحفظ في حقل',`<input data-k="field" value="${esc(n.d.field||'')}">`);}
  if(n.type==='condition'){
-  f+=fld('الحقل',`<input data-k="field" value="${esc(n.d.field||'')}">`);
-  f+=fld('المقارنة',`<select data-k="op">${['يساوي','لا يساوي','يحتوي','أكبر من','أصغر من'].map(o=>`<option ${o===n.d.op?'selected':''}>${o}</option>`).join('')}</select>`);
-  f+=fld('القيمة',`<input data-k="value" value="${esc(n.d.value||'')}">`);
+  const ct=n.d.ctype||'custom';
+  f+=fld('نوع الشرط',`<select data-k="ctype">${[['custom','حقل مخصص'],['h24','تفاعل خلال 24 ساعة'],['unreplied','لم يرد العميل'],['hastag','لديه وسم'],['hours','ضمن ساعات العمل'],['lastinput','آخر إدخال من العميل']].map(([v,l])=>`<option value="${v}" ${v===ct?'selected':''}>${l}</option>`).join('')}</select>`);
+  if(ct==='custom')f+=fld('الحقل',`<input data-k="field" value="${esc(n.d.field||'')}">`);
+  if(ct==='custom'||ct==='lastinput')f+=fld('المقارنة',`<select data-k="op">${['يساوي','لا يساوي','يحتوي','لا يحتوي','يبدأ بـ','ينتهي بـ','أكبر من','أصغر من','له قيمة','بلا قيمة'].map(o=>`<option ${o===n.d.op?'selected':''}>${o}</option>`).join('')}</select>`);
+  if(ct!=='h24'&&ct!=='unreplied'&&ct!=='hours')f+=fld(ct==='hastag'?'اسم الوسم':'القيمة',`<input data-k="value" value="${esc(n.d.value||'')}">`);
  }
  if(n.type==='api'){
   f+=fld('الطريقة',`<select data-k="method">${['GET','POST'].map(o=>`<option ${o===n.d.method?'selected':''}>${o}</option>`).join('')}</select>`);
@@ -336,8 +372,14 @@ function openEdit(n){
   f+=fld('يُحفظ في حقل',`<input data-k="field" value="${esc(n.d.field||'')}">`);
   f+=fld('ملاحظة',`<input data-k="note" value="${esc(n.d.note||'')}">`);
  }
- if(n.type==='delay')f+=fld('ثواني الانتظار',`<input data-k="secs" value="${esc(n.d.secs||'10')}">`);
+ if(n.type==='delay'){f+=fld('مدة الانتظار',`<input data-k="secs" value="${esc(n.d.secs||'10')}">`);f+=fld('الوحدة',`<select data-k="unit">${['ثانية','دقيقة','ساعة','يوم'].map(o=>`<option ${o===(n.d.unit||'ثانية')?'selected':''}>${o}</option>`).join('')}</select>`);}
  if(n.type==='assign'){f+=fld('الفريق / الموظف',`<input data-k="team" value="${esc(n.d.team||'')}">`)+fld('متى يتحول؟',`<input data-k="note" value="${esc(n.d.note||'')}">`);}
+ if(n.type==='startflow')f+=fld('الفلو المستهدف',`<input data-k="flow" value="${esc(n.d.flow||'')}" placeholder="اسم الفلو الذي ينتقل إليه العميل">`);
+ if(n.type==='tag'){f+=fld('الإجراء',`<select data-k="mode">${['إضافة','إزالة'].map(o=>`<option ${o===(n.d.mode||'إضافة')?'selected':''}>${o}</option>`).join('')}</select>`);f+=fld('اسم الوسم',`<input data-k="tag" value="${esc(n.d.tag||'')}">`);}
+ if(n.type==='setfield'){f+=fld('الحقل',`<input data-k="field" value="${esc(n.d.field||'')}">`);f+=fld('القيمة',`<input data-k="value" value="${esc(n.d.value||'')}">`);}
+ if(n.type==='notify')f+=fld('نص الإشعار للفريق',`<textarea data-k="note">${esc(n.d.note||'')}</textarea>`);
+ if(n.type==='followup'){f+=fld('إذا لم يرد العميل خلال',`<input data-k="after" value="${esc(n.d.after||'24')}">`);f+=fld('الوحدة',`<select data-k="unit">${['دقيقة','ساعة','يوم'].map(o=>`<option ${o===(n.d.unit||'ساعة')?'selected':''}>${o}</option>`).join('')}</select>`);f+=fld('رسالة المتابعة',`<textarea data-k="body">${esc(n.d.body||'')}</textarea>`);}
+ if(n.type==='note')f+=fld('ملاحظة داخلية (لا تُرسل للعميل)',`<textarea data-k="text">${esc(n.d.text||'')}</textarea>`);
  if(n.type==='end')f+='<div class="emptyedit">نهاية الفلو 🏁<br>كل المسارات لازم تنتهي ببلوك نهاية أو تحويل لموظف.</div>';
  const R=rulesFor(n);
  const warnHtml=R.length?`<div class="warnbox">${R.map(r=>`<div class="wrow ${r.lvl}">${r.lvl==='err'?'⛔':'ℹ️'} ${esc(r.m)}</div>`).join('')}</div>`:'';
@@ -347,8 +389,10 @@ function openEdit(n){
  p.querySelectorAll('[data-ot]').forEach(s=>s.addEventListener('change',()=>{n.d.options[+s.dataset.ot].t=s.value;render();openEdit(n);}));
  p.querySelectorAll('[data-ourl]').forEach(inp=>inp.addEventListener('input',()=>{n.d.options[+inp.dataset.ourl].url=inp.value;}));
  p.querySelectorAll('[data-oph]').forEach(inp=>inp.addEventListener('input',()=>{n.d.options[+inp.dataset.oph].phone=inp.value;}));
+ p.querySelectorAll('[data-ocp]').forEach(inp=>inp.addEventListener('input',()=>{n.d.options[+inp.dataset.ocp].field=inp.value;}));
+ p.querySelectorAll('select[data-k="ctype"]').forEach(s2=>s2.addEventListener('change',()=>openEdit(n)));
  p.querySelectorAll('[data-delopt]').forEach(b=>b.onclick=()=>{const i=+b.dataset.delopt;n.d.options.splice(i,1);flow.edges=flow.edges.filter(e=>!(e.f===n.id&&e.o===i));flow.edges.forEach(e=>{if(e.f===n.id&&e.o>i)e.o--;});render();openEdit(n);});
- const ao=$('addopt');if(ao)ao.onclick=()=>{const max=n.type==='buttons'?3:10;if(n.d.options.length>=max){toast((n.type==='buttons'?'الحد الأقصى 3 أزرار في واتساب — استخدم رسالة قائمة لخيارات أكثر':'الحد الأقصى 10 خيارات في واتساب'));return;}n.d.options.push(n.type==='buttons'?{t:'reply',label:'زر '+(n.d.options.length+1)}:'خيار '+(n.d.options.length+1));render();openEdit(n);};
+ const ao=$('addopt');if(ao)ao.onclick=()=>{const max=n.type==='buttons'?3:(n.type==='split'?5:10);if(n.d.options.length>=max){toast((n.type==='buttons'?'الحد الأقصى 3 أزرار في واتساب — استخدم رسالة قائمة لخيارات أكثر':'الحد الأقصى 10 خيارات في واتساب'));return;}n.d.options.push(n.type==='buttons'?{t:'reply',label:'زر '+(n.d.options.length+1)}:'خيار '+(n.d.options.length+1));render();openEdit(n);};
  $('eclose').onclick=()=>{p.classList.remove('open');sel=null;render();};
 }
 function keepOpen(n){/* يبقي اللوحة مفتوحة أثناء الكتابة دون إعادة بنائها */}
