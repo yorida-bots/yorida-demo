@@ -102,11 +102,13 @@ $('csvfile').onchange=e=>{
  };
  r.readAsText(f);e.target.value='';
 };
-$('addbtn').onclick=()=>openModal('إضافة جهة اتصال',`<label>الاسم</label><input id="mn" placeholder="اسم العميل"><label>الجوال</label><input id="mp" placeholder="9665xxxxxxxx" style="direction:ltr;text-align:right"><label>الحي (district)</label><input id="md" placeholder="مثال: النرجس">`,()=>{
- const n=$('mn').value.trim();if(!n){toast('اكتب الاسم أولاً');return;}
- contacts.unshift({name:n,phone:$('mp').value.trim(),source:'إضافة يدوية',tags:[],assigned:'غير معيّن',seen:'الآن',date:new Date().toLocaleDateString('en-GB'),fields:$('md').value.trim()?{district:$('md').value.trim()}:{}});
+$('addbtn').onclick=()=>openModal('إنشاء جهة اتصال جديدة',`<label>الجوال</label><input id="mp" placeholder="9665xxxxxxxx" style="direction:ltr;text-align:right"><label>البريد الإلكتروني <span style="color:var(--faint)">(اختياري)</span></label><input id="me" placeholder="email@example.com" style="direction:ltr;text-align:right"><label>الاسم الأول <span style="color:var(--faint)">(اختياري)</span></label><input id="mf" placeholder="الاسم الأول"><label>اسم العائلة <span style="color:var(--faint)">(اختياري)</span></label><input id="ml" placeholder="اسم العائلة"><label>الجنس</label><select id="mg"><option>غير معروف</option><option>ذكر</option><option>أنثى</option></select>`,()=>{
+ const p=$('mp').value.trim();if(!p){toast('اكتب رقم الجوال أولاً');return;}
+ const n=[$('mf').value.trim(),$('ml').value.trim()].filter(Boolean).join(' ')||'عميل '+p.slice(-4);
+ contacts.unshift({name:n,phone:p,source:'إضافة يدوية',tags:[],assigned:'غير معيّن',seen:'الآن',date:new Date().toLocaleDateString('en-GB'),fields:{}});
  toast('أُضيف «'+n+'»');render();
 });
+document.querySelector('#cmodal .row #cmok').textContent='متابعة';
 $('checkall').onchange=()=>{const all=$('checkall').checked;contacts.forEach((c,i)=>{if(match(c)){all?sel.add(i):sel.delete(i);}});render();};
 $('clearSel').onclick=()=>{sel.clear();render();};
 renderConds();render();
