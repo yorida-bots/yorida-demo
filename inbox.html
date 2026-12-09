@@ -143,8 +143,19 @@ body.dark .note .nh{color:#d8b36a;}
   .bub{max-width:82%;}
   .note{max-width:94%;}
 }
-@media(min-width:1024px){.backbtn{display:none;}}
-.backbtn{background:none;border:none;font-size:17px;color:var(--text);cursor:pointer;padding:4px 8px;font-family:inherit;}
+.backbtn{background:var(--panel2);border:1px solid var(--border);border-radius:10px;font-size:15px;color:var(--text);cursor:pointer;width:34px;height:34px;flex-shrink:0;font-family:inherit;line-height:1;}
+.backbtn:hover{background:var(--border);}
+.emptychat{display:none;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--faint);}
+.emptychat .emark{width:64px;height:64px;border-radius:22px;background:var(--panel2);display:flex;align-items:center;justify-content:center;}
+.emptychat .emark .bub{width:26px;height:20px;border-radius:8px;background:var(--faint);position:relative;}
+.emptychat .emark .bub:after{content:'';position:absolute;bottom:-6px;right:5px;width:0;height:0;border:6px solid transparent;border-top-color:var(--faint);border-right-color:var(--faint);}
+.shell.chatclosed .cpane{display:none;}
+.shell.chatclosed .emptychat{display:flex;}
+@media(min-width:1024px) and (max-width:1400px){
+  .kpane{display:none;position:fixed;top:0;left:0;bottom:0;width:330px;z-index:30;box-shadow:var(--shadow-lg);border-right:none;border-left:1px solid var(--border);}
+  .kpane.show{display:block;}
+}
+@media(min-width:1401px){.kpane.show{display:block;}}
 #ic{display:inline-block;width:13px;height:13px;border-radius:50%;border:2.5px solid currentColor;vertical-align:-2px;}
 </style>
 </head>
@@ -195,6 +206,11 @@ body.dark .note .nh{color:#d8b36a;}
         <div class="canned" id="canned"></div>
       </div>
     </div>
+  </div>
+  <div class="emptychat" id="emptychat">
+    <div class="emark"><div class="bub"></div></div>
+    <div style="font-size:14px;font-weight:800;color:var(--muted);">اختر محادثة من القائمة</div>
+    <div style="font-size:11.5px;">رسايل عملائك تظهر هنا</div>
   </div>
   <!-- بطاقة العميل -->
   <div class="kpane" id="kpane">

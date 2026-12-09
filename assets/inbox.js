@@ -81,7 +81,7 @@ function renderList(q=''){
 }
 
 function openConv(id,user){
- cur=id;const c=DB.convos.find(x=>x.id===id);c.unread=0;
+ cur=id;document.querySelector('.shell').classList.remove('chatclosed');$('kpane').classList.remove('show');const c=DB.convos.find(x=>x.id===id);c.unread=0;
  const ct=DB.contacts.find(x=>x.id===c.cid);
  $('chav').innerHTML=esc(initials(ct.name));$('chav').setAttribute('style',avStyle(ct.id));
  $('chnm').textContent=ct.name;
@@ -138,8 +138,13 @@ $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{
  $('tabs').querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
  filter=b.dataset.f;renderList($('q').value.trim());});
 $('q').addEventListener('input',()=>renderList($('q').value.trim()));
-$('backbtn').onclick=()=>$('cpane').classList.remove('mob');
-$('cardbtn').onclick=()=>{if(innerWidth<1024)$('kpane').classList.add('mob');else $('kpane').style.display=$('kpane').style.display==='none'?'':'none';};
+$('backbtn').onclick=()=>{
+ if(innerWidth<1024){$('cpane').classList.remove('mob');}
+ else{document.querySelector('.shell').classList.add('chatclosed');}};
+$('cardbtn').onclick=()=>{
+ if(innerWidth<1024){$('kpane').classList.add('mob');}
+ else if(innerWidth<=1400){$('kpane').classList.toggle('show');}
+ else{$('kpane').style.display=$('kpane').style.display==='none'?'':'none';}};
 $('kback').onclick=()=>$('kpane').classList.remove('mob');
 $('solvebtn').onclick=()=>{const c=DB.convos.find(x=>x.id===cur);c.status='solved';
  c.msgs.push({type:'note',body:'تم إغلاق المحادثة وحلّها.',time:nowT(),by:'أنت'});openConv(cur,false);};
