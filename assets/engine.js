@@ -130,6 +130,7 @@ function nextOf(id,port){
  const es=flow.edges.filter(e=>e.f===id);
  let e=es.find(e=>port!=null&&e.o===port);
  if(!e)e=es.find(e=>e.o==null);
+ if(!e&&port==null&&es.length)e=es[0];
  return e?e.t:null;
 }
 /* ——— تنفيذ بلوك رسالة ——— */
