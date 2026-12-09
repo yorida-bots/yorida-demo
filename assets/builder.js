@@ -15,18 +15,18 @@ const TYPES={
 const SAMPLE={
  name:'حجز سطحة الرياض',
  nodes:[
-  {id:'n1',type:'start',x:700,y:60,d:{trigger:'كلمة «سطحة» أو أول رسالة'}},
-  {id:'n2',type:'msg',x:700,y:200,d:{body:'أهلاً بك في سطحة الرياض 🚗 كيف نقدر نخدمك اليوم؟'}},
-  {id:'n3',type:'list',x:700,y:340,d:{body:'اختر الخدمة:',options:['سطحة داخل الرياض','سطحة خارج الرياض','استفسار آخر']}},
-  {id:'n4',type:'question',x:700,y:520,d:{body:'في أي حي السيارة الآن؟',field:'district'}},
-  {id:'nC',type:'condition',x:700,y:680,d:{field:'district',op:'يحتوي',value:'الرياض'}},
-  {id:'nNo',type:'msg',x:1000,y:830,d:{body:'نعتذر منك، تغطيتنا حالياً داخل الرياض فقط ونوسّع قريباً بإذن الله 🙏'}},
-  {id:'nE2',type:'end',x:1000,y:980,d:{}},
-  {id:'n5',type:'buttons',x:700,y:850,d:{body:'ما نوع السيارة؟',options:['خفيفة (سيدان)','متوسطة (SUV)','ثقيلة (بيك اب)']}},
-  {id:'n6',type:'api',x:700,y:1030,d:{method:'POST',url:'https://api.yorida.chat/orders',field:'order_no',note:'ينشئ البلاغ في نظامك ويرجع رقمه'}},
-  {id:'n7',type:'msg',x:700,y:1190,d:{body:'تم إنشاء بلاغك رقم {{order_no}} ✅ الفني يتواصل معك خلال دقائق.'}},
-  {id:'n8',type:'assign',x:700,y:1350,d:{team:'فريق المندوبين',note:'عند طلب العميل أو تعذّر الإنشاء'}},
-  {id:'n9',type:'end',x:700,y:1510,d:{}}
+  {id:'n1',type:'start',x:3300,y:380,d:{trigger:'كلمة «سطحة» أو أول رسالة'}},
+  {id:'n2',type:'msg',x:2980,y:380,d:{body:'أهلاً بك في سطحة الرياض 🚗 كيف نقدر نخدمك اليوم؟'}},
+  {id:'n3',type:'list',x:2660,y:380,d:{body:'اختر الخدمة:',options:['سطحة داخل الرياض','سطحة خارج الرياض','استفسار آخر']}},
+  {id:'n4',type:'question',x:2340,y:380,d:{body:'في أي حي السيارة الآن؟',field:'district'}},
+  {id:'nC',type:'condition',x:2020,y:380,d:{field:'district',op:'يحتوي',value:'الرياض'}},
+  {id:'nNo',type:'msg',x:2020,y:650,d:{body:'نعتذر منك، تغطيتنا حالياً داخل الرياض فقط ونوسّع قريباً بإذن الله 🙏'}},
+  {id:'nE2',type:'end',x:1700,y:650,d:{}},
+  {id:'n5',type:'buttons',x:1700,y:380,d:{body:'ما نوع السيارة؟',options:['خفيفة (سيدان)','متوسطة (SUV)','ثقيلة (بيك اب)']}},
+  {id:'n6',type:'api',x:1380,y:380,d:{method:'POST',url:'https://api.yorida.chat/orders',field:'order_no',note:'ينشئ البلاغ في نظامك ويرجع رقمه'}},
+  {id:'n7',type:'msg',x:1060,y:380,d:{body:'تم إنشاء بلاغك رقم {{order_no}} ✅ الفني يتواصل معك خلال دقائق.'}},
+  {id:'n8',type:'assign',x:740,y:380,d:{team:'فريق المندوبين',note:'عند طلب العميل أو تعذّر الإنشاء'}},
+  {id:'n9',type:'end',x:420,y:380,d:{}}
  ],
  edges:[
   {f:'n1',t:'n2'},{f:'n2',t:'n3'},
@@ -38,7 +38,7 @@ const SAMPLE={
   {f:'n6',t:'n7'},{f:'n7',t:'n8'},{f:'n8',t:'n9'}
  ]
 };
-const LS='yorida-builder-v1';
+const LS='yorida-builder-v2';
 let flow,sel=null,scale=1,panX=0,panY=0,uidc=0;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
@@ -60,15 +60,15 @@ function outlets(n){
 }
 function nodeEl(n){return document.querySelector(`.node[data-id="${n.id}"]`);}
 function portPos(n,o){
- const el=nodeEl(n);if(!el)return{x:n.x+115,y:n.y+40};
+ const el=nodeEl(n);if(!el)return{x:n.x,y:n.y+40};
  const outs=outlets(n);
- if(!outs.length)return{x:n.x+el.offsetWidth/2,y:n.y+el.offsetHeight};
- if(outs.length<=1)return{x:n.x+el.offsetWidth/2,y:n.y+el.offsetHeight};
+ if(!outs.length)return{x:n.x,y:n.y+el.offsetHeight/2};
+ if(outs.length<=1)return{x:n.x,y:n.y+el.offsetHeight/2};
  const chip=el.querySelector(`.opt[data-o="${o}"]`);
- if(chip){const ny=n.y+chip.offsetTop+chip.offsetHeight/2;return{x:n.x+el.offsetWidth/2,y:ny};}
- return{x:n.x+el.offsetWidth/2,y:n.y+el.offsetHeight};
+ if(chip){const ny=n.y+chip.offsetTop+chip.offsetHeight/2;return{x:n.x,y:ny};}
+ return{x:n.x,y:n.y+el.offsetHeight/2};
 }
-function inPos(n){const el=nodeEl(n);return{x:n.x+(el?el.offsetWidth/2:115),y:n.y};}
+function inPos(n){const el=nodeEl(n);return{x:n.x+(el?el.offsetWidth:230),y:n.y+(el?el.offsetHeight/2:40)};}
 
 function preview(n){
  const d=n.d||{};
@@ -123,8 +123,8 @@ function drawEdges(temp){
 function mkPath(p1,p2,label,edge){
  const ns='http://www.w3.org/2000/svg';
  const g=document.createElementNS(ns,'g');
- const dy=Math.max(40,Math.abs(p2.y-p1.y)/2);
- const d=`M ${p1.x} ${p1.y} C ${p1.x} ${p1.y+dy}, ${p2.x} ${p2.y-dy}, ${p2.x} ${p2.y}`;
+ const dx=Math.max(50,Math.abs(p2.x-p1.x)/2);
+ const d=`M ${p1.x} ${p1.y} C ${p1.x-dx} ${p1.y}, ${p2.x+dx} ${p2.y}, ${p2.x} ${p2.y}`;
  const p=document.createElementNS(ns,'path');
  p.setAttribute('d',d);p.setAttribute('marker-end','url(#arr)');
  if(edge){p.style.pointerEvents='stroke';p.addEventListener('click',ev=>{ev.stopPropagation();flow.edges=flow.edges.filter(x=>x!==edge);drawEdges();toast('حُذف الربط — اضغط حفظ');});}
@@ -167,8 +167,8 @@ document.addEventListener('pointerdown',ev=>{
   const r=cw.getBoundingClientRect();
   const mx=(e2.clientX-r.left-panX)/scale,my=(e2.clientY-r.top-panY)/scale;
   const p1=portPos(from,o);
-  const dy=Math.max(40,Math.abs(my-p1.y)/2);
-  tp.setAttribute('d',`M ${p1.x} ${p1.y} C ${p1.x} ${p1.y+dy}, ${mx} ${my-dy}, ${mx} ${my}`);
+  const dx=Math.max(50,Math.abs(mx-p1.x)/2);
+  tp.setAttribute('d',`M ${p1.x} ${p1.y} C ${p1.x-dx} ${p1.y}, ${mx+dx} ${my}, ${mx} ${my}`);
   drawEdges(temp);
  };
  const up=e2=>{
@@ -191,7 +191,9 @@ function addNode(type,after){
  const T=TYPES[type];
  const base={start:{trigger:'كلمة مفتاحية'},msg:{body:'نص الرسالة…'},buttons:{body:'اختر:',options:['خيار 1','خيار 2']},list:{body:'اختر من القائمة:',options:['خيار 1','خيار 2','خيار 3']},question:{body:'اكتب السؤال…',field:'answer'},condition:{field:'district',op:'يساوي',value:''},api:{method:'POST',url:'https://',field:'result',note:''},delay:{secs:'10'},template:{name:'اسم القالب'},assign:{team:'فريق المندوبين',note:''},end:{}}[type];
  const a=flow.nodes.find(x=>x.id===after);
- const n={id:nid(),type,x:(a?a.x:600),y:(a?a.y+170:200),d:base};
+ let nx=(a?a.x-320:600),ny=(a?a.y:380);
+ while(flow.nodes.some(m=>Math.abs(m.x-nx)<250&&Math.abs(m.y-ny)<150))ny+=170;
+ const n={id:nid(),type,x:nx,y:ny,d:base};
  flow.nodes.push(n);
  if(a&&type!=='start'&&a.type!=='end'){
   const free=outlets(a).find(ou=>!flow.edges.some(e=>e.f===a.id&&e.o===ou.o));
@@ -254,12 +256,19 @@ function keepOpen(n){/* يبقي اللوحة مفتوحة أثناء الكتا
   const up=()=>{cw.classList.remove('panning');document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);};
   document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);
  });
+ cw.addEventListener('wheel',e=>{
+  e.preventDefault();
+  const r=cw.getBoundingClientRect();
+  const mx=e.clientX-r.left,my=e.clientY-r.top;
+  const ns=Math.min(1.5,Math.max(.3,scale*Math.exp(-e.deltaY*0.0012)));
+  panX=mx-(mx-panX)*ns/scale;panY=my-(my-panY)*ns/scale;scale=ns;apply();
+ },{passive:false});
  $('zin').onclick=()=>{scale=Math.min(1.5,scale+.15);apply();};
  $('zout').onclick=()=>{scale=Math.max(.35,scale-.15);apply();};
  $('zfit').onclick=()=>{
   if(!flow.nodes.length)return;
   const xs=flow.nodes.map(n=>n.x),ys=flow.nodes.map(n=>n.y);
-  const w=Math.max(...xs)+260-Math.min(...xs),h=Math.max(...ys)+200-Math.min(...ys);
+  const w=Math.max(...xs)+260-Math.min(...xs),h=Math.max(...ys)+220-Math.min(...ys);
   const r=cw.getBoundingClientRect();
   scale=Math.min(1.1,Math.max(.35,Math.min((r.width-60)/w,(r.height-60)/h)));
   panX=r.width/2-(Math.min(...xs)+w/2)*scale;panY=40-Math.min(...ys)*scale+20;
@@ -269,7 +278,7 @@ function keepOpen(n){/* يبقي اللوحة مفتوحة أثناء الكتا
  setTimeout(()=>{
   const r=cw.getBoundingClientRect();
   const first=flow.nodes[0];
-  scale=1;panX=r.width/2-(first.x+115);panY=30-Math.min(...flow.nodes.map(n=>n.y))*0+20-first.y+20;
+  scale=1;panX=r.width-first.x-280;panY=Math.max(60,r.height/2-first.y-80);
   apply();
  },60);
 })();

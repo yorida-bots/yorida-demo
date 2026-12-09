@@ -60,8 +60,8 @@ body{overflow:hidden;}
 .node .opt .odot{width:8px;height:8px;border-radius:50%;background:var(--accent2);flex-shrink:0;}
 .port{position:absolute;width:14px;height:14px;border-radius:50%;background:var(--accent);border:2.5px solid var(--panel);cursor:crosshair;z-index:3;transition:transform .1s;}
 .port:hover{transform:scale(1.35);}
-.port.out{bottom:-8px;left:50%;margin-left:-7px;}
-.port.in{top:-8px;left:50%;margin-left:-7px;background:var(--faint);}
+.port.out{left:-8px;top:50%;margin-top:-7px;}
+.port.in{right:-8px;top:50%;margin-top:-7px;background:var(--faint);}
 /* لوحة التحرير */
 .editpane{width:280px;background:var(--panel);border-right:1px solid var(--border);padding:16px 14px;overflow-y:auto;flex-shrink:0;display:none;}
 .editpane.open{display:block;}
@@ -76,7 +76,8 @@ body{overflow:hidden;}
 .eoptrow input{flex:1;}
 .eoptrow button{background:var(--panel2);border:none;border-radius:8px;color:var(--faint);cursor:pointer;padding:0 10px;font-family:inherit;}
 .eaddopt{width:100%;background:var(--panel2);border:1px dashed var(--border);border-radius:10px;color:var(--accent-softtext);font-weight:800;font-size:11px;padding:8px;cursor:pointer;font-family:inherit;}
-.eclose{position:absolute;top:12px;left:12px;background:var(--panel2);border:none;border-radius:8px;width:26px;height:26px;color:var(--muted);cursor:pointer;font-family:inherit;}
+.eclose{position:absolute;top:12px;left:12px;background:var(--panel2);border:1.5px solid var(--border);border-radius:10px;width:32px;height:32px;font-size:14px;color:var(--muted);cursor:pointer;font-family:inherit;line-height:1;}
+.eclose:hover{color:#c0392b;border-color:#c0392b;}
 .emptyedit{text-align:center;color:var(--faint);font-size:11.5px;padding:30px 10px;line-height:2;}
 .toast{position:fixed;bottom:22px;right:50%;transform:translateX(50%);background:var(--text);color:var(--bg);font-size:12px;font-weight:700;padding:10px 22px;border-radius:99px;opacity:0;transition:opacity .25s;z-index:99;pointer-events:none;}
 .toast.show{opacity:1;}
@@ -130,6 +131,6 @@ body{overflow:hidden;}
   </div>
 </div>
 <div class="toast" id="toast"></div>
-<script src="assets/builder.js?v=1"></script>
+<script src="assets/builder.js?v=2"></script>
 </body>
 </html>
