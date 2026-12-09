@@ -6,9 +6,9 @@ const TYPES={
  actions:{n:'إجراءات',i:'🧩',c:'#6d28d9',d:'Actions — API، حقول، وسوم، تحويل…'},
  condition:{n:'شرط',i:'🔀',c:'#0e7490',d:'Condition — تفرّع حسب تطابق الشروط'},
  wait:{n:'انتظار',i:'⏱',c:'#64748b',d:'Wait — تأخير قبل الخطوة التالية'},
- followup:{n:'متابعة',i:'📨',c:'#b45309',d:'Follow Up — متابعة تلقائية إذا لم يرد'},
+ followup:{n:'متابعة',i:'⏳',c:'#ff494a',d:'Follow Up — انتظار رد العميل ثم المتابعة'},
  email:{n:'إرسال بريد',i:'✉️',c:'#b91c1c',d:'Send Email — بريد للعميل أو للفريق'},
- split:{n:'توزيع عشوائي',i:'⚖️',c:'#475569',d:'Split Traffic — توزيع بنِسَب بين مسارات'},
+ split:{n:'توزيع عشوائي',i:'🔀',c:'#13ce66',d:'Split Traffic — توزيع بنِسَب بين مسارات'},
  landing:{n:'صفحة هبوط',i:'🌐',c:'#0ea5e9',d:'Landing Page — صفحة مرتبطة بالفلو'},
  note:{n:'ملاحظات',i:'🗒',c:'#57534e',d:'Add Notes — ملاحظة داخلية على اللوحة'}
 };
@@ -19,10 +19,10 @@ const ICONS={
  actions:'<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
  condition:'<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>',
  wait:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
- followup:'<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>',
+ followup:'<path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/>',
  email:'<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>',
- split:'<line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/>',
- landing:'<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+ split:'<polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/>',
+ landing:'<rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>',
  note:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
  omni:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
  eye:'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
@@ -39,8 +39,10 @@ const FILLED_ICONS={
 function icon(k,s){if(FILLED_ICONS[k])return `<svg width="${s||19}" height="${s||19}" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="${FILLED_ICONS[k]}"/></svg>`;return `<svg width="${s||19}" height="${s||19}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]||ICONS.msg}</svg>`;}
 function nodeIcon(n){if(n.type==='msg'){const ch=n.d.channel||'WhatsApp';if(ch==='WhatsApp')return icon('whatsapp');if(ch==='Omnichannel')return icon('omni');}return icon(n.type);}
 function nodeIconColor(n,T){if(n.type==='msg'&&(n.d.channel||'WhatsApp')==='WhatsApp')return '#25D366';return T.c;}
-function nodeTitle(n,T){if((n.d.customTitle||'').trim())return n.d.customTitle.trim();let t=T.n;if(n.type==='msg'){if(n._ord>0)t+=' #'+n._ord;}else if(n.type!=='start'&&n.type!=='note'){t+=' #'+(n._ord+1);}return t;}
+function nodeTitle(n,T){if((n.d.customTitle||'').trim())return n.d.customTitle.trim();let t=T.n;if(n.type==='msg'){if(n._ord>0)t+=' #'+n._ord;}else if(!['start','note','email','landing'].includes(n.type)){t+=' #'+(n._ord+1);}return t;}
 const PALETTE=['msg','startflow','actions','condition','wait','followup','email','split','landing','note'];
+const SPLIT_COLORS=['#ff494a','#13ce66','#50bfff','#f7ba2a','#9b59b6','#e67e22','#1abc9c','#e84393'];
+function emailTopics(){try{return JSON.parse(localStorage.getItem('yorida-email-topics')||'[]');}catch(e){return[];}}
 const CHANNELS=['Omnichannel','Messenger','Instagram','WhatsApp','TikTok','Google Business Message','SMS','Telegram','Webchat','RCS','Viber','Voice','Facebook Comment Reply','Instagram Comment Reply'];
 const CONTENT_MENU=[['text','نص'],['image','صورة'],['card','بطاقة'],['carousel','كاروسيل'],['audio','مقطع صوتي'],['userdata','طلب بيانات المستخدم'],['video','فيديو'],['options','قائمة خيارات'],['template','رسالة قالب'],['typing','مؤشر كتابة…'],['file','ملف'],['waflows','WhatsApp Flows'],['reqcall','طلب الاتصال بالمستخدم'],['reqperm','طلب إذن الاتصال'],['catalog','عرض الكتالوج'],['products','إرسال منتجات'],['location','موقع']];
 const ACTIONS_MENU=[
@@ -122,9 +124,10 @@ function migrate(n){
  if(t==='sheets'){t='actions';nd={items:[{kind:'sheets',sheet:d.sheet||'',mode:d.mode||'إضافة صف'}]};}
  if(t==='delay'){t='wait';nd={dtype:'duration',val:d.secs||'10',unit:d.unit==='ثانية'?'ثوانٍ':d.unit||'ثوانٍ',interval:false};}
  if(t==='condition'){const cmap={'custom':null,'h24':'تفاعل خلال آخر 24 ساعة','unreplied':'لم يُرد عليه','hours':'ضمن ساعات العمل','hastag':'الوسوم','lastinput':'آخر إدخال من العميل'};const ct=d.ctype||'custom';const f=ct==='custom'?(d.field||''):(cmap[ct]||d.field||'');nd={all:true,conds:[{field:f,op:d.op||'يساوي',value:d.value||''}]};}
- if(t==='followup')nd={after:d.after||'24',unit:d.unit||'ساعة',body:d.body||''};
- if(t==='email')nd={from:'',fromname:'',to:d.to||'',subject:d.subject||'',body:d.body||''};
- if(t==='split')nd={variants:(d.options||['مسار أ','مسار ب']).map(o=>({label:typeof o==='string'?o:o.label||'',pct:Math.round(100/((d.options||[]).length||2))}))};
+ if(t==='followup')nd={after:d.after||'1',unit:['ثانية','دقيقة','ساعة','يوم'].includes(d.unit)?d.unit:'ساعة'};
+ if(t==='email')nd={topic:'',from:'info@yorida.chat',to:d.to||'{{email}}',subject:d.subject||'',preheader:'',headline:'',image:'',body:d.body||'',buttons:[],items:[]};
+ if(t==='split')nd={variants:(d.options||[1,2]).map(()=>({pct:Math.round(100/((d.options||[1,2]).length||2))}))};
+ if(t==='landing')nd={};
  if(t==='note')nd={text:d.text||''};
  if(t==='startflow')nd={flow:d.flow||''};
  if(t==='start')nd={trigger:d.trigger||''};
@@ -191,7 +194,7 @@ function rulesFor(n){
   if(!(d.items||[]).length)err('بلوك الإجراءات فارغ — أضف إجراءً.');
  }
  if(n.type==='wait'&&d.dtype==='duration'&&!(+d.val>0))err('مدة الانتظار مطلوبة.');
- if(n.type==='followup'){const a=+(d.after||24)||0;const hrs=d.unit==='دقيقة'?a/60:d.unit==='يوم'?a*24:a;if(hrs>24)info('المتابعة بعد أكثر من 24 ساعة تتطلب قالباً معتمداً.');}
+ if(n.type==='followup'){const a=+(d.after||1)||0;const hrs=d.unit==='ثانية'?a/3600:d.unit==='دقيقة'?a/60:d.unit==='يوم'?a*24:a;if(hrs>24)info('المتابعة بعد أكثر من 24 ساعة تتطلب قالباً معتمداً.');}
  if(n.type==='email'&&!(d.to||'').trim())err('حدد المستلم.');
  if(n.type==='startflow'&&!(d.flow||'').trim())err('حدد الفلو المستهدف.');
  if(n.type==='split'){const s=(d.variants||[]).reduce((a,v)=>a+(+v.pct||0),0);if(s!==100)err(`مجموع النسب ${s}% — يجب أن يساوي 100%.`);}
@@ -212,7 +215,7 @@ function outlets(n){
   if(txt)return txt.buttons.filter(b=>!['url','phone','copy'].includes(b.action)).map((b,i)=>({o:i,label:b.label}));
   return[{o:null,label:''}];
  }
- if(n.type==='split')return(d.variants||[]).map((v,i)=>({o:i,label:v.label}));
+ if(n.type==='split')return(d.variants||[]).map((v,i)=>({o:i,label:(+v.pct||0)+'%'}));
  return[{o:null,label:''}];
 }
 function nodeEl(n){return document.querySelector(`.node[data-id="${n.id}"]`);}
@@ -287,10 +290,10 @@ function preview(n){
   case 'actions':return (d.items||[]).map(actRow).join('')||'<span class="dim">أضف إجراءً من لوحة التحرير</span>';
   case 'condition':return (d.conds||[]).map(c=>`<div class="condrow">${esc(c.field)} <span class="dim">${esc(c.op)}</span> ${esc(c.value||'')}</div>`).join('')||'<span class="dim">بدون شروط بعد</span>';
   case 'wait':return d.dtype==='duration'?`انتظار ${esc(d.val||'')} ${esc(d.unit||'ثوانٍ')}`:d.dtype==='date'?`حتى تاريخ ${esc(d.date||'')}`:`حتى حقل التاريخ {{${esc(d.field||'')}}}`;
-  case 'followup':return `إذا لم يرد خلال ${esc(d.after||'24')} ${esc(d.unit||'ساعة')}:<div class="bub2">${esc(d.body||'')}</div>`;
-  case 'email':return `✉️ إلى: ${esc(d.to||'—')}<div class="dim">${esc(d.subject||'')}</div>`;
-  case 'split':return `<span class="dim">توزيع عشوائي:</span> ${(d.variants||[]).map(v=>`${esc(v.label)} ${v.pct}%`).join(' / ')}`;
-  case 'landing':return `🌐 ${esc(d.page||'صفحة هبوط مرتبطة بالفلو')}`;
+  case 'followup':return `انتظر ${esc(d.after||'1')} ${esc(d.unit||'ساعة')} ومتابعة.<div class="dim" style="font-size:11px;margin-top:5px;line-height:1.6">لن تُرسل المتابعة إذا ردّ العميل قبل انتهاء الوقت.</div>`;
+  case 'email':{const subj=(d.subject||'').trim()?esc(d.subject):'<span class="dim">الموضوع</span>';const pre=(d.preheader||'').trim()?esc(d.preheader):'<span class="dim">النص التمهيدي</span>';const head=(d.headline||'').trim()?esc(d.headline):'<span class="dim">أدخل العنوان الرئيسي …</span>';return `<div class="dim" style="font-size:11px">من: <b style="color:var(--text)">${esc(d.from||'info@yorida.chat')}</b></div><div class="dim" style="font-size:11px">إلى: <b style="color:var(--text)">${esc(d.to||'{{email}}')}</b></div><div style="font-weight:600;margin-top:4px">${subj}</div><div style="font-size:12px">${pre}</div><div style="font-weight:700">${head}</div>${d.image?`<div class="ibox">🖼 ${esc(d.image)}</div>`:''}`;}
+  case 'split':return '';
+  case 'landing':return '';
   case 'note':return `<span class="dim">🗒 ${esc(d.text||'')}</span>`;
   case 'startflow':return `<div class="bub2" style="font-weight:600">تشغيل فلو</div><div class="tpllabel">${esc(d.flow||'— اختر الفلو —')}</div>`;
   default:return '';
@@ -319,7 +322,7 @@ function render(){
    if(tpl)opts=`<div class="opt" data-o="0"><span class="dim" style="font-size:12px">تم التسليم</span><span class="odot" style="border-color:#2e8a70"></span></div><div class="opt" data-o="1"><span class="dim" style="font-size:12px">فشل الإرسال</span><span class="odot" style="border-color:#dc2626"></span></div><div class="opt cont" data-o="-1"><span class="odot" style="border-color:#94a3b8"></span><span>متابعة</span></div>`;
    else opts=`<div class="btnsbox">`+multi.map(o=>`<div class="opt btnrow" data-o="${o.o}"><span class="odot"></span>${esc(o.label)}</div>`).join('')+`</div>`;
   }else if(n.type==='split'){
-   opts=multi.map(o=>`<div class="opt" data-o="${o.o}"><span class="odot" style="border-color:#94a3b8"></span>${esc(o.label)}</div>`).join('');
+   opts=multi.map(o=>`<div class="opt" data-o="${o.o}"><span style="font-size:12px;font-weight:600">${esc(o.label)}</span><span class="odot" style="border-color:${SPLIT_COLORS[o.o%SPLIT_COLORS.length]};background:${SPLIT_COLORS[o.o%SPLIT_COLORS.length]}"></span></div>`).join('');
   }
   if(!opts&&n.type!=='note'&&n.type!=='start')opts=`<div class="opt cont" data-o="-1"><span class="odot" style="border-color:#94a3b8"></span><span>متابعة</span></div>`;
   const wErr=rulesFor(n).filter(r=>r.lvl==='err');
@@ -447,7 +450,7 @@ document.addEventListener('pointerdown',ev=>{
 /* إضافة / حذف */
 function addNode(type,after){
  snap();
- const base={start:{trigger:'',_v3:1},msg:{channel:'WhatsApp',items:[{kind:'text',body:''}],qrs:[],_v3:1},startflow:{flow:'',_v3:1},actions:{items:[],_v3:1},condition:{all:true,conds:[],_v3:1},wait:{dtype:'duration',val:'10',unit:'ثوانٍ',interval:false,_v3:1},followup:{after:'24',unit:'ساعة',body:'ما زلنا بانتظارك 🙏',_v3:1},email:{from:'',fromname:'',to:'',subject:'',body:'',_v3:1},split:{variants:[{label:'مسار أ',pct:50},{label:'مسار ب',pct:50}],_v3:1},landing:{page:'',_v3:1},note:{text:'',_v3:1}}[type];
+ const base={start:{trigger:'',_v3:1},msg:{channel:'WhatsApp',items:[{kind:'text',body:''}],qrs:[],_v3:1},startflow:{flow:'',_v3:1},actions:{items:[],_v3:1},condition:{all:true,conds:[],_v3:1},wait:{dtype:'duration',val:'10',unit:'ثوانٍ',interval:false,_v3:1},followup:{after:'1',unit:'ساعة',_v3:1},email:{topic:'',from:'info@yorida.chat',to:'{{email}}',subject:'',preheader:'',headline:'',image:'',body:'',buttons:[],items:[],_v3:1},split:{variants:[{pct:50},{pct:50}],_v3:1},landing:{_v3:1},note:{text:'',_v3:1}}[type];
  const a=flow.nodes.find(x=>x.id===after);
  let nx=(a?a.x-320:600),ny=(a?a.y:380);
  while(flow.nodes.some(m=>Math.abs(m.x-nx)<250&&Math.abs(m.y-ny)<150))ny+=170;
@@ -508,12 +511,31 @@ function openEdit(n){
   if(d.dtype==='field')f+=fld('الحقل',cfSelect('wfield',d.field));
   f+=`<label class="kcheck"><input type="checkbox" data-k="interval" ${d.interval?'checked':''}> تحديد فترة زمنية للإرسال</label>`;
  }
- if(n.type==='followup'){f+=fld('إذا لم يرد العميل خلال',`<input data-k="after" type="number" min="1" value="${esc(d.after||'24')}">`);f+=fld('الوحدة',`<select data-k="unit">${['دقيقة','ساعة','يوم'].map(o=>`<option ${o===d.unit?'selected':''}>${o}</option>`).join('')}</select>`);f+=fld('رسالة المتابعة',`<textarea data-k="body">${esc(d.body||'')}</textarea>`);}
- if(n.type==='email'){f+=fld('من (بريد)',`<input data-k="from" style="direction:ltr" value="${esc(d.from||'')}">`);f+=fld('الاسم',`<input data-k="fromname" value="${esc(d.fromname||'')}">`);f+=fld('إلى (بريد ثابت أو {{حقل}})',`<input data-k="to" style="direction:ltr" value="${esc(d.to||'')}">`);f+=fld('الموضوع',`<input data-k="subject" value="${esc(d.subject||'')}">`);f+=fld('نص البريد',`<textarea data-k="body">${esc(d.body||'')}</textarea>`);}
- if(n.type==='split'){
-  f+=`<div class="efield"><label>المسارات — مجموع النسب يجب أن يساوي 100%</label><div id="vars">${(d.variants||[]).map((v,i)=>`<div class="eoptrow"><input data-var="${i}" value="${esc(v.label)}" placeholder="اسم المسار"><input data-varpct="${i}" type="number" min="0" max="100" value="${v.pct}" style="width:64px;flex:none" title="النسبة %"><button data-delvar="${i}">✕</button></div>`).join('')}</div><button class="eaddopt" id="addvar">+ إضافة مسار</button></div>`;
+ if(n.type==='followup'){
+  f+=`<div class="efield"><div class="eoptrow"><input data-k="after" type="number" min="1" value="${esc(d.after||'1')}" style="max-width:90px"><select data-k="unit">${['ثانية','دقيقة','ساعة','يوم'].map(o=>`<option ${o===(d.unit||'ساعة')?'selected':''}>${o}</option>`).join('')}</select></div></div>`;
+  f+=`<div class="fnote">لن تُرسل المتابعة إذا ردّ العميل قبل انتهاء الوقت.</div>`;
  }
- if(n.type==='landing')f+=fld('الصفحة',`<input data-k="page" value="${esc(d.page||'')}" placeholder="اسم صفحة الهبوط">`);
+ if(n.type==='email'){
+  const emailItemEd=(it,i)=>it.kind==='text'?`<textarea data-ik="${i}:body" placeholder="اكتب نصك …">${esc(it.body||'')}</textarea>`:`<input data-ik="${i}:src" style="direction:ltr" placeholder="https://…" value="${esc(it.src||'')}">`;
+  f+=`<div class="efield"><label>موضوع البريد (Email Topic)</label><div class="eoptrow"><select data-k="topic"><option value="">بدون موضوع</option>${emailTopics().map(t=>`<option ${t===d.topic?'selected':''}>${t}</option>`).join('')}</select><button class="klink" id="addtopic" style="flex:none;padding:0 4px">+ جديد</button></div></div>`;
+  f+=fld('من',`<input data-k="from" style="direction:ltr" value="${esc(d.from||'info@yorida.chat')}">`);
+  f+=fld('إلى',`<input data-k="to" style="direction:ltr" value="${esc(d.to||'{{email}}')}">`);
+  f+=fld('الموضوع',`<input data-k="subject" value="${esc(d.subject||'')}">`);
+  f+=fld('النص التمهيدي (Preheader)',`<input data-k="preheader" value="${esc(d.preheader||'')}">`);
+  f+=fld('العنوان الرئيسي',`<input data-k="headline" placeholder="أدخل العنوان الرئيسي …" value="${esc(d.headline||'')}">`);
+  f+=`<div class="efield"><label>الصورة</label><div class="eoptrow"><button class="eaddopt" id="upimg" style="flex:none;width:auto">رفع صورة</button><input data-k="image" style="direction:ltr" placeholder="أو أدخل رابطاً https://…" value="${esc(d.image||'')}"></div></div>`;
+  f+=fld('النص',`<textarea data-k="body" placeholder="اكتب نصك …">${esc(d.body||'')}</textarea>`);
+  f+=`<div class="efield"><label>زر البريد</label><div>${(d.buttons||[]).map((b,j)=>`<div class="eoptrow"><input data-eb="${j}" value="${esc(b.label)}" placeholder="نص الزر"><input data-ebu="${j}" style="direction:ltr" placeholder="https://…" value="${esc(b.url||'')}"><button data-deleb="${j}">✕</button></div>`).join('')}</div><button class="eaddopt" id="addeb" style="background:var(--accent);color:#fff;border:none">+ إضافة زر</button></div>`;
+  f+=`<div class="fnote">استلمت هذا البريد من {{page_name}}. إذا رغبت بإلغاء الاشتراك، &lt;&lt;اضغط هنا&gt;&gt;</div>`;
+  f+=`<div id="items">${(d.items||[]).map((it,i)=>`<div class="eitem" data-item="${i}"><div class="eitem-h"><span>${it.kind==='text'?'نص':'صورة'}</span><button class="eitem-x" data-delitem="${i}">✕</button></div><div class="eitem-b">${emailItemEd(it,i)}</div></div>`).join('')}</div>`;
+  f+=`<div class="ddwrap"><button class="eaddopt" id="addcontent">+ إضافة محتوى</button><div class="ddmenu" id="cdd">${[['text','نص'],['image','صورة']].map(([k,l])=>`<div class="dditem" data-kind="${k}">${l}</div>`).join('')}</div></div>`;
+ }
+ if(n.type==='split'){
+  f+=`<div class="ktitle2" style="text-align:center">توزيع الزيارات</div><div class="fnote" style="padding-top:0">يجب أن يساوي المجموع 100%.</div>`;
+  f+=(d.variants||[]).map((v,i)=>`<div class="efield" style="border-bottom:1px solid var(--border);padding-bottom:12px"><div class="eoptrow"><input data-varrange="${i}" type="range" min="0" max="100" value="${+v.pct||0}" style="flex:1"><input data-varpct="${i}" type="number" min="0" max="100" value="${+v.pct||0}" style="width:64px;flex:none"><span class="dim">%</span></div></div>`).join('');
+  f+=`<button class="eaddopt" id="addvar">+ مسار جديد</button>`;
+ }
+ if(n.type==='landing')f+=`<button class="eaddopt" id="lpadd" style="padding:26px">+ إضافة محتوى</button>`;
  if(n.type==='note')f+=fld('ملاحظة داخلية (لا تُرسل للعميل)',`<textarea data-k="text">${esc(d.text||'')}</textarea>`);
  if(n.type==='startflow')f+=fld('الفلو المستهدف',`<select data-k="flow"><option value="">— اختر الفلو —</option>${FLOWS_LIST.map(x=>`<option ${x===d.flow?'selected':''}>${x}</option>`).join('')}</select>`);
  const R=rulesFor(n);
@@ -607,10 +629,17 @@ function bindEdit(n,p){
  const cc2=$('checkcond');if(cc2)cc2.onclick=()=>toast('فحص تجريبي: الشرط مطابق ✅ (ديمو)');
  p.querySelectorAll('[data-delcond]').forEach(b=>b.onclick=()=>{snap();n.d.conds.splice(+b.dataset.delcond,1);reopen();});
  /* التوزيع */
- p.querySelectorAll('[data-var]').forEach(inp=>inp.addEventListener('input',()=>{softSnap();n.d.variants[+inp.dataset.var].label=inp.value;rerender();}));
- p.querySelectorAll('[data-varpct]').forEach(inp=>inp.addEventListener('input',()=>{softSnap();n.d.variants[+inp.dataset.varpct].pct=+inp.value||0;rerender();}));
- p.querySelectorAll('[data-delvar]').forEach(b=>b.onclick=()=>{snap();n.d.variants.splice(+b.dataset.delvar,1);reopen();});
- const av=$('addvar');if(av)av.onclick=()=>{snap();n.d.variants.push({label:'مسار '+(n.d.variants.length+1),pct:0});reopen();};
+ p.querySelectorAll('[data-varrange]').forEach(inp=>inp.addEventListener('input',()=>{softSnap();const i=+inp.dataset.varrange;n.d.variants[i].pct=+inp.value||0;const num=p.querySelector(`[data-varpct="${i}"]`);if(num)num.value=inp.value;rerender();}));
+ p.querySelectorAll('[data-varpct]').forEach(inp=>inp.addEventListener('input',()=>{softSnap();const i=+inp.dataset.varpct;n.d.variants[i].pct=+inp.value||0;const rg=p.querySelector(`[data-varrange="${i}"]`);if(rg)rg.value=inp.value;rerender();}));
+ const av=$('addvar');if(av)av.onclick=()=>{snap();n.d.variants.push({pct:0});reopen();};
+ /* البريد */
+ const at=$('addtopic');if(at)at.onclick=()=>{const t=prompt('اسم الموضوع الجديد:');if(t&&t.trim()){const ts=emailTopics();ts.push(t.trim());try{localStorage.setItem('yorida-email-topics',JSON.stringify(ts));}catch(e){}snap();n.d.topic=t.trim();reopen();}};
+ const ui=$('upimg');if(ui)ui.onclick=()=>toast('الرفع غير مفعّل في الديمو — الصق رابط الصورة');
+ const ae=$('addeb');if(ae)ae.onclick=()=>{snap();n.d.buttons=n.d.buttons||[];n.d.buttons.push({label:'زر '+(n.d.buttons.length+1),url:''});reopen();};
+ p.querySelectorAll('[data-eb]').forEach(inp=>inp.addEventListener('input',()=>{softSnap();n.d.buttons[+inp.dataset.eb].label=inp.value;rerender();}));
+ p.querySelectorAll('[data-ebu]').forEach(inp=>inp.addEventListener('input',()=>{softSnap();n.d.buttons[+inp.dataset.ebu].url=inp.value;}));
+ p.querySelectorAll('[data-deleb]').forEach(b=>b.onclick=()=>{snap();n.d.buttons.splice(+b.dataset.deleb,1);reopen();});
+ const lp=$('lpadd');if(lp)lp.onclick=()=>toast('تُبنى صفحات الهبوط من محرر الصفحات (ديمو)');
  $('eclose').onclick=()=>{p.classList.remove('open');sel=null;render();};
 }
 function newItem(kind){
