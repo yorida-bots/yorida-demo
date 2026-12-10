@@ -57,7 +57,7 @@ function render(){
  document.querySelectorAll('#rows tr').forEach(tr=>tr.onclick=e=>{if(e.target.closest('input,select'))return;const i=+tr.dataset.i;sel.has(i)?sel.delete(i):sel.add(i);render();});
 }
 /* ——— الفلترة ——— */
-const C_FIELDS=Object.keys(FIELD_MAP);
+let C_FIELDS=Object.keys(FIELD_MAP);
 const C_OPS=['يحتوي','يساوي','لا يساوي','له قيمة','بلا قيمة'];
 function renderConds(){
  $('conds').innerHTML=conds.map((cd,i)=>`<div class="fcond">
@@ -145,13 +145,23 @@ $('csvfile').onchange=e=>{
    ${cols.map((c,ci)=>`<div style="display:flex;align-items:center;gap:8px;margin-top:8px"><span style="flex:1;font-size:12.5px;font-weight:800">${esc(c)}</span><select data-map="${ci}" style="flex:1">${MAP_OPTS.map(o=>`<option value="${o[0]}" ${guessMap(c)===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>`).join('')}
    <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border)"><label style="font-size:12px;font-weight:800;color:var(--muted)">وسم يُضاف لكل جهات الاتصال المستوردة <span style="color:var(--faint)">(اختياري)</span></label>
    <select id="imptag" style="width:100%;margin-top:6px"><option value="">بدون وسم</option>${TAGS.map(t=>`<option>${t}</option>`).join('')}<option value="__new">＋ وسم جديد…</option></select>
-   <input id="imptagnew" placeholder="اسم الوسم الجديد" style="display:none;width:100%;margin-top:8px"></div>`,()=>{
+   <input id="imptagnew" placeholder="اسم الوسم الجديد" style="display:none;width:100%;margin-top:8px"></div>
+   <div style="margin-top:10px"><label style="font-size:12px;font-weight:800;color:var(--muted)">تعيين قيمة حقل مخصص لكل المستوردين <span style="color:var(--faint)">(اختياري)</span></label>
+   <div style="display:flex;gap:8px;margin-top:6px"><select id="impfield" style="flex:1"><option value="">بدون</option>${FIELDS.map(f=>`<option value="${f}">${FIELD_LABEL[f]||f}</option>`).join('')}<option value="__new">＋ حقل جديد…</option></select><input id="impfieldval" placeholder="القيمة" style="flex:1"></div>
+   <input id="impfieldnew" placeholder="اسم الحقل الجديد (مثال: مصدر الحملة)" style="display:none;width:100%;margin-top:8px"></div>`,()=>{
    const mapping={};
    document.querySelectorAll('[data-map]').forEach(s=>mapping[cols[+s.dataset.map]]=s.value);
    if(!Object.values(mapping).includes('phone')&&!Object.values(mapping).includes('name')){toast('طابق عمود الجوال أو الاسم على الأقل');return;}
    let impTag=$('imptag')?$('imptag').value:'';
    if(impTag==='__new'){impTag=($('imptagnew').value||'').trim();if(!impTag){toast('اكتب اسم الوسم الجديد أو اختر «بدون وسم»');return;}}
    if(impTag&&!TAGS.includes(impTag))TAGS.push(impTag);
+   let impF=$('impfield')?$('impfield').value:'',impFV='';
+   if(impF){impFV=($('impfieldval').value||'').trim();if(!impFV){toast('اكتب قيمة الحقل أو اختر «بدون»');return;}}
+   if(impF==='__new'){
+    const lbl=($('impfieldnew').value||'').trim();if(!lbl){toast('اكتب اسم الحقل الجديد');return;}
+    impF='f'+Date.now().toString(36);
+    FIELDS.push(impF);FIELD_LABEL[impF]=lbl;FIELD_MAP[lbl]=impF;MAP_OPTS.push([impF,lbl]);if(!C_FIELDS.includes(lbl))C_FIELDS.push(lbl);
+   }
    let added=0;
    data.forEach(row=>{
     const c={name:'',phone:'',source:'استيراد ملف',tags:[],assigned:'غير معيّن',seen:'—',date:new Date().toLocaleDateString('en-GB'),fields:{}};
@@ -163,11 +173,12 @@ $('csvfile').onchange=e=>{
      else if(t==='assigned')c.assigned=v;
      else if(t!=='ignore')c.fields[t]=v;
     }
-    if(c.name||c.phone){if(!c.name)c.name='عميل '+c.phone.slice(-4);if(impTag&&!c.tags.includes(impTag))c.tags.push(impTag);contacts.push(c);added++;}
+    if(c.name||c.phone){if(!c.name)c.name='عميل '+c.phone.slice(-4);if(impTag&&!c.tags.includes(impTag))c.tags.push(impTag);if(impF&&impFV)c.fields[impF]=impFV;contacts.push(c);added++;}
    });
-   toast(`استُورد ${added} عميل من الملف${impTag?` بوسم «${impTag}»`:''}`);render();
+   toast(`استُورد ${added} عميل من الملف${impTag?` بوسم «${impTag}»`:''}${impF&&impFV?` — ${FIELD_LABEL[impF]||impF}: ${impFV}`:''}`);render();
   });
   $('imptag').onchange=()=>{const nw=$('imptag').value==='__new';$('imptagnew').style.display=nw?'block':'none';if(nw)$('imptagnew').focus();};
+  $('impfield').onchange=()=>{const nw=$('impfield').value==='__new';$('impfieldnew').style.display=nw?'block':'none';if(nw)$('impfieldnew').focus();};
  };
  r.readAsArrayBuffer(f);e.target.value='';
 };
