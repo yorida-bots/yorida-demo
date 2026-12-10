@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>يوريدا — الوسوم</title>
+<link rel="stylesheet" href="assets/style.css?v=9">
+<style>
+.crumbs{font-size:12px;color:var(--faint);font-weight:700;margin-bottom:14px;}
+.crumbs a{color:var(--muted);text-decoration:none;}
+.subnav{background:var(--panel);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);display:flex;gap:6px;padding:12px 16px;margin-bottom:20px;flex-wrap:wrap;}
+.subnav a{color:var(--muted);text-decoration:none;font-size:13px;font-weight:800;padding:4px 10px;border-radius:8px;}
+.subnav a:hover{color:var(--accent);background:var(--accent-soft);}
+.folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-bottom:18px;}
+.folder{display:flex;align-items:center;gap:9px;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:13px;font-weight:800;cursor:pointer;box-shadow:var(--shadow);}
+.folder .fi{font-size:16px;}
+.folder.newf{border:1.5px dashed var(--border);color:var(--muted);box-shadow:none;justify-content:center;}
+.folder.newf:hover{color:var(--accent);border-color:var(--accent);}
+.tsearch{margin-right:auto;background:none;border:none;font-size:16px;cursor:pointer;color:var(--muted);}
+.sw{position:relative;width:40px;height:22px;display:inline-block;cursor:pointer;}
+.sw input{opacity:0;width:0;height:0;}
+.sw .tr{position:absolute;inset:0;background:#c9c4ba;border-radius:99px;transition:.2s;}
+.sw .tr:before{content:'';position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:3px;right:3px;transition:.2s;box-shadow:0 1px 4px rgba(0,0,0,.2);}
+.sw input:checked + .tr{background:var(--accent);}
+.sw input:checked + .tr:before{transform:translateX(-18px);}
+.jpayload{font-family:monospace;font-size:10.5px;color:var(--muted);direction:ltr;text-align:left;max-width:420px;white-space:pre-wrap;word-break:break-all;line-height:1.5;}
+.rowdots{border:none;background:transparent;color:var(--muted);font-size:16px;cursor:pointer;padding:2px 8px;}
+.ddmenu{position:fixed;z-index:80;display:none;}
+.qrow{display:flex;gap:8px;align-items:center;margin-top:8px;}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand"><div class="mark" style="width:30px;height:30px;border-radius:9px;"><div class="bub" style="width:13px;height:10px;"></div></div><div class="bname" style="font-size:15px;">يوريدا</div></div>
+  <div class="links"><a href="dashboard.html">التحليلات</a><a href="inbox.html">الوارد</a><a href="contacts.html">جهات الاتصال</a><a href="flows.html">الفلوهات</a></div>
+</div>
+<div class="layout">
+  <div class="sidebar">
+    <div class="brand">
+      <div class="mark"><div class="bub"></div></div>
+      <div><div class="bname">يوريدا</div><div class="bsub">بوتات واتساب لمنشأتك</div></div>
+    </div>
+
+    <div class="nav">
+      <a href="dashboard.html"><span class="nic">ت</span>التحليلات</a>
+      <a href="inbox.html"><span class="nic">ص</span>صندوق الوارد<span class="tag">2</span></a>
+      <a href="pipelines.html"><span class="nic">م</span>المسارات</a>
+      <a href="contacts.html"><span class="nic">ج</span>جهات الاتصال</a>
+      <a class="soon"><span class="nic">ذ</span>مركز الذكاء<span class="tag">قريباً</span></a>
+      <a href="flows.html" class="on"><span class="nic">ف</span>الفلوهات</a>
+      <a href="broadcasts.html"><span class="nic">ر</span>الرسائل الجماعية</a>
+      <a class="soon"><span class="nic">أ</span>الأدوات<span class="tag">قريباً</span></a>
+      <a href="settings.html"><span class="nic">إ</span>الإعدادات</a>
+      <a href="whatsapp.html"><span class="nic">ق</span>قوالب واتساب</a>
+      <a class="soon"><span class="nic">ن</span>نوّال البوت<span class="tag">قريباً</span></a>
+    </div>
+    <div class="sidefoot"><button class="themebtn" onclick="toggleTheme()" id="themebtn">الوضع الداكن</button></div>
+  </div>
+  <div class="main">
+    <div class="crumbs"><a href="flows.html">الفلوهات</a> / …</div>
+<div class="subnav"><a href="flows.html">الفلوهات</a><a href="custom-fields.html">الحقول المخصصة</a><a href="email-topics.html">مواضيع البريد</a><a href="error-log.html">سجل الأخطاء</a></div>
+    
+    <div class="pagehead"><button class="tsearch" onclick="toggleSearch()">🔍</button><h2>الوسوم</h2><button class="btn" id="addbtn">+ إضافة</button></div>
+    <input id="sbox" placeholder="بحث في الوسوم …" style="display:none;width:100%;background:var(--panel);border:1px solid var(--border);border-radius:11px;padding:10px 14px;font-size:13px;font-family:inherit;margin-bottom:14px;outline:none;">
+    <div class="folders" id="folders"></div>
+    <div class="tblwrap"><table class="tbl"><thead><tr><th style="width:36px;"><input type="checkbox" id="checkall"></th><th>الاسم</th><th>العملاء</th><th style="width:44px;"></th></tr></thead><tbody id="rows"></tbody></table></div>
+  </div>
+</div>
+<div class="cmodal" id="cmodal"><div class="box"><div class="t" id="cmt"></div><div id="cmb"></div><div class="row"><button class="btn ghost" id="cmcancel">إلغاء</button><button class="btn" id="cmok">حفظ</button></div></div></div>
+<div class="ddmenu" id="rowmenu"></div>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._x);t._x=setTimeout(()=>t.classList.remove('show'),1800);}
+function openModal(title,body,onOk){$('cmt').textContent=title;$('cmb').innerHTML=body;$('cmodal').classList.add('open');$('cmok').onclick=()=>{if(onOk&&onOk()===false)return;$('cmodal').classList.remove('open');};}
+$('cmcancel').onclick=()=>$('cmodal').classList.remove('open');
+$('cmodal').addEventListener('click',e=>{if(e.target.id==='cmodal')$('cmodal').classList.remove('open');});
+let menuFor=null;
+document.addEventListener('click',e=>{if(!e.target.closest('#rowmenu'))$('rowmenu').style.display='none';});
+function rowMenu(ev,i,items){ev.stopPropagation();menuFor=i;const m=$('rowmenu');m.innerHTML=items.map((it,x)=>`<button data-x="${x}" class="${it[2]||''}">${it[0]}</button>`).join('');m.style.display='block';const r=ev.target.getBoundingClientRect();m.style.top=(r.bottom+4)+'px';m.style.left=Math.max(8,(r.left-120))+'px';m.querySelectorAll('button').forEach(b=>b.onclick=()=>{m.style.display='none';items[+b.dataset.x][1]();});}
+let q='';
+function toggleSearch(){const s=$('sbox');if(!s)return;s.style.display=s.style.display==='none'?'block':'none';if(s.style.display==='block')s.focus();}
+
+let folders=['المتغيرات والحقول المخصصة','الأسعار','تست'];
+let tags=[{n:'عميل جديد',c:3},{n:'بلاغ سطحة',c:2},{n:'VIP',c:1},{n:'متابعة',c:2}];
+function renderFolders(){
+ $('folders').innerHTML=folders.map(f=>`<div class="folder" onclick="toast('فتح المجلد — نسخة تجريبية')"><span class="fi">📁</span>${esc(f)}</div>`).join('')+`<div class="folder newf" id="newf">＋ مجلد جديد</div>`;
+ $('newf').onclick=()=>openModal('مجلد جديد','<label>اسم المجلد</label><input id="fn" placeholder="اسم المجلد">',()=>{const v=$('fn').value.trim();if(!v)return false;folders.push(v);renderFolders();toast('أُنشئ المجلد');});
+}
+function render(){
+ const rows=tags.map((t,i)=>({t,i})).filter(o=>!q||o.t.n.includes(q));
+ $('rows').innerHTML=rows.map(o=>`<tr><td><input type="checkbox"></td><td style="font-weight:800;">${esc(o.t.n)}</td><td>${o.t.c}</td><td><button class="rowdots" data-i="${o.i}">⋮</button></td></tr>`).join('')||'<tr><td colspan="4" style="text-align:center;color:var(--faint);padding:22px">لا وسوم</td></tr>';
+ document.querySelectorAll('.rowdots').forEach(b=>b.onclick=e=>rowMenu(e,+b.dataset.i,[
+  ['✏️ إعادة تسمية',()=>{const t=tags[menuFor];openModal('إعادة تسمية الوسم',`<label>الاسم</label><input id="rn" value="${esc(t.n)}">`,()=>{const v=$('rn').value.trim();if(!v)return false;t.n=v;render();toast('حُفظ');});}],
+  ['🗑 حذف',()=>{tags.splice(menuFor,1);render();toast('حُذف الوسم');},'danger'],
+ ]));
+}
+$('addbtn').onclick=()=>openModal('إضافة وسم','<label>اسم الوسم</label><input id="tn" placeholder="مثال: عميل VIP">',()=>{const v=$('tn').value.trim();if(!v)return false;tags.unshift({n:v,c:0});render();toast('أُضيف الوسم');});
+$('sbox').oninput=e=>{q=e.target.value.trim();render();};
+renderFolders();render();
+</script>
+<script>
+function toggleTheme(){const d=!document.body.classList.contains('dark');document.body.classList.toggle('dark',d);document.getElementById('themebtn').textContent=d?'الوضع الفاتح':'الوضع الداكن';try{localStorage.setItem('ytheme',d?'dark':'light');}catch(e){}}
+try{if(localStorage.getItem('ytheme')==='dark'){document.body.classList.add('dark');document.getElementById('themebtn').textContent='الوضع الفاتح';}}catch(e){}
+</script>
+</body>
+</html>
