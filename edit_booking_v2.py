@@ -16,7 +16,7 @@ s = s.replace(old, new)
 
 # 3. editor: replace old booking editor with editable version
 start = s.index(" if(n.type==='booking'){")
-end = s.index(" if(n.type==='condition'){")
+end = s.index(" if(n.type==='condition'){", start)
 assert 0 < start < end, 'editor anchors'
 new_ed = """ if(n.type==='booking'){
   const ARW=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];

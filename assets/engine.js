@@ -329,8 +329,10 @@ function fmtT(mins){const h=Math.floor(mins/60),m=mins%60;const ap=h<12?'ص':'م
 async function execBooking(n){
  const d=n.d||{};const daysN=parseInt(d.days_ahead)||5;const slot=parseInt(d.slot)||30;const svc=(d.service||'داخل المركز').trim();
  await typing(500);
+ const allowed=(d.days==null?'0,1,2,3,4,5,6':String(d.days)).split(',').filter(x=>x!=='').map(Number);
  const now=new Date();const days=[];
- for(let i=0;days.length<daysN&&i<14;i++)days.push(new Date(now.getFullYear(),now.getMonth(),now.getDate()+i));
+ for(let i=0;days.length<daysN&&i<21;i++){const dt=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);if(!allowed.length||allowed.includes(dt.getDay()))days.push(dt);}
+ if(!days.length)for(let i=0;i<daysN;i++)days.push(new Date(now.getFullYear(),now.getMonth(),now.getDate()+i));
  const b1=botBub(`📅 <b>${esc(svc)}</b> — اختر اليوم المناسب لموعدك:`);
  const box1=document.createElement('div');box1.className='opts';b1.appendChild(box1);
  const dayIdx=await new Promise(res=>{
@@ -341,7 +343,7 @@ async function execBooking(n){
  if(!running)return;
  const day=days[dayIdx];const dayStr=arDay(day);meBub(dayStr);
  log('حجز موعد',`العميل اختار اليوم: ${esc(dayStr)}`);
- const fri=day.getDay()===5;const startM=fri?14*60:10*60,endM=fri?22*60:19*60;
+ const startM=(parseInt(d.from)||10)*60,endM=(parseInt(d.to)||19)*60;
  await typing(400);
  const b2=botBub(`🕐 الأوقات المتاحة يوم <b>${esc(dayStr)}</b>:`);
  const box2=document.createElement('div');box2.className='opts';box2.style.display='grid';box2.style.gridTemplateColumns='repeat(3,1fr)';b2.appendChild(box2);
