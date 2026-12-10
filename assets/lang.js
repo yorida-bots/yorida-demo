@@ -185,6 +185,11 @@ const D={
 "إلى":"To",
 "كل":"All",
 "الكل":"All",
+"سلة المهملات":"Trash",
+"المتغيرات والحقول المخصصة":"Variables and Custom Fields",
+"المجلدات:":"Folders:",
+"مجلد جديد":"New Folder",
+
 "فتح الباني":"Open builder",
 "إكمال البناء":"Continue building",
 "إنشاء فلو":"Create Flow",

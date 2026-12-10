@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="assets/lang.js?v=20"></script>
+<script src="assets/lang.js?v=21"></script>
 <title>يوريدا — الفلوهات</title>
 <link rel="stylesheet" href="assets/style.css?v=8">
 <style>
@@ -103,7 +103,8 @@ body.dark .statuschip.draft{background:#3a3018;color:#d8b36a;}
       <a href="email-topics.html" style="color:var(--muted);text-decoration:none;font-size:13px;font-weight:800;padding:4px 10px;">مواضيع البريد</a>
       <a href="error-log.html" style="color:var(--muted);text-decoration:none;font-size:13px;font-weight:800;padding:4px 10px;">سجل الأخطاء</a>
     </div>
-    <div class="greetrow"><a class="backbtn" href="dashboard.html" title="رجوع للرئيسية">→</a><div class="greet">الفلوهات</div><a class="faddbtn" href="builder.html?new=1"><span class="pl">+</span>فلو جديد</a></div>
+    <div class="greetrow"><a class="backbtn" href="dashboard.html" title="رجوع للرئيسية">→</a><div class="greet">الفلوهات</div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><a class="faddbtn" href="builder.html?new=1"><span class="pl">+</span>فلو جديد</a><button class="btn ghost" type="button" onclick="alert('سلة المهملات فارغة. الفلوهات المحذوفة تبقى هنا 30 يوماً قبل الحذف النهائي.')">🗑 سلة المهملات</button><a class="btn ghost" href="custom-fields.html" style="text-decoration:none">#️⃣ المتغيرات والحقول المخصصة</a></div></div>
+    <div class="folderrow" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px"><span style="font-size:12px;font-weight:800;color:var(--muted)">المجلدات:</span><span class="folderchip on" style="background:var(--panel);border:1px solid var(--accent);color:var(--accent);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:800;cursor:pointer">الكل</span><span class="folderchip" style="background:var(--panel);border:1px solid var(--border);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700;cursor:pointer">📁 الحملات</span><span class="folderchip" style="background:var(--panel);border:1px solid var(--border);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700;cursor:pointer">📁 تجارب</span><span class="folderchip" style="border:1px dashed var(--border);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer">+ مجلد جديد</span></div>
     <div class="greet-sub">هنا تبني رحلة عميلك مع البوت: يرحّب، يسأل، يجمع البيانات، ينشئ الطلب في نظامك، ويحوّل لموظف عند الحاجة. بيانات تجريبية للمعاينة.</div>
     <div class="flows">
       <div class="frow" data-demo="d1">
