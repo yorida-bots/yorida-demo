@@ -242,7 +242,8 @@ function portPos(n,o){
  const el=nodeEl(n);if(!el)return{x:n.x,y:n.y+40};
  const chip=o==null?el.querySelector('.opt.cont'):el.querySelector(`.opt[data-o="${o}"]`);
  if(chip){
-  if(chip.classList.contains('kcondrow')||chip.classList.contains('kcondno')){const dot=chip.querySelector('.odot');if(dot)return{x:n.x+chip.offsetLeft+dot.offsetLeft,y:n.y+chip.offsetTop+dot.offsetTop+dot.offsetHeight/2};}
+  const dot=chip.querySelector('.odot');
+  if(dot)return{x:n.x+chip.offsetLeft+dot.offsetLeft+dot.offsetWidth/2,y:n.y+chip.offsetTop+dot.offsetTop+dot.offsetHeight/2};
   return{x:n.x+(LTR?el.offsetWidth:0),y:n.y+chip.offsetTop+chip.offsetHeight/2};}
  return{x:n.x+(LTR?el.offsetWidth:0),y:n.y+el.offsetHeight/2};
 }
@@ -272,8 +273,8 @@ function itemRow(it){
 }
 function actRow(it){
  switch(it.kind){
-  case 'api':return `<div class="ibox apibox"><b>طلب API خارجي</b><div class="dim" style="direction:ltr;text-align:left;font-size:11px">${esc(it.method||'GET')} ${esc(it.url||'')}</div><div class="opt aout" data-o="0"><span class="odot" style="border-color:#008000"></span><span class="dim" style="font-size:12px">نجاح</span></div><div class="opt aout" data-o="1"><span class="odot" style="border-color:#ff0000"></span><span class="dim" style="font-size:12px">فشل</span></div></div>`;
-  case 'notify':return `<div class="ibox"><b>إشعار المشرفين</b><div class="dim" style="font-size:11px">${esc(it.text||'')}</div></div>`;
+  case 'api':return `<div class="kbd"><span class="kbdup"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 16l-4-4-4 4"/><path d="M12 12v9"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg></span><span class="kbdtitle">طلب API خارجي</span><div class="opt aout" data-o="0"><span>نجاح</span><span class="odot" style="border-color:#008000"></span></div><div class="opt aout" data-o="1"><span>فشل</span><span class="odot" style="border-color:#ff0000"></span></div></div>`;
+  case 'notify':return `<div class="kact"><div class="kdescr2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>إشعار المشرفين</span></div><div class="ksub">${esc(it.text||'')}</div></div>`;
   case 'transfer_human':return `<div class="ibox">👤 تحويل المحادثة لموظف${it.to?` — ${esc(it.to)}`:''}</div>`;
   case 'transfer_bot':return `<div class="ibox">🤖 تحويل المحادثة للبوت</div>`;
   case 'assign_admin':return `<div class="ibox">👤 تعيين لأدمن: ${esc(it.admin||'')}</div>`;
@@ -367,15 +368,15 @@ function render(){
   if(n.type==='condition'){
    opts=`<div class="opt kcondno" data-o="1"><div class="kdescr">لا يطابق كل هذه الشروط</div><div class="kout"><span class="odot" style="border-color:#ff0000"></span></div></div>`;
   }else if(n.type==='actions'&&multi.length){
-   opts=`<div class="opt cont" data-o="-1"><span class="odot" style="border-color:#8492a6"></span><span>متابعة</span></div>`;
+   opts=`<div class="opt cont" data-o="-1"><span>متابعة</span><span class="odot" style="border-color:#8492a6"></span></div>`;
   }else if(n.type==='msg'&&multi.length){
    const tpl=(n.d.items||[]).find(it=>it.kind==='template');
-   if(tpl)opts=`<div class="opt" data-o="0"><span class="dim" style="font-size:12px">تم التسليم</span><span class="odot" style="border-color:#008000"></span></div><div class="opt" data-o="1"><span class="dim" style="font-size:12px">فشل الإرسال</span><span class="odot" style="border-color:#ff0000"></span></div><div class="opt cont" data-o="-1"><span class="odot" style="border-color:#8492a6"></span><span>متابعة</span></div>`;
-   else opts=`<div class="btnsbox">`+multi.map(o=>`<div class="opt btnrow" data-o="${o.o}"><span class="odot"></span>${esc(o.label)}</div>`).join('')+`</div>`;
+   if(tpl)opts=`<div class="opt" data-o="0" style="margin-top:8px"><span>تم التسليم</span><span class="odot" style="border-color:#008000"></span></div><div class="opt" data-o="1" style="margin-top:8px"><span>فشل الإرسال</span><span class="odot" style="border-color:#ff0000"></span></div><div class="opt cont" data-o="-1"><span>متابعة</span><span class="odot" style="border-color:#8492a6"></span></div>`;
+   else opts=`<div class="btnsbox">`+multi.map(o=>`<div class="opt btnrow" data-o="${o.o}"><span class="btpill">${esc(o.label)}</span><span class="odot"></span></div>`).join('')+`</div>`;
   }else if(n.type==='split'){
-   opts=multi.map(o=>`<div class="opt" data-o="${o.o}"><span style="font-size:12px;font-weight:600">${esc(o.label)}</span><span class="odot" style="border-color:${SPLIT_COLORS[o.o%SPLIT_COLORS.length]};background:${SPLIT_COLORS[o.o%SPLIT_COLORS.length]}"></span></div>`).join('');
+   opts=multi.map(o=>`<div class="opt" data-o="${o.o}"><span>${esc(o.label)}</span><span class="odot" style="border-color:${SPLIT_COLORS[o.o%SPLIT_COLORS.length]}"></span></div>`).join('');
   }
-  if(!opts&&n.type!=='note'&&n.type!=='start')opts=`<div class="opt cont" data-o="-1"><span class="odot" style="border-color:#8492a6"></span><span>متابعة</span></div>`;
+  if(!opts&&n.type!=='note'&&n.type!=='start')opts=`<div class="opt cont" data-o="-1"><span>متابعة</span><span class="odot" style="border-color:#8492a6"></span></div>`;
   const wErr=rulesFor(n).filter(r=>r.lvl==='err');
   if(wErr.length)el.classList.add('warn');
   const hLine=n.type==='condition'?'border-bottom:3px solid #008a79':(n.type==='actions'?'border-bottom:3px solid #ffcd58':'');

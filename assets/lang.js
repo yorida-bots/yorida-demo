@@ -875,14 +875,6 @@ function injectLTR(){
  st.textContent=`
 html[dir=ltr] .sidebar{border-left:none;border-right:1px solid var(--border);}
 html[dir=ltr] .pubtoggle{margin-right:0;margin-left:auto;}
-html[dir=ltr] .node .opt{margin:3px -14px 0 0;padding:3px 7px 3px 0;flex-direction:row-reverse;}
-html[dir=ltr] .node .opt .odot{margin-left:0;margin-right:-7px;}
-html[dir=ltr] .node .opt.kcondrow,html[dir=ltr] .node .opt.kcondno{direction:ltr;padding:24px 0 24px 24px;margin:0;flex-direction:row;}
-html[dir=ltr] .kout{text-align:left;}
-html[dir=ltr] .kdescr{text-align:right;margin-left:0;margin-right:16px;}
-html[dir=ltr] .port.out{left:auto;right:-7px;}
-html[dir=ltr] .port.in{right:auto;left:-12px;}
-html[dir=ltr] .node.t-start .port.out{left:auto;right:-7px;}
 html[dir=ltr] .switch:after{right:auto;left:2px;}
 html[dir=ltr] .switch.on:after{transform:translateX(18px);}
 html[dir=ltr] .brand .bname,html[dir=ltr] .btop .fname{letter-spacing:0;}
@@ -890,7 +882,28 @@ html[dir=ltr] input,html[dir=ltr] textarea{letter-spacing:0;}
 `;
  document.head.appendChild(st);
 }
+function injectRTL(){
+ if(lang!=='ar')return;
+ const st=document.createElement('style');
+ st.id='yrtl';
+ st.textContent=`
+html[dir=rtl] .node .opt{flex-direction:row-reverse;justify-content:flex-start;}
+html[dir=rtl] .node .opt .odot{margin:0 0 0 10px;}
+html[dir=rtl] .node .opt.btnrow{flex-direction:row;}
+html[dir=rtl] .btpill{margin-right:0;margin-left:8px;}
+html[dir=rtl] .node .opt.kcondrow,html[dir=rtl] .node .opt.kcondno{direction:rtl;padding:24px 24px 24px 0;}
+html[dir=rtl] .kout{text-align:right;}
+html[dir=rtl] .kdescr{text-align:left;margin-right:0;margin-left:16px;}
+html[dir=rtl] .node.t-condition .nbody{padding:0 0 0 30px;}
+html[dir=rtl] .node .ni{margin-left:0;margin-right:25px;}
+html[dir=rtl] .node.t-start .nhead .ni{margin-right:0;margin-left:8px;}
+html[dir=rtl] .port.out{left:-7px;right:auto;}
+html[dir=rtl] .port.in{right:-12px;left:auto;}
+`;
+ document.head.appendChild(st);
+}
 function boot(){
+ injectRTL();
  injectLTR();
  if(lang==='en')translateAll();
  injectToggle();
