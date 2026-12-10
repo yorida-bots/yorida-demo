@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script src="assets/lang.js?v=5"></script>
+<script src="assets/lang.js?v=6"></script>
 <title>يوريدا — المحادثات</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -142,6 +142,15 @@ body.dark .note .nh{color:#d8b36a;}
 .canned button{display:block;width:100%;text-align:right;background:none;border:none;padding:10px 12px;border-radius:11px;font-size:12.5px;color:var(--text);cursor:pointer;font-family:inherit;}
 .canned button:hover{background:var(--panel2);}
 .canned .cb{font-weight:800;font-size:11px;color:var(--accent-softtext);}
+.chead{position:relative;}
+.snzmenu{position:absolute;top:56px;left:14px;background:var(--panel);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-lg);padding:6px;display:none;z-index:10;}
+.snzmenu.open{display:block;}
+.snzmenu button{display:block;width:100%;text-align:right;background:none;border:none;padding:9px 14px;border-radius:10px;font-size:12.5px;color:var(--text);cursor:pointer;font-family:inherit;white-space:nowrap;}
+.snzmenu button:hover{background:var(--panel2);}
+.tg-red{background:#fde8e8!important;color:#b3261e!important;}
+body.dark .tg-red{background:#3a1d1d!important;color:#f2a9a4!important;}
+.tg-purple{background:#efe7fb!important;color:#6d3fc0!important;}
+body.dark .tg-purple{background:#2b2140!important;color:#c4a7f5!important;}
 .cwrap{position:relative;}
 /* جوال */
 @media(max-width:1023px){
@@ -256,7 +265,8 @@ body.dark .notifbtn.on{background:#1e3a2a;color:#7fd0a5;border-color:#2a5240;}
     <div class="tabs" id="tabs">
       <button data-f="all" class="on">الكل</button>
       <button data-f="unread">غير مقروء</button>
-      <button data-f="pending">معلّقة</button>
+      <button data-f="pending">بانتظار العميل</button>
+      <button data-f="snoozed">مؤجلة</button>
       <button data-f="solved">محلولة</button>
     </div>
     <div class="hb" id="hb"><button data-h="human">بشري</button><button data-h="bot">بوت</button></div>
@@ -273,6 +283,8 @@ body.dark .notifbtn.on{background:#1e3a2a;color:#7fd0a5;border-color:#2a5240;}
       <div class="chn"><div class="nm" id="chnm"></div><div class="st" id="chst"></div></div>
       <div class="cacts">
         <button class="abtn" id="assignbtn">إسناد</button>
+        <button class="abtn" id="snzbtn">⏸ تأجيل</button>
+        <div class="snzmenu" id="snzmenu"><button data-ms="3600000">بعد ساعة</button><button data-ms="86400000">بعد يوم</button><button data-ms="604800000">بعد أسبوع</button></div>
         <button class="abtn solve" id="solvebtn">✓ تم الحل</button>
         <button class="abtn ibtn" id="cardbtn" title="بطاقة العميل">▤</button>
       </div>
@@ -336,6 +348,6 @@ body.dark .notifbtn.on{background:#1e3a2a;color:#7fd0a5;border-color:#2a5240;}
     </div>
   </div>
 </div>
-<script src="assets/inbox.js?v=11"></script>
+<script src="assets/inbox.js?v=12"></script>
 </body>
 </html>
