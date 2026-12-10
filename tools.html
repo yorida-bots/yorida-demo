@@ -69,6 +69,9 @@
       <div class="tcard" data-t="appt"><div class="ic">📅</div><h3>حجز المواعيد</h3><p>دَع جهات اتصالك تحجز موعداً معك بسهولة.</p></div>
       <div class="tcard" data-t="quest"><div class="ic">📝</div><h3>الاستبيانات</h3><p>أجرِ استطلاعات واختبارات سريعة مع نتائج فورية.</p></div>
       <div class="tcard" data-t="ecom"><div class="ic">🛒</div><h3>التجارة الإلكترونية</h3><p>دَع عملاءك يشترون منتجاتك داخل البوت.</p></div>
+      <div class="tcard" data-t="salla"><div class="ic" style="font-size:22px;font-weight:900;">س</div><h3>ربط سلة</h3><p>زامن منتجات وطلبات متجر سلة مع البوت — تحديثات الطلب تصل العميل تلقائياً.</p></div>
+      <div class="tcard" data-t="zid"><div class="ic" style="font-size:22px;font-weight:900;">ز</div><h3>ربط زد</h3><p>اربط متجر زد ليرسل البوت حالات الطلب وإشعارات الشحن على واتساب.</p></div>
+      <div class="tcard" data-t="sheets"><div class="ic">📊</div><h3>Google Sheets</h3><p>احفظ بيانات العملاء والحجوزات في جداول Google تلقائياً.</p></div>
       <div class="tcard" data-t="places"><div class="ic">📍</div><h3>أماكن بالقرب مني</h3><p>دَع عملاءك يجدون فروع نشاطك القريبة منهم بسهولة.</p></div>
       <div class="tcard" data-t="polls"><div class="ic">🗳️</div><h3>إدارة الاستطلاعات</h3><p>أنشئ نظام تصويت واستطلاعات لجمع آراء العملاء.</p></div>
       <div class="tcard" data-t="news"><div class="ic">📰</div><h3>إدارة الأخبار</h3><p>مصدر أخبار جديد لزيادة زيارات موقعك وإيراداتك.</p></div>
@@ -92,6 +95,7 @@ const BASE='https://yorida-bots.github.io/yorida-demo/';
 /* بيانات تجريبية حيّة داخل الصفحة */
 let triggers=[{ev:'رسالة جديدة من عميل',act:'إسناد المحادثة لبوت يوريدا'},{ev:'اكتمال الحجز',act:'إضافة وسم «عميل جديد»'}];
 let drips=[{n:'ترحيب العملاء الجدد',m:3,on:true},{n:'تذكير موعد الصيانة',m:2,on:false}];
+let st={salla:false,zid:false,sheets:0};
 let fbForms=[{f:'حملة سطحات الرياض — نوفمبر',flow:'فلو حجز سطحة',leads:14}];
 function copyLink(id){const el=$(id);el.select();try{navigator.clipboard.writeText(el.value);}catch(e){document.execCommand('copy');}toast('نُسخ الرابط ✓');}
 const PAGES={
@@ -188,6 +192,27 @@ botsim:{t:'محاكي البوت',body:()=>`<div class="frm">
   <label>كود التضمين</label>
   <div class="genlink"><input id="bse" readonly value="<iframe src='${BASE}builder.html?sim=1' width='380' height='600'></iframe>"><button class="btn ghost" onclick="copyLink('bse')">نسخ</button></div></div>`,
  ok:()=>{copyLink('bse');return false;},okLabel:'نسخ الكود'},
+salla:{t:'ربط سلة',body:()=>`<div class="frm">
+  <table class="mini-tbl"><thead><tr><th>الحالة</th><th>المنتجات</th><th>آخر مزامنة</th></tr></thead><tbody>
+  <tr><td id="sallast">${st.salla?'<span style="color:#1e7d4f;font-weight:800;">مربوط ✓ (محاكاة)</span>':'<span style="color:var(--faint);font-weight:800;">غير مربوط</span>'}</td><td>${st.salla?'٢٤':'—'}</td><td>${st.salla?'قبل دقيقتين':'—'}</td></tr></tbody></table>
+  <label>رابط المتجر</label><input id="salu" placeholder="https://salla.sa/my-store" style="direction:ltr;text-align:left;">
+  <label>مفتاح API</label><input placeholder="يُحفظ في الخزنة في النسخة الحية — لا تدخله هنا" disabled>
+  <p style="font-size:11px;color:var(--faint);margin-top:10px;line-height:1.7;">بعد الربط: تحديث حالة الطلب (جديد/قيد الشحن/مكتمل) يصل العميل رسالة واتساب تلقائياً من فلو يوريدا.</p></div>`,
+ ok:()=>{const v=$('salu').value.trim();if(!v){$('salu').focus();return false;}st.salla=true;toast('تم ربط سلة ✓ (محاكاة — بلا اتصال فعلي)');}},
+zid:{t:'ربط زد',body:()=>`<div class="frm">
+  <table class="mini-tbl"><thead><tr><th>الحالة</th><th>المنتجات</th><th>آخر مزامنة</th></tr></thead><tbody>
+  <tr><td>${st.zid?'<span style="color:#1e7d4f;font-weight:800;">مربوط ✓ (محاكاة)</span>':'<span style="color:var(--faint);font-weight:800;">غير مربوط</span>'}</td><td>${st.zid?'١٨':'—'}</td><td>${st.zid?'قبل ٥ دقائق':'—'}</td></tr></tbody></table>
+  <label>رابط المتجر</label><input id="zidu" placeholder="https://zid.sa/my-store" style="direction:ltr;text-align:left;">
+  <label>مفتاح API</label><input placeholder="يُحفظ في الخزنة في النسخة الحية — لا تدخله هنا" disabled>
+  <p style="font-size:11px;color:var(--faint);margin-top:10px;line-height:1.7;">إشعارات حالات الطلب والشحن تُرسل من فلو يوريدا فور تحديثها في زد.</p></div>`,
+ ok:()=>{const v=$('zidu').value.trim();if(!v){$('zidu').focus();return false;}st.zid=true;toast('تم ربط زد ✓ (محاكاة — بلا اتصال فعلي)');}},
+sheets:{t:'Google Sheets',body:()=>`<div class="frm">
+  <table class="mini-tbl"><thead><tr><th>الجدول</th><th>الصفوف المزامنة</th></tr></thead><tbody>
+  <tr><td style="direction:ltr;">حجوزات_السطحة</td><td>${st.sheets?st.sheets:'—'}</td></tr></tbody></table>
+  <label>رابط الجدول</label><input id="shl" placeholder="https://docs.google.com/spreadsheets/…" style="direction:ltr;text-align:left;">
+  <label>عند اكتمال الحجز</label><select><option>أضف صفاً جديداً (الاسم، الجوال، الحي، الموعد)</option><option>حدّث صف العميل الموجود</option></select>
+  <p style="font-size:11px;color:var(--faint);margin-top:10px;line-height:1.7;">المزامنة محاكاة في الديمو — لا يُفتح أي جدول حقيقي.</p></div>`,
+ ok:()=>{const v=$('shl').value.trim();if(!v){$('shl').focus();return false;}st.sheets=(st.sheets||0)+3;toast('أُضيفت 3 صفوف تجريبية ✓ (محاكاة)');}},
 whout:{t:'ويب هوك صادرة',body:()=>`<div class="frm">
   <table class="mini-tbl"><thead><tr><th>الرابط</th><th>الأحداث</th></tr></thead><tbody>
   <tr><td style="direction:ltr;">hooks.example.com/yorida</td><td>رسالة، حجز</td></tr></tbody></table>
