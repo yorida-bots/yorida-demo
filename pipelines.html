@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>يوريدا — المسارات</title>
+<link rel="stylesheet" href="assets/style.css?v=9">
+<style>
+.tplcard{display:flex;align-items:center;gap:12px;background:var(--panel2);border:1px solid var(--border);border-radius:14px;padding:14px 16px;cursor:pointer;margin-top:10px;transition:all .15s;}
+.tplcard:hover{border-color:var(--accent);background:var(--accent-soft);}
+.tplcard .tic{width:40px;height:40px;border-radius:12px;background:var(--panel);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none;}
+.tplcard .tn{font-size:13.5px;font-weight:800;}
+.tplcard .td{font-size:11px;color:var(--muted);font-weight:600;margin-top:2px;}
+/* لوحة المسار الداخلية */
+.boardhead{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+.boardhead .back{width:36px;height:36px;border-radius:11px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.boardhead h2{font-size:20px;font-weight:800;letter-spacing:-.3px;}
+.boardhead .cnt{font-size:11.5px;color:var(--muted);font-weight:700;}
+.boardhead .spacer{flex:1;}
+.kanban{display:flex;gap:12px;overflow-x:auto;padding-bottom:10px;align-items:flex-start;}
+.kcol{background:var(--panel2);border:1px solid var(--border);border-radius:16px;min-width:250px;width:250px;flex:none;}
+.kcol .kh{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--border);}
+.kcol .kdot{width:9px;height:9px;border-radius:50%;flex:none;}
+.kcol .kt{font-size:13px;font-weight:800;}
+.kcol .kc{font-size:10.5px;color:var(--muted);font-weight:800;background:var(--panel);border-radius:99px;padding:2px 8px;margin-right:auto;}
+.kcol .kbody{padding:10px;display:flex;flex-direction:column;gap:8px;min-height:60px;}
+.kcard{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:11px 12px;box-shadow:var(--shadow);}
+.kcard .kn{font-size:12.5px;font-weight:800;display:flex;align-items:center;gap:7px;}
+.kcard .av{width:22px;height:22px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;}
+.kcard .kp{font-size:10.5px;color:var(--muted);font-weight:600;margin-top:4px;direction:ltr;text-align:right;}
+.kcard .ktag{display:inline-block;font-size:9.5px;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:99px;padding:2px 8px;margin-top:6px;}
+.kcard .kmove{display:flex;gap:4px;margin-top:8px;}
+.kcard .kmove button{flex:1;font-size:10px;font-weight:800;padding:4px;border-radius:8px;border:1px solid var(--border);background:var(--panel2);color:var(--muted);cursor:pointer;font-family:inherit;}
+.kcard .kmove button:hover{color:var(--accent);border-color:var(--accent);}
+.kadd{margin:0 10px 10px;border:1.5px dashed var(--border);border-radius:11px;background:transparent;color:var(--muted);font-size:11.5px;font-weight:800;padding:8px;cursor:pointer;font-family:inherit;transition:all .15s;}
+.kadd:hover{color:var(--accent);border-color:var(--accent);}
+.knewcol{min-width:250px;flex:none;border:1.5px dashed var(--border);border-radius:16px;background:transparent;color:var(--muted);font-size:12.5px;font-weight:800;padding:16px;cursor:pointer;font-family:inherit;transition:all .15s;}
+.knewcol:hover{color:var(--accent);border-color:var(--accent);}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand"><div class="mark" style="width:30px;height:30px;border-radius:9px;"><div class="bub" style="width:13px;height:10px;"></div></div><div class="bname" style="font-size:15px;">يوريدا</div></div>
+  <div class="links"><a href="dashboard.html">التحليلات</a><a href="inbox.html">الوارد</a><a href="contacts.html">جهات الاتصال</a><a href="flows.html">الفلوهات</a></div>
+</div>
+<div class="layout">
+  <div class="sidebar">
+    <div class="brand">
+      <div class="mark"><div class="bub"></div></div>
+      <div><div class="bname">يوريدا</div><div class="bsub">بوتات واتساب لمنشأتك</div></div>
+    </div>
+    <div class="nav">
+      <a href="dashboard.html"><span class="nic">ت</span>التحليلات</a>
+      <a href="inbox.html"><span class="nic">ص</span>صندوق الوارد<span class="tag">2</span></a>
+      <a href="pipelines.html" class="on"><span class="nic">م</span>المسارات</a>
+      <a href="contacts.html"><span class="nic">ج</span>جهات الاتصال</a>
+      <a class="soon"><span class="nic">ذ</span>مركز الذكاء<span class="tag">قريباً</span></a>
+      <a href="flows.html"><span class="nic">ف</span>الفلوهات</a>
+      <a href="broadcasts.html"><span class="nic">ر</span>الرسائل الجماعية</a>
+      <a class="soon"><span class="nic">أ</span>الأدوات<span class="tag">قريباً</span></a>
+      <a class="soon"><span class="nic">إ</span>الإعدادات<span class="tag">قريباً</span></a>
+      <a class="soon"><span class="nic">ق</span>قوالب واتساب<span class="tag">قريباً</span></a>
+      <a class="soon"><span class="nic">ن</span>نوّال البوت<span class="tag">قريباً</span></a>
+    </div>
+    <div class="sidefoot"><button class="themebtn" onclick="toggleTheme()" id="themebtn">الوضع الداكن</button></div>
+  </div>
+  <div class="main">
+    <div id="listview">
+      <div class="pagehead">
+        <button class="btn" id="addbtn">+ إضافة</button>
+        <h2>المسارات</h2>
+      </div>
+      <div class="tblwrap">
+        <table class="tbl">
+          <thead><tr><th>الاسم</th><th>العملاء</th><th style="width:44px;"></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+    <div id="boardview" style="display:none;">
+      <div class="boardhead">
+        <button class="back" id="backbtn" title="رجوع">→</button>
+        <h2 id="bname"></h2>
+        <span class="cnt" id="bcnt"></span>
+        <div class="spacer"></div>
+        <button class="btn ghost" id="renameb">تعديل الاسم</button>
+      </div>
+      <div class="kanban" id="kanban"></div>
+    </div>
+  </div>
+</div>
+<div class="cmodal" id="cmodal">
+  <div class="box">
+    <div class="t" id="cmt"></div>
+    <div id="cmb"></div>
+    <div class="row"><button class="btn ghost" id="cmcancel">إلغاء</button><button class="btn" id="cmok">تطبيق</button></div>
+  </div>
+</div>
+<div class="ddmenu" id="rowmenu" style="position:fixed;z-index:80;display:none;">
+  <button data-act="rename">✏️ إعادة تسمية</button>
+  <button data-act="dup">📑 نسخ</button>
+  <button data-act="del" class="danger">🗑 حذف</button>
+</div>
+<div class="toast" id="toast"></div>
+<script src="assets/pipelines.js?v=1"></script>
+<script>
+function toggleTheme(){const d=!document.body.classList.contains('dark');document.body.classList.toggle('dark',d);document.getElementById('themebtn').textContent=d?'الوضع الفاتح':'الوضع الداكن';try{localStorage.setItem('ytheme',d?'dark':'light');}catch(e){}}
+try{if(localStorage.getItem('ytheme')==='dark'){document.body.classList.add('dark');document.getElementById('themebtn').textContent='الوضع الفاتح';}}catch(e){}
+</script>
+</body>
+</html>
