@@ -330,9 +330,16 @@ async function execBooking(n){
  const d=n.d||{};const daysN=parseInt(d.days_ahead)||5;const slot=parseInt(d.slot)||30;const svc=(d.service||'داخل المركز').trim();
  await typing(500);
  const allowed=(d.days==null?'0,1,2,3,4,5,6':String(d.days)).split(',').filter(x=>x!=='').map(Number);
+ const excl=new Set(String(d.excl||'').split(',').map(x=>x.trim()).filter(Boolean));
+ const ymd=dt=>dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
  const now=new Date();const days=[];
- for(let i=0;days.length<daysN&&i<21;i++){const dt=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);if(!allowed.length||allowed.includes(dt.getDay()))days.push(dt);}
- if(!days.length)for(let i=0;i<daysN;i++)days.push(new Date(now.getFullYear(),now.getMonth(),now.getDate()+i));
+ let i0=0,skipWhy='';
+ if((d.start||'today')==='tomorrow'){i0=1;skipWhy='بداية العرض: من الغد — اليوم الحالي لا يظهر للعميل';}
+ else if(d.cutoff!==''&&d.cutoff!=null&&!isNaN(parseInt(d.cutoff))&&now.getHours()>=parseInt(d.cutoff)){i0=1;skipWhy=`وقت القطع: تجاوزنا الساعة ${d.cutoff}:00 — يُحسب اليوم كأنه يوم جديد ويبدأ العرض من الغد`;}
+ for(let i=i0;days.length<daysN&&i<i0+21;i++){const dt=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);if((!allowed.length||allowed.includes(dt.getDay()))&&!excl.has(ymd(dt)))days.push(dt);}
+ if(!days.length)for(let i=i0;i<i0+daysN;i++)days.push(new Date(now.getFullYear(),now.getMonth(),now.getDate()+i));
+ if(skipWhy)log('حجز موعد',skipWhy,'br');
+ if(excl.size){const hit=[...excl].some(x=>{const t=new Date(x+'T12:00:00');return !isNaN(t);});if(hit)log('حجز موعد','أيام مستثناة بتواريخ محددة لا تظهر في القائمة','br');}
  const b1=botBub(`📅 <b>${esc(svc)}</b> — اختر اليوم المناسب لموعدك:`);
  const box1=document.createElement('div');box1.className='opts';b1.appendChild(box1);
  const dayIdx=await new Promise(res=>{
@@ -353,7 +360,9 @@ async function execBooking(n){
  const box2=document.createElement('div');box2.className='opts';box2.style.display='grid';box2.style.gridTemplateColumns='repeat(3,1fr)';b2.appendChild(box2);
  const tsel=await new Promise(res=>{
   let shown=0;
+  const isToday=ymd(day)===ymd(new Date());const nowM=new Date().getHours()*60+new Date().getMinutes();
   for(let m=startM;m<endM;m+=slot){
+   if(isToday&&m<=nowM)continue;
    const t=fmtT(m);const taken=seed(m)+(counts[ck(t)]||0);
    if(taken>=cap)continue;
    shown++;
