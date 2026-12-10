@@ -267,7 +267,7 @@ function itemRow(it){
 }
 function actRow(it){
  switch(it.kind){
-  case 'api':return `<div class="ibox"><b>طلب API خارجي</b><div class="dim" style="direction:ltr;text-align:left;font-size:11px">${esc(it.method||'GET')} ${esc(it.url||'')}</div></div>`;
+  case 'api':return `<div class="ibox apibox"><b>طلب API خارجي</b><div class="dim" style="direction:ltr;text-align:left;font-size:11px">${esc(it.method||'GET')} ${esc(it.url||'')}</div><div class="opt aout" data-o="0"><span class="odot" style="border-color:#008000"></span><span class="dim" style="font-size:12px">نجاح</span></div><div class="opt aout" data-o="1"><span class="odot" style="border-color:#ff0000"></span><span class="dim" style="font-size:12px">فشل</span></div></div>`;
   case 'notify':return `<div class="ibox"><b>إشعار المشرفين</b><div class="dim" style="font-size:11px">${esc(it.text||'')}</div></div>`;
   case 'transfer_human':return `<div class="ibox">👤 تحويل المحادثة لموظف${it.to?` — ${esc(it.to)}`:''}</div>`;
   case 'transfer_bot':return `<div class="ibox">🤖 تحويل المحادثة للبوت</div>`;
@@ -334,7 +334,7 @@ function preview(n){
   case 'start':return `<span class="dim">المحفز:</span> ${esc(d.trigger||'')}`;
   case 'msg':return (d.items||[]).map(itemRow).join('')+(d.qrs||[]).map(q=>`<div class="bpill qr">↩ ${esc(q.label)}</div>`).join('')||'<span class="dim">اكتب رسالة…</span>';
   case 'actions':return (d.items||[]).map(actRow).join('')||'<span class="dim">أضف إجراءً من لوحة التحرير</span>';
-  case 'condition':return (d.conds||[]).map(c=>`<div class="condrow">${esc(c.field)} <span class="dim">${esc(c.op)}</span> ${esc(c.value||'')}</div>`).join('')||'<span class="dim">بدون شروط بعد</span>';
+  case 'condition':{const rows=(d.conds||[]).map(c=>`<div class="condrow">${esc(c.field)} <span class="dim">${esc(c.op)}</span> ${esc(c.value||'')}</div>`).join('')||'<span class="dim">بدون شروط بعد</span>';return `<div class="opt condwrap" data-o="0"><span class="odot" style="border-color:#008000"></span><div class="condcol">${rows}</div></div>`;}
   case 'wait':return d.dtype==='duration'?`انتظار ${esc(d.val||'')} ${esc(d.unit||'ثوانٍ')}`:d.dtype==='date'?`حتى تاريخ ${esc(d.date||'')}`:`حتى حقل التاريخ {{${esc(d.field||'')}}}`;
   case 'followup':return `انتظر ${esc(d.after||'1')} ${esc(d.unit||'ساعة')} ومتابعة.<div class="dim" style="font-size:11px;margin-top:5px;line-height:1.6">لن تُرسل المتابعة إذا ردّ العميل قبل انتهاء الوقت.</div>`;
   case 'email':{const subj=(d.subject||'').trim()?esc(d.subject):'<span class="dim">الموضوع</span>';const pre=(d.preheader||'').trim()?esc(d.preheader):'<span class="dim">النص التمهيدي</span>';const head=(d.headline||'').trim()?esc(d.headline):'<span class="dim">أدخل العنوان الرئيسي …</span>';return `<div class="dim" style="font-size:11px">من: <b style="color:var(--text)">${esc(d.from||'info@yorida.chat')}</b></div><div class="dim" style="font-size:11px">إلى: <b style="color:var(--text)">${esc(d.to||'{{email}}')}</b></div><div style="font-weight:600;margin-top:4px">${subj}</div><div style="font-size:12px">${pre}</div><div style="font-weight:700">${head}</div>${d.image?`<div class="ibox">🖼 ${esc(d.image)}</div>`:''}`;}
@@ -360,9 +360,9 @@ function render(){
   const outs=outlets(n);
   const multi=outs.filter(o=>o.o!==null);
   if(n.type==='condition'){
-   opts=`<div class="opt" data-o="0"><span class="odot" style="border-color:#008000"></span></div><div class="opt no" data-o="1"><span class="dim" style="font-size:12px">لا يطابق كل هذه الشروط</span><span class="odot" style="border-color:#ff0000"></span></div>`;
+   opts=`<div class="opt no" data-o="1"><span class="dim" style="font-size:12px">لا يطابق كل هذه الشروط</span><span class="odot" style="border-color:#ff0000"></span></div>`;
   }else if(n.type==='actions'&&multi.length){
-   opts=`<div class="opt" data-o="0"><span class="dim" style="font-size:12px">نجاح</span><span class="odot" style="border-color:#008000"></span></div><div class="opt" data-o="1"><span class="dim" style="font-size:12px">فشل</span><span class="odot" style="border-color:#ff0000"></span></div><div class="opt cont" data-o="-1"><span class="odot" style="border-color:#8492a6"></span><span>متابعة</span></div>`;
+   opts=`<div class="opt cont" data-o="-1"><span class="odot" style="border-color:#8492a6"></span><span>متابعة</span></div>`;
   }else if(n.type==='msg'&&multi.length){
    const tpl=(n.d.items||[]).find(it=>it.kind==='template');
    if(tpl)opts=`<div class="opt" data-o="0"><span class="dim" style="font-size:12px">تم التسليم</span><span class="odot" style="border-color:#008000"></span></div><div class="opt" data-o="1"><span class="dim" style="font-size:12px">فشل الإرسال</span><span class="odot" style="border-color:#ff0000"></span></div><div class="opt cont" data-o="-1"><span class="odot" style="border-color:#8492a6"></span><span>متابعة</span></div>`;
