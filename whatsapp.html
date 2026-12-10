@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>يوريدا — قناة واتساب</title>
+<link rel="stylesheet" href="assets/style.css?v=9">
+<style>
+.crumbs{font-size:12px;color:var(--faint);font-weight:700;margin-bottom:14px;}
+.crumbs a{color:var(--muted);text-decoration:none;}
+.crumbs a:hover{color:var(--accent);}
+.phonecard{background:var(--panel);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);padding:20px 22px;margin-bottom:18px;}
+.phonecard .pn{font-size:21px;font-weight:800;display:flex;align-items:center;gap:10px;direction:ltr;justify-content:flex-end;unicode-bidi:plaintext;}
+.phonecard .pn .dot{width:12px;height:12px;border-radius:50%;background:#22c55e;flex:none;}
+.phonecard .bn{font-size:12px;color:var(--muted);font-weight:700;margin-top:4px;}
+.wtabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:0;overflow-x:auto;}
+.wtabs button{border:none;background:none;font-family:inherit;font-size:13px;font-weight:800;color:var(--muted);padding:10px 16px;cursor:pointer;border-bottom:2.5px solid transparent;margin-bottom:-1px;white-space:nowrap;}
+.wtabs button.on{color:var(--accent);border-bottom-color:var(--accent);}
+.wpane{background:var(--panel);border:1px solid var(--border);border-top:none;border-radius:0 0 16px 16px;box-shadow:var(--shadow);overflow:hidden;}
+.gbtn{display:block;width:100%;text-align:center;background:var(--panel2);border:none;font-family:inherit;font-size:13.5px;font-weight:800;color:var(--text);padding:15px;cursor:pointer;border-bottom:1px solid var(--border);transition:background .12s;}
+.gbtn:hover{background:var(--border);}
+.gbtn:last-child{border-bottom:none;}
+.empty{padding:44px;text-align:center;color:var(--muted);font-size:12.5px;font-weight:700;}
+.wrow{display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid var(--panel2);}
+.wrow .wt{font-size:13px;font-weight:800;}
+.wrow .wd{font-size:11px;color:var(--muted);font-weight:600;margin-top:2px;}
+.wrow .ctl{margin-right:auto;}
+.stchip{font-size:10.5px;font-weight:800;border-radius:99px;padding:3px 10px;background:#e7f4ec;color:#1d7a4d;}
+.stchip.pend{background:#fdf3e3;color:#b8860b;}
+.idsfoot{display:flex;gap:26px;justify-content:center;margin-top:18px;font-size:11px;color:var(--faint);font-weight:700;flex-wrap:wrap;}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand"><div class="mark" style="width:30px;height:30px;border-radius:9px;"><div class="bub" style="width:13px;height:10px;"></div></div><div class="bname" style="font-size:15px;">يوريدا</div></div>
+  <div class="links"><a href="dashboard.html">التحليلات</a><a href="inbox.html">الوارد</a><a href="contacts.html">جهات الاتصال</a><a href="flows.html">الفلوهات</a></div>
+</div>
+<div class="layout">
+  <div class="sidebar">
+    <div class="brand">
+      <div class="mark"><div class="bub"></div></div>
+      <div><div class="bname">يوريدا</div><div class="bsub">بوتات واتساب لمنشأتك</div></div>
+    </div>
+    <div class="nav">
+      <a href="dashboard.html"><span class="nic">ت</span>التحليلات</a>
+      <a href="inbox.html"><span class="nic">ص</span>صندوق الوارد<span class="tag">2</span></a>
+      <a href="pipelines.html"><span class="nic">م</span>المسارات</a>
+      <a href="contacts.html"><span class="nic">ج</span>جهات الاتصال</a>
+      <a class="soon"><span class="nic">ذ</span>مركز الذكاء<span class="tag">قريباً</span></a>
+      <a href="flows.html"><span class="nic">ف</span>الفلوهات</a>
+      <a href="broadcasts.html"><span class="nic">ر</span>الرسائل الجماعية</a>
+      <a class="soon"><span class="nic">أ</span>الأدوات<span class="tag">قريباً</span></a>
+      <a href="settings.html"><span class="nic">إ</span>الإعدادات</a>
+      <a href="whatsapp.html" class="on"><span class="nic">ق</span>قوالب واتساب</a>
+      <a class="soon"><span class="nic">ن</span>نوّال البوت<span class="tag">قريباً</span></a>
+    </div>
+    <div class="sidefoot"><button class="themebtn" onclick="toggleTheme()" id="themebtn">الوضع الداكن</button></div>
+  </div>
+  <div class="main">
+    <div class="crumbs"><a href="settings.html">الإعدادات</a> / <a href="settings.html">القنوات</a> / …</div>
+    <div class="phonecard">
+      <div class="pn">+966 9200 08025 <span class="dot"></span></div>
+      <div class="bn">يوريدا — عرض تجريبي</div>
+    </div>
+    <div class="wtabs" id="tabs">
+      <button data-t="links" class="on">روابط مفيدة</button>
+      <button data-t="settings">الإعدادات</button>
+      <button data-t="templates">رسائل القوالب</button>
+      <button data-t="calls">المكالمات</button>
+      <button data-t="waflows">فلوهات واتساب</button>
+    </div>
+    <div class="wpane" id="pane"></div>
+    <div class="idsfoot">
+      <span>WABA ID: 105687052637726</span>
+      <span>Phone ID: 139647732569189</span>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._x);t._x=setTimeout(()=>t.classList.remove('show'),1900);}
+const TEMPLATES=[
+ {n:'تأكيد_حجز_سطحة',s:'معتمد',l:'العربية',c:'خدمات'},
+ {n:'تذكير_موعد',s:'معتمد',l:'العربية',c:'خدمات'},
+ {n:'عرض_خصم_نهاية_الأسبوع',s:'قيد المراجعة',l:'العربية',c:'تسويق'},
+ {n:'ترحيب_عميل_جديد',s:'معتمد',l:'العربية',c:'تسويق'},
+];
+const PANES={
+ links:()=>['التحليلات','رسائل القوالب','طرق الدفع','سجل المدفوعات'].map(n=>`<button class="gbtn" data-n="${n}">${n}</button>`).join(''),
+ settings:()=>`
+  <div class="wrow"><div><div class="wt">اسم العرض</div><div class="wd">الاسم الظاهر للعملاء في واتساب</div></div><div class="ctl" style="font-weight:800;font-size:13px;">يوريدا</div></div>
+  <div class="wrow"><div><div class="wt">جودة الرقم</div><div class="wd">تقييم جودة الرقم من ميتا</div></div><div class="ctl"><span class="stchip">عالية 🟢</span></div></div>
+  <div class="wrow"><div><div class="wt">حد الرسائل</div><div class="wd">عدد العملاء الذين يمكن مراسلتهم كل 24 ساعة</div></div><div class="ctl" style="font-weight:800;font-size:13px;">1,000</div></div>
+  <div class="wrow"><div><div class="wt">الحالة</div></div><div class="ctl"><span class="stchip">متصل</span></div></div>`,
+ templates:()=>`
+  <div style="padding:14px 20px;border-bottom:1px solid var(--panel2);display:flex;"><button class="btn" id="newtpl" style="margin-right:auto;">+ قالب جديد</button></div>
+  <div class="tblwrap" style="border:none;border-radius:0;box-shadow:none;"><table class="tbl">
+   <thead><tr><th>الاسم</th><th>الحالة</th><th>اللغة</th><th>الفئة</th></tr></thead>
+   <tbody>${TEMPLATES.map(t=>`<tr><td style="font-weight:800;">${t.n}</td><td><span class="stchip${t.s==='معتمد'?'':' pend'}">${t.s}</span></td><td>${t.l}</td><td>${t.c}</td></tr>`).join('')}</tbody>
+  </table></div>`,
+ calls:()=>`<div class="empty">مكالمات واتساب الصوتية تُدار من هنا في النسخة الحية — لا توجد مكالمات في الديمو.</div>`,
+ waflows:()=>`<div class="empty">فلوهات واتساب (WhatsApp Flows) — نماذج تفاعلية داخل المحادثة.<br><button class="btn" style="margin-top:14px;" onclick="toast('إنشاء فلو واتساب — نسخة تجريبية')">+ إنشاء فلو</button></div>`,
+};
+function show(t){
+ document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+ $('pane').innerHTML=PANES[t]();
+ if(t==='links')$('pane').querySelectorAll('.gbtn').forEach(b=>b.onclick=()=>{
+   if(b.dataset.n==='التحليلات')location.href='dashboard.html';
+   else if(b.dataset.n==='رسائل القوالب')show('templates');
+   else toast(b.dataset.n+' — في النسخة الحية');
+ });
+ if(t==='templates'){$('newtpl').onclick=()=>toast('إنشاء قالب جديد — نسخة تجريبية');
+  $('pane').querySelectorAll('tbody tr').forEach(r=>r.onclick=()=>toast('معاينة القالب — نسخة تجريبية'));}
+}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+show('links');
+function toggleTheme(){const d=!document.body.classList.contains('dark');document.body.classList.toggle('dark',d);document.getElementById('themebtn').textContent=d?'الوضع الفاتح':'الوضع الداكن';try{localStorage.setItem('ytheme',d?'dark':'light');}catch(e){}}
+try{if(localStorage.getItem('ytheme')==='dark'){document.body.classList.add('dark');document.getElementById('themebtn').textContent='الوضع الفاتح';}}catch(e){}
+</script>
+</body>
+</html>

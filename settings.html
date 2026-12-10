@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>يوريدا — الإعدادات</title>
+<link rel="stylesheet" href="assets/style.css?v=9">
+<style>
+.settabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:20px;overflow-x:auto;}
+.settabs button{border:none;background:none;font-family:inherit;font-size:13.5px;font-weight:800;color:var(--muted);padding:10px 16px;cursor:pointer;border-bottom:2.5px solid transparent;margin-bottom:-1px;white-space:nowrap;}
+.settabs button.on{color:var(--accent);border-bottom-color:var(--accent);}
+.setwrap{background:var(--panel);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;}
+.srow{display:flex;align-items:center;gap:18px;padding:17px 20px;border-bottom:1px solid var(--panel2);}
+.srow:last-child{border-bottom:none;}
+.srow .st{font-size:13.5px;font-weight:800;}
+.srow .sd{font-size:11.5px;color:var(--muted);font-weight:600;margin-top:3px;max-width:420px;line-height:1.6;}
+.srow .ctl{margin-right:auto;flex:none;}
+.srow select{background:var(--panel2);border:1px solid var(--border);border-radius:11px;padding:9px 12px;font-size:12.5px;font-weight:700;color:var(--text);font-family:inherit;outline:none;cursor:pointer;min-width:170px;}
+.srow input[type=color]{width:44px;height:36px;border:1px solid var(--border);border-radius:10px;background:var(--panel2);cursor:pointer;padding:3px;}
+.ssect{font-size:11px;color:var(--faint);font-weight:800;padding:12px 20px 4px;background:var(--panel2);}
+.sw{position:relative;width:44px;height:24px;flex:none;cursor:pointer;}
+.sw input{opacity:0;width:0;height:0;}
+.sw .tr{position:absolute;inset:0;background:#c9c4ba;border-radius:99px;transition:.2s;}
+.sw .tr:before{content:'';position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:3px;right:3px;transition:.2s;box-shadow:0 1px 4px rgba(0,0,0,.2);}
+.sw input:checked + .tr{background:var(--accent);}
+.sw input:checked + .tr:before{transform:translateX(-20px);}
+.gbtn{display:block;width:100%;text-align:center;background:var(--panel2);border:none;font-family:inherit;font-size:13px;font-weight:800;color:var(--text);padding:13px;cursor:pointer;border-bottom:1px solid var(--border);transition:background .12s;}
+.gbtn:hover{background:var(--border);}
+.gbtn:last-child{border-bottom:none;}
+.chrow2{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--panel2);cursor:pointer;transition:background .12s;}
+.chrow2:last-child{border-bottom:none;}
+.chrow2:hover{background:var(--panel2);}
+.chrow2 .ic{width:36px;height:36px;border-radius:11px;background:var(--panel2);display:flex;align-items:center;justify-content:center;font-size:17px;flex:none;}
+.chrow2 .nm{font-size:13.5px;font-weight:800;}
+.chrow2 .cn{margin-right:auto;font-size:11px;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:99px;padding:4px 12px;}
+.admcard{display:flex;align-items:center;gap:18px;padding:20px;border-bottom:1px solid var(--panel2);}
+.admcard:last-child{border-bottom:none;}
+.admcard .at{font-size:14px;font-weight:800;min-width:120px;}
+.admcard .manage{margin:0 10px;background:var(--panel2);border:1px solid var(--border);border-radius:11px;padding:9px 26px;font-family:inherit;font-size:12.5px;font-weight:800;color:var(--text);cursor:pointer;}
+.admcard .manage:hover{border-color:var(--accent);color:var(--accent);}
+.admcard .ad{font-size:11.5px;color:var(--muted);font-weight:600;line-height:1.7;margin-right:auto;max-width:400px;}
+.idsfoot{display:flex;gap:26px;justify-content:center;margin-top:18px;font-size:11px;color:var(--faint);font-weight:700;flex-wrap:wrap;}
+.dbtn{background:#fae9e7;color:#c0392b;border:none;border-radius:11px;padding:9px 20px;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand"><div class="mark" style="width:30px;height:30px;border-radius:9px;"><div class="bub" style="width:13px;height:10px;"></div></div><div class="bname" style="font-size:15px;">يوريدا</div></div>
+  <div class="links"><a href="dashboard.html">التحليلات</a><a href="inbox.html">الوارد</a><a href="contacts.html">جهات الاتصال</a><a href="flows.html">الفلوهات</a></div>
+</div>
+<div class="layout">
+  <div class="sidebar">
+    <div class="brand">
+      <div class="mark"><div class="bub"></div></div>
+      <div><div class="bname">يوريدا</div><div class="bsub">بوتات واتساب لمنشأتك</div></div>
+    </div>
+    <div class="nav">
+      <a href="dashboard.html"><span class="nic">ت</span>التحليلات</a>
+      <a href="inbox.html"><span class="nic">ص</span>صندوق الوارد<span class="tag">2</span></a>
+      <a href="pipelines.html"><span class="nic">م</span>المسارات</a>
+      <a href="contacts.html"><span class="nic">ج</span>جهات الاتصال</a>
+      <a class="soon"><span class="nic">ذ</span>مركز الذكاء<span class="tag">قريباً</span></a>
+      <a href="flows.html"><span class="nic">ف</span>الفلوهات</a>
+      <a href="broadcasts.html"><span class="nic">ر</span>الرسائل الجماعية</a>
+      <a class="soon"><span class="nic">أ</span>الأدوات<span class="tag">قريباً</span></a>
+      <a href="settings.html" class="on"><span class="nic">إ</span>الإعدادات</a>
+      <a href="whatsapp.html"><span class="nic">ق</span>قوالب واتساب</a>
+      <a class="soon"><span class="nic">ن</span>نوّال البوت<span class="tag">قريباً</span></a>
+    </div>
+    <div class="sidefoot"><button class="themebtn" onclick="toggleTheme()" id="themebtn">الوضع الداكن</button></div>
+  </div>
+  <div class="main">
+    <div class="settabs" id="tabs">
+      <button data-t="general" class="on">عام</button>
+      <button data-t="channels">القنوات</button>
+      <button data-t="integrations">التكاملات</button>
+      <button data-t="admins">الأدمنز</button>
+      <button data-t="custom">التخصيصات</button>
+    </div>
+    <div id="pane"></div>
+    <div class="idsfoot" id="idsfoot" style="display:none;">
+      <span>معرّف المستخدم: 1001804657</span>
+      <span>معرّف الحساب: 1918616</span>
+      <span>المفتاح: I1WdZcn2eM0PkOwMyha2</span>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._x);t._x=setTimeout(()=>t.classList.remove('show'),1900);}
+const FLOWS=['البوت الرئيسي','حجز سطحة الرياض','تأكيد الطلب','ترحيب العملاء'];
+const COUNTRIES=['السعودية','الإمارات','الكويت','قطر','البحرين','عُمان','مصر','الأردن'];
+const CHANNELS=[['💬','فيسبوك مسنجر'],['🟢','WhatsApp'],['📸','انستغرام'],['🌐','دردشة الويب'],['✉️','SMS'],['📞','المكالمات الصوتية'],['✈️','تيليغرام'],['🟣','فايبر'],['📧','البريد الإلكتروني']];
+const INTEG=['رمز وصول API لبوت يوريدا','OpenAI ChatGPT','Google Gemini','Claude AI','xAI','DeepSeek','تتبّع تحويلات ميتا','Google Sheets','Zapier','Make','Pabbly Connect','Google Dialogflow','PayPal','WooCommerce','ElevenLabs','MailChimp','ActiveCampaign','Drip','Klaviyo','SendGrid','MailerLite','PipeDrive','GetResponse','SendFox','Moosend','تحويل الكلام إلى نص من Google'];
+const ECOMM=['تأكيد الطلب','عرض سلة التسوق','أُضيف عنصر للسلة','أُزيل عنصر من السلة','عرض محتويات سلتي','سجل طلباتي','زر متابعة التسوق'];
+function sel(opts,val){return `<select>${opts.map(o=>`<option${o===val?' selected':''}>${o}</option>`).join('')}</select>`;}
+function defdd(){return sel(['افتراضي','مخصص'],'افتراضي');}
+const PANES={
+ general:()=>`
+  <div class="setwrap">
+   <div class="srow"><div><div class="st">الفلو الاحتياطي</div><div class="sd">إذا لم تطابق رسالة العميل أي كلمة مفتاحية وفشل الذكاء الاصطناعي، يُرسل هذا الفلو.</div></div><div class="ctl">${sel(FLOWS,'البوت الرئيسي')}</div></div>
+   <div class="srow"><div><div class="st">الدولة الافتراضية</div><div class="sd">اختر الدولة الرئيسية التي تخدمها منشأتك. تُحدد لغة العميل ووقته الافتراضيين عندما تكون دولته غير معروفة.</div></div><div class="ctl">${sel(COUNTRIES,'السعودية')}</div></div>
+   <div class="srow"><div><div class="st">لون الهوية</div><div class="sd">يُستخدم هذا اللون على الأزرار ليطابق هويتك في صفحة الهبوط والبريد ودردشة الويب.</div></div><div class="ctl"><input type="color" id="brandcolor" value="#1b6b58"></div></div>
+   <div class="srow"><div><div class="st">وضع التطوير</div><div class="sd">يعمل البوت للأدمنز فقط. فعّله أثناء بناء البوت إذا لا تريد أن يستخدمه غير الأدمنز.</div></div><div class="ctl"><label class="sw"><input type="checkbox" id="devmode"><span class="tr"></span></label></div></div>
+   <div class="srow"><div><div class="st">حذف الحساب</div><div class="sd">ستُحذف كل البيانات المرتبطة بهذا البوت خلال 24 ساعة.</div></div><div class="ctl"><button class="dbtn" id="delacc">حذف</button></div></div>
+  </div>
+  <div style="display:flex;gap:10px;margin-top:16px;">
+   <button class="btn ghost" onclick="toast('إعادة تسمية الحساب — نسخة تجريبية')">إعادة تسمية الحساب</button>
+   <button class="btn ghost" onclick="toast('تغيير شعار الحساب — نسخة تجريبية')">تغيير شعار الحساب</button>
+  </div>`,
+ channels:()=>`<div class="setwrap">${CHANNELS.map(c=>`<div class="chrow2" data-n="${c[1]}"><span class="ic">${c[0]}</span><span class="nm">${c[1]}</span><span class="cn">${c[1]==='WhatsApp'?'مربوط':'ربط'}</span></div>`).join('')}</div>`,
+ integrations:()=>`<div class="setwrap">${INTEG.map(n=>`<div class="chrow2" data-n="${n}"><span class="ic">🔗</span><span class="nm">${n}</span><span class="cn">ربط</span></div>`).join('')}</div>`,
+ admins:()=>`<div class="setwrap">
+   <div class="admcard"><span class="at">الأدمنز</span><button class="manage">إدارة</button><span class="ad">تعاون بسلاسة مع فريقك، عيّن الأدوار، وبسّط إدارة الحساب لإنتاجية أعلى.</span></div>
+   <div class="admcard"><span class="at">فرق الوارد</span><button class="manage">إدارة</button><span class="ad">حسّن إدارة محادثات الوارد بتجميع أعضاء الفريق حسب المهارات والأقسام ومستويات الدعم.</span></div>
+   <div class="admcard"><span class="at">ساعات العمل</span><button class="manage">إدارة</button><span class="ad">تتبّع أداء الموظفين بناءً على ساعات عملهم.</span></div>
+  </div>`,
+ custom:()=>`<div class="setwrap">
+   <div class="srow"><div><div class="st">الترجمات</div><div class="sd">غيّر أي نص تستخدمه الفلوهات الجاهزة. احصل على ملف الترجمة.</div></div><div class="ctl"><button class="btn ghost" onclick="toast('رفع ملف ترجمة — نسخة تجريبية')">رفع ملف</button></div></div>
+   <div class="ssect">عام</div>
+   <div class="srow"><div><div class="st">إلغاء الاشتراك</div><div class="sd">عندما يرسل العميل 'STOP' أو 'UNSUBSCRIBE'.</div></div><div class="ctl">${defdd()}</div></div>
+   <div class="srow"><div><div class="st">الاشتراك</div><div class="sd">عندما يرسل العميل 'START' أو 'SUBSCRIBE'.</div></div><div class="ctl">${defdd()}</div></div>
+   <div class="ssect">التجارة الإلكترونية</div>
+   ${ECOMM.map(n=>`<div class="srow"><div><div class="st">${n}</div></div><div class="ctl">${defdd()}</div></div>`).join('')}
+  </div>`,
+};
+function show(t){
+ document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+ $('pane').innerHTML=PANES[t]();
+ $('idsfoot').style.display=t==='general'?'flex':'none';
+ if(t==='general'){
+  $('brandcolor').oninput=e=>{document.documentElement.style.setProperty('--accent',e.target.value);};
+  $('devmode').onchange=e=>toast(e.target.checked?'فُعّل وضع التطوير — البوت للأدمنز فقط':'أُلغي وضع التطوير');
+  $('delacc').onclick=()=>toast('نسخة تجريبية — لا يُحذف شيء');
+  $('pane').querySelectorAll('select').forEach(s=>s.onchange=()=>toast('حُفظ الإعداد'));
+ }
+ if(t==='channels')$('pane').querySelectorAll('.chrow2').forEach(r=>r.onclick=()=>{
+   if(r.dataset.n==='WhatsApp')location.href='whatsapp.html';
+   else toast('ربط '+r.dataset.n+' — قريباً في النسخة الحية');
+ });
+ if(t==='integrations')$('pane').querySelectorAll('.chrow2').forEach(r=>r.onclick=()=>toast('ربط '+r.dataset.n+' — قريباً في النسخة الحية'));
+ if(t==='admins')$('pane').querySelectorAll('.manage').forEach(b=>b.onclick=()=>toast('إدارة الفريق — نسخة تجريبية'));
+ if(t==='custom')$('pane').querySelectorAll('select').forEach(s=>s.onchange=()=>toast('حُفظ التخصيص'));
+}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+show('general');
+function toggleTheme(){const d=!document.body.classList.contains('dark');document.body.classList.toggle('dark',d);document.getElementById('themebtn').textContent=d?'الوضع الفاتح':'الوضع الداكن';try{localStorage.setItem('ytheme',d?'dark':'light');}catch(e){}}
+try{if(localStorage.getItem('ytheme')==='dark'){document.body.classList.add('dark');document.getElementById('themebtn').textContent='الوضع الفاتح';}}catch(e){}
+</script>
+</body>
+</html>
