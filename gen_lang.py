@@ -115,7 +115,7 @@ D = {
 "نجاح":"Success","فشل":"Failed","تم التسليم":"Delivered","فشل الإرسال":"Send failed","طلب API خارجي":"External API Request","إشعار المشرفين":"Notify Admins",
 "اكتب رسالة…":"Write a message…","صورة":"Image","فيديو":"Video","مقطع صوتي":"Audio clip","ملف":"File","بطاقة":"Card","كاروسيل":"Carousel",
 "بدون عنوان":"Untitled","-- بانتظار رد العميل --":"-- Waiting for customer's reply --","اطلب البيانات…":"Ask for data…","تم حفظ البيانات":"Data saved",
-"قائمة واتساب — ":"WhatsApp list — ","خيارات":"options","محتوى القالب…":"Template content…","⏳ مؤشر كتابة":"⏳ Typing indicator","▶ تشغيل تجريبي":"▶ Test run","ثوانٍ":"seconds",
+"قائمة واتساب — ":"WhatsApp list — ","خيارات":"options","محتوى القالب…":"Template content…","⏳ مؤشر كتابة":"⏳ Typing indicator","▶ تشغيل تجريبي":"▶ Test run","متصل الآن":"Online now","مسندة إلى:":"Assigned to:","محادثة عبر واتساب":"Conversation via WhatsApp","عميل متكرر":"Repeat customer","ملاحظة داخلية":"Internal note","ثوانٍ":"seconds",
 "اكتب نصك …":"Type your text …","أدخل العنوان الرئيسي …":"Enter the headline …","أو أدخل رابطاً https://…":"Or paste a URL https://…",
 "رابط الصورة https://… (أو ارفعها)":"Image URL https://… (or upload)","الرفع غير مفعّل في الديمو — الصق رابط الصورة":"Upload is disabled in the demo — paste the image URL",
 "اسم الملف أو رابطه":"File name or URL","عنوان البطاقة":"Card title","العنوان الرئيسي":"Headline","العنوان (مطلوب)":"Headline (required)",
@@ -271,6 +271,7 @@ PREFIXES = [
  ["🔁 فلو: ","🔁 Flow: "],
  ["🔁 الكلمة المفتاحية «","🔁 Keyword «"],
  ["↩️ رد تلقائي عبر الكلمة المفتاحية «","↩️ Auto-reply via keyword «"],
+ ["تم حفظ البيانات في","Data saved in"],
  ["تم حفظ البيانات","Data saved"],
  ["قائمة واتساب — ","WhatsApp list — "],
 ]
