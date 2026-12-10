@@ -610,6 +610,7 @@ const D={
 "معلّقة":"Pending",
 "بانتظار العميل":"Waiting on customer",
 "تعيين متغير":"Set Variable",
+"اكتمل التنفيذ":"Execution finished",
 "Set Variable — خزّن قيمة في متغير {{var}}":"Set Variable — store a value in a {{var}} variable",
 "اسم المتغير":"Variable name",
 "التعبير":"Expression",

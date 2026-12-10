@@ -80,10 +80,12 @@ function renderKV(){
  S.flags.forEach(f=>pills.push(`<span class="pill tagp">${esc(f)}</span>`));
  kv.innerHTML=pills.join('')||'<span class="pill">لا بيانات بعد</span>';
 }
+let runT0=0,stepN=0;
 function log(name,result,cls){
  const t=new Date().toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+ const elap=runT0?((performance.now()-runT0)/1000):0;
  const li=document.createElement('div');li.className='li';
- li.innerHTML=`<span>${cls==='er'?'✖':cls==='br'?'⑂':'✔'}</span><span><b>${esc(name)}</b>${result?` — ${result}`:''}</span><span style="margin-right:auto">${t}</span>`;
+ li.innerHTML=`<span>${cls==='er'?'✖':cls==='br'?'⑂':'✔'}</span><span><span style="opacity:.55;font-size:10px;font-weight:700">#${++stepN}</span> <b>${esc(name)}</b>${result?` — ${result}`:''}</span><span style="margin-right:auto;white-space:nowrap"><span style="opacity:.6;font-size:10px">+${elap.toFixed(1)}s</span> ${t}</span>`;
  li.querySelector('span').className=cls||'ok';
  logEl.appendChild(li);logEl.scrollTop=logEl.scrollHeight;
 }
@@ -392,7 +394,7 @@ async function runFrom(id){
    default:log(T.n,'نوع غير قابل للتنفيذ بعد','er');cur=nextOf(cur);continue;
   }
  }
- if(running){sys('<b>انتهى الفلو</b> — اضغط «إعادة التشغيل» للتجربة من جديد.');log('نهاية الفلو');}
+ if(running){sys('<b>انتهى الفلو</b> — اضغط «إعادة التشغيل» للتجربة من جديد.');log('اكتمل التنفيذ',`${stepN} خطوة خلال ${((performance.now()-runT0)/1000).toFixed(1)} ث ✓`);}
  running=false;const ka=kwAny();inp.disabled=!ka;sendBtn.disabled=!ka;if(ka)inp.placeholder='اكتب رد العميل أو كلمة مفتاحية…';
 }
 /* ——— الفتح والإغلاق ——— */
@@ -407,7 +409,7 @@ function startRun(){
  running=false;if(pending){const r=pending;pending=null;r('');}
  msgs.innerHTML='';logEl.innerHTML='';S=newState();renderKV();
  inp.value='';inp.disabled=true;sendBtn.disabled=true;
- running=true;
+ running=true;runT0=performance.now();stepN=0;
  sys(`بدأت المحاكاة — المحفز: <b>${esc((flow.nodes.find(n=>n.type==='start').d.trigger)||'أول رسالة')}</b>`);
  const stNode=flow.nodes.find(n=>n.type==='start');
  runFrom(stNode.id);
