@@ -344,24 +344,36 @@ async function execBooking(n){
  const day=days[dayIdx];const dayStr=arDay(day);meBub(dayStr);
  log('حجز موعد',`العميل اختار اليوم: ${esc(dayStr)}`);
  const startM=(parseInt(d.from)||10)*60,endM=(parseInt(d.to)||19)*60;
+ const cap=parseInt(d.cap)||2;
+ let counts={};try{counts=JSON.parse(localStorage.getItem('yorida-booking-counts')||'{}');}catch(e){}
+ const ck=ts=>svc+'|'+dayStr+'|'+ts;
+ const seed=m=>((day.getDate()+day.getMonth()*31+m/slot)%(cap+1));
  await typing(400);
  const b2=botBub(`🕐 الأوقات المتاحة يوم <b>${esc(dayStr)}</b>:`);
  const box2=document.createElement('div');box2.className='opts';box2.style.display='grid';box2.style.gridTemplateColumns='repeat(3,1fr)';b2.appendChild(box2);
  const tsel=await new Promise(res=>{
+  let shown=0;
   for(let m=startM;m<endM;m+=slot){
-   const booked=((day.getDate()+day.getMonth()*31+m/slot)%4===0);
-   const bn=document.createElement('button');bn.className='optbtn';bn.textContent=fmtT(m);
-   if(booked){bn.disabled=true;bn.textContent=fmtT(m)+' · محجوز';}
-   else bn.onclick=()=>{box2.querySelectorAll('.optbtn').forEach(o=>o.disabled=true);bn.classList.add('picked');res(m);};
+   const t=fmtT(m);const taken=seed(m)+(counts[ck(t)]||0);
+   if(taken>=cap)continue;
+   shown++;
+   const bn=document.createElement('button');bn.className='optbtn';bn.textContent=t+' · متبقي '+(cap-taken);
+   bn.onclick=()=>{box2.querySelectorAll('.optbtn').forEach(o=>o.disabled=true);bn.classList.add('picked');res(m);};
    box2.appendChild(bn);
   }
+  if(!shown){box2.innerHTML='<div style="grid-column:1/-1;font-size:12px;color:var(--muted);padding:6px">لا توجد أوقات متاحة في هذا اليوم — اكتملت كل المواعيد.</div>';}
  });
  if(!running)return;
  const timeStr=fmtT(tsel);meBub(timeStr);
+ const before=seed(tsel)+(counts[ck(timeStr)]||0);
+ counts[ck(timeStr)]=(counts[ck(timeStr)]||0)+1;
+ try{localStorage.setItem('yorida-booking-counts',JSON.stringify(counts));}catch(e){}
+ const total=before+1;
  S.fields['booking_day']=dayStr;S.fields['booking_time']=timeStr;renderKV();
- log('حجز موعد',`حُفظ <b>{{booking_day}}</b> = ${esc(dayStr)} · <b>{{booking_time}}</b> = ${esc(timeStr)}`);
+ log('حجز موعد',`حُفظ <b>{{booking_day}}</b> = ${esc(dayStr)} · <b>{{booking_time}}</b> = ${esc(timeStr)} — الحجز ${total} من ${cap} لهذا الموعد`);
+ if(total>=cap)log('حجز موعد','اكتمل عدد هذا الموعد — سيُخفى تلقائياً من قائمة العملاء','br');
  await typing(400);
- botBub(`✅ تم حجز موعدك: <b>${esc(dayStr)}</b> — <b>${esc(timeStr)}</b><br><span style="font-size:11px;color:var(--muted)">${esc(svc)} · بانتظارك!</span>`);
+ botBub(`✅ تم حجز موعدك: <b>${esc(dayStr)}</b> — <b>${esc(timeStr)}</b><br><span style="font-size:11px;color:var(--muted)">${esc(svc)} · الحجز ${total} من أصل ${cap} لهذا الموعد</span>`);
 }
 /* ——— الحلقة الرئيسية ——— */
 async function runFrom(id){

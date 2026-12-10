@@ -346,7 +346,7 @@ function preview(n){
   case 'msg':return (d.items||[]).map(itemRow).join('')+(d.qrs||[]).map(q=>`<div class="bpill qr">↩ ${esc(q.label)}</div>`).join('')||'<span class="dim">اكتب رسالة…</span>';
   case 'actions':return (d.items||[]).map(actRow).join('')||'<span class="dim">أضف إجراءً من لوحة التحرير</span>';
   case 'setvar':{const lbl=(SETVAR_EXPRS.find(e=>e[0]===(d.expr||'now'))||['',''])[1];return `<div class="kcondbox"><span class="kattr">{{${esc(d.varname||'متغير')}}}</span> <span class="kop">=</span> <span class="kval">${d.expr==='custom'?esc(d.value||'…'):esc(lbl)}</span></div>`;}
-  case 'booking':{const h=x=>{const v=+x||0;const ap=v<12?'ص':'م';const hh=v%12||12;return hh+':00 '+ap;};return `<div class="kcondbox">📅 ${esc(d.service||'داخل المركز')} — ${esc(d.days_ahead||'5')} أيام · كل ${esc(d.slot||'30')} دقيقة</div><div class="dim" style="font-size:11px;margin-top:5px;line-height:1.7">من ${h(d.from||'10')} إلى ${h(d.to||'19')}<br>يُحفظ في {{booking_day}} و {{booking_time}}</div>`;}
+  case 'booking':{const h=x=>{const v=+x||0;const ap=v<12?'ص':'م';const hh=v%12||12;return hh+':00 '+ap;};return `<div class="kcondbox">📅 ${esc(d.service||'داخل المركز')} — ${esc(d.days_ahead||'5')} أيام · كل ${esc(d.slot||'30')} دقيقة · سعة ${esc(d.cap||'2')}</div><div class="dim" style="font-size:11px;margin-top:5px;line-height:1.7">من ${h(d.from||'10')} إلى ${h(d.to||'19')}<br>يُحفظ في {{booking_day}} و {{booking_time}}</div>`;}
   case 'condition':{const boxes=(d.conds||[]).map(c=>`<div class="kcondbox"><span class="kattr">${esc(c.field)}</span> <span class="kop">${esc(c.op)}</span> <span class="kval">${esc(c.value||'')}</span></div>`).join('');return `<div class="opt kcondrow" data-o="0"><div class="kcondcol">${boxes||'<div class="kcondbox"><span class="kop">بدون شروط بعد</span></div>'}</div><div class="kout"><span class="odot" style="border-color:#008000"></span></div></div>`;}
   case 'wait':return d.dtype==='duration'?`انتظار ${esc(d.val||'')} ${esc(d.unit||'ثوانٍ')}`:d.dtype==='date'?`حتى تاريخ ${esc(d.date||'')}`:`حتى حقل التاريخ {{${esc(d.field||'')}}}`;
   case 'followup':return `انتظر ${esc(d.after||'1')} ${esc(d.unit||'ساعة')} ومتابعة.<div class="dim" style="font-size:11px;margin-top:5px;line-height:1.6">لن تُرسل المتابعة إذا ردّ العميل قبل انتهاء الوقت.</div>`;
@@ -511,7 +511,7 @@ document.addEventListener('pointerdown',ev=>{
  document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);
 },true);
 /* إضافة / حذف */
-function baseFor(type){return{start:{trigger:'',_v3:1},msg:{channel:'WhatsApp',items:[{kind:'text',body:''}],qrs:[],_v3:1},startflow:{flow:'',_v3:1},actions:{items:[],_v3:1},setvar:{varname:'',expr:'now',value:'',_v3:1},booking:{service:'داخل المركز',days_ahead:'5',slot:'30',days:'0,1,2,3,4,5,6',from:'10',to:'19',_v3:1},condition:{all:true,conds:[],_v3:1},wait:{dtype:'duration',val:'10',unit:'ثوانٍ',interval:false,_v3:1},followup:{after:'1',unit:'ساعة',_v3:1},email:{topic:'',from:'info@yorida.chat',to:'{{email}}',subject:'',preheader:'',headline:'',image:'',body:'',buttons:[],items:[],_v3:1},split:{variants:[{pct:50},{pct:50}],_v3:1},landing:{_v3:1},note:{text:'',_v3:1}}[type];}
+function baseFor(type){return{start:{trigger:'',_v3:1},msg:{channel:'WhatsApp',items:[{kind:'text',body:''}],qrs:[],_v3:1},startflow:{flow:'',_v3:1},actions:{items:[],_v3:1},setvar:{varname:'',expr:'now',value:'',_v3:1},booking:{service:'داخل المركز',days_ahead:'5',slot:'30',days:'0,1,2,3,4,5,6',from:'10',to:'19',cap:'2',_v3:1},condition:{all:true,conds:[],_v3:1},wait:{dtype:'duration',val:'10',unit:'ثوانٍ',interval:false,_v3:1},followup:{after:'1',unit:'ساعة',_v3:1},email:{topic:'',from:'info@yorida.chat',to:'{{email}}',subject:'',preheader:'',headline:'',image:'',body:'',buttons:[],items:[],_v3:1},split:{variants:[{pct:50},{pct:50}],_v3:1},landing:{_v3:1},note:{text:'',_v3:1}}[type];}
 function addNode(type,after){
  snap();
  const base=baseFor(type);
@@ -583,7 +583,8 @@ function openEdit(n){
   f+=`<div class="efield"><label>أيام العمل</label><div style="display:flex;flex-wrap:wrap;">${ARW.map((w,i)=>`<label style="${dayStyle}"><input type="checkbox" data-bday="${i}" ${daysSet.includes(String(i))?'checked':''}> ${w}</label>`).join('')}</div></div>`;
   f+=`<div class="efield"><label>الأوقات المتاحة</label><div class="eoptrow"><select data-k="from">${hrs.map(([v,l])=>`<option value="${v}" ${v===(d.from||'10')?'selected':''}>${l}</option>`).join('')}</select><span class="dim">إلى</span><select data-k="to">${hrs.map(([v,l])=>`<option value="${v}" ${v===(d.to||'19')?'selected':''}>${l}</option>`).join('')}</select></div></div>`;
   f+=fld('الفاصل بين المواعيد',`<select data-k="slot">${[['30','٣٠ دقيقة'],['60','٦٠ دقيقة']].map(([v,l])=>`<option value="${v}" ${v===(d.slot||'30')?'selected':''}>${l}</option>`).join('')}</select>`);
-  f+=`<div class="fnote">بعض المواعيد تظهر «محجوزة» كبيانات تجريبية. يحفظ اليوم في {{booking_day}} والوقت في {{booking_time}}.</div>`;
+  f+=fld('العدد لكل موعد (السعة)',`<select data-k="cap">${['1','2','3','5'].map(x=>`<option ${x===(d.cap||'2')?'selected':''}>${x}</option>`).join('')}</select>`);
+  f+=`<div class="fnote">عند اكتمال عدد الحجوزات في موعد يُخفى تلقائياً من قائمة العميل. المحاكاة تعد الحجوزات فعلياً بين جولات Test run. يحفظ اليوم في {{booking_day}} والوقت في {{booking_time}}.</div>`;
  }
  if(n.type==='condition'){
   f+=`<div class="ktitle2">هل يطابق المستخدم</div>`;
