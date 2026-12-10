@@ -52,7 +52,7 @@ function icon(k,s){if(FILLED_ICONS[k])return `<svg width="${s||19}" height="${s|
 const CH_ICON={'WhatsApp':'whatsapp','Messenger':'messenger','Instagram':'instagram','TikTok':'tiktok','Telegram':'telegram','Viber':'viber','Google Business Message':'gbm','Omnichannel':'omni','SMS':'sms','Webchat':'webchat','RCS':'rcs','Voice':'voice','Facebook Comment Reply':'fbcomment','Instagram Comment Reply':'igcomment'};
 const CH_COLOR={'WhatsApp':'#25D366','Messenger':'#0084FF','Instagram':'#E1306C','TikTok':'#111111','Telegram':'#26A5E4','Viber':'#7360F2','Google Business Message':'#1A73E4','Omnichannel':'#7c5cbf','SMS':'#16a34a','Webchat':'#64748b','RCS':'#0ea5e9','Voice':'#475569','Facebook Comment Reply':'#1877F2','Instagram Comment Reply':'#E1306C'};
 function nodeIcon(n){if(n.type==='msg'){const ch=n.d.channel||'WhatsApp';return icon(CH_ICON[ch]||'msg');}return icon(n.type);}
-function nodeIconColor(n,T){if(n.type==='start')return '#fa4659';if(n.type==='msg')return CH_COLOR[n.d.channel||'WhatsApp']||T.c;return T.c;}
+function nodeIconColor(n,T){if(n.type==='start')return '#fa4659';if(n.type==='msg')return '#303133';if(n.type==='actions')return '#ffcd58';if(n.type==='condition')return '#008a79';return T.c;}
 function nodeTitle(n,T){if((n.d.customTitle||'').trim())return n.d.customTitle.trim();let t=T.n;if(n.type==='msg'){if(n._ord>0)t+=' #'+n._ord;}else if(!['start','note','email','landing'].includes(n.type)){t+=' #'+(n._ord+1);}return t;}
 const PALETTE=['msg','startflow','actions','condition','wait','followup','email','split','landing','note'];
 const SPLIT_COLORS=['#ff494a','#13ce66','#50bfff','#f7ba2a','#9b59b6','#e67e22','#1abc9c','#e84393'];
@@ -274,7 +274,7 @@ function itemRow(it){
 function actRow(it){
  switch(it.kind){
   case 'api':return `<div class="kbd"><span class="kbdup"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 16l-4-4-4 4"/><path d="M12 12v9"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg></span><span class="kbdtitle">طلب API خارجي</span><div class="opt aout" data-o="0"><span>نجاح</span><span class="odot" style="border-color:#008000;background:#008000"></span></div><div class="opt aout" data-o="1"><span>فشل</span><span class="odot" style="border-color:#ff0000;background:#ff0000"></span></div></div>`;
-  case 'notify':return `<div class="kact"><div class="kdescr2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>إشعار المشرفين</span></div><div class="ksub">${esc(it.text||'')}</div></div>`;
+  case 'notify':return `<div class="kact"><div class="kdescr2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" style="stroke:#ffcd58"/></svg><span>إشعار المشرفين</span></div><div class="ksub">${esc(it.text||'')}</div></div>`;
   case 'transfer_human':return `<div class="ibox">👤 تحويل المحادثة لموظف${it.to?` — ${esc(it.to)}`:''}</div>`;
   case 'transfer_bot':return `<div class="ibox">🤖 تحويل المحادثة للبوت</div>`;
   case 'assign_admin':return `<div class="ibox">👤 تعيين لأدمن: ${esc(it.admin||'')}</div>`;
