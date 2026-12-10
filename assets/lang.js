@@ -10,6 +10,13 @@ const root=document.documentElement;
 if(lang==='en'){root.lang='en';root.dir='ltr';}
 window.__YLANG=lang;
 const D={
+"Time Slot Booking — يعرض أياماً وأوقات متاحة ويحفظ اختيار العميل":"Time Slot Booking - shows available days & times and saves the customer's choice",
+"اسم الخدمة":"Service name",
+"عدد الأيام المعروضة":"Days to show",
+"الفاصل بين المواعيد":"Slot interval",
+"ساعات العمل المطبقة: السبت–الخميس 10 صباحاً – 7 مساءً، والجمعة 2 ظهراً – 10 مساءً. بعض المواعيد تظهر «محجوزة» كبيانات تجريبية. يحفظ اليوم في {{booking_day}} والوقت في {{booking_time}}.":"Working hours applied: Sat-Thu 10 AM - 7 PM, Friday 2 PM - 10 PM. Some slots show as booked (demo data). Saves the day to {{booking_day}} and the time to {{booking_time}}.",
+"السبت–الخميس 10 ص – 7 م · الجمعة 2 – 10 م":"Sat-Thu 10 AM - 7 PM · Friday 2 - 10 PM",
+"يُحفظ في {{booking_day}} و {{booking_time}}":"Saved to {{booking_day}} and {{booking_time}}",
 "التثبيتات":"Installs",
 "بحث...":"Search...",
 "تتيح لك القوالب نسخ الفلوهات والمحتويات الأخرى بسرعة إلى حسابات أخرى.":"Templates allow you to quickly copy flows and other content to other accounts.",

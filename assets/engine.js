@@ -321,6 +321,46 @@ async function execFollowup(n){
  if(replied){log('متابعة','ردّ العميل قبل انتهاء المدة — أُلغيت المتابعة','br');sys('ردّ العميل في الوقت المناسب — لن تُرسل رسالة المتابعة.');}
  else log('متابعة',`لم يردّ العميل خلال ${esc(d.after||'')} ${esc(d.unit||'')} — تُرسل المتابعة`);
 }
+/* ——— بلوك حجز الموعد ——— */
+const AR_DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const AR_MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function arDay(dt){return AR_DAYS[dt.getDay()]+' '+dt.getDate()+' '+AR_MONTHS[dt.getMonth()];}
+function fmtT(mins){const h=Math.floor(mins/60),m=mins%60;const ap=h<12?'ص':'م';let hh=h%12;if(hh===0)hh=12;return hh+':'+String(m).padStart(2,'0')+' '+ap;}
+async function execBooking(n){
+ const d=n.d||{};const daysN=parseInt(d.days_ahead)||5;const slot=parseInt(d.slot)||30;const svc=(d.service||'داخل المركز').trim();
+ await typing(500);
+ const now=new Date();const days=[];
+ for(let i=0;days.length<daysN&&i<14;i++)days.push(new Date(now.getFullYear(),now.getMonth(),now.getDate()+i));
+ const b1=botBub(`📅 <b>${esc(svc)}</b> — اختر اليوم المناسب لموعدك:`);
+ const box1=document.createElement('div');box1.className='opts';b1.appendChild(box1);
+ const dayIdx=await new Promise(res=>{
+  days.forEach((dt,i)=>{const bn=document.createElement('button');bn.className='optbtn';bn.textContent=arDay(dt);
+   bn.onclick=()=>{box1.querySelectorAll('.optbtn').forEach(o=>o.disabled=true);bn.classList.add('picked');res(i);};
+   box1.appendChild(bn);});
+ });
+ if(!running)return;
+ const day=days[dayIdx];const dayStr=arDay(day);meBub(dayStr);
+ log('حجز موعد',`العميل اختار اليوم: ${esc(dayStr)}`);
+ const fri=day.getDay()===5;const startM=fri?14*60:10*60,endM=fri?22*60:19*60;
+ await typing(400);
+ const b2=botBub(`🕐 الأوقات المتاحة يوم <b>${esc(dayStr)}</b>:`);
+ const box2=document.createElement('div');box2.className='opts';box2.style.display='grid';box2.style.gridTemplateColumns='repeat(3,1fr)';b2.appendChild(box2);
+ const tsel=await new Promise(res=>{
+  for(let m=startM;m<endM;m+=slot){
+   const booked=((day.getDate()+day.getMonth()*31+m/slot)%4===0);
+   const bn=document.createElement('button');bn.className='optbtn';bn.textContent=fmtT(m);
+   if(booked){bn.disabled=true;bn.textContent=fmtT(m)+' · محجوز';}
+   else bn.onclick=()=>{box2.querySelectorAll('.optbtn').forEach(o=>o.disabled=true);bn.classList.add('picked');res(m);};
+   box2.appendChild(bn);
+  }
+ });
+ if(!running)return;
+ const timeStr=fmtT(tsel);meBub(timeStr);
+ S.fields['booking_day']=dayStr;S.fields['booking_time']=timeStr;renderKV();
+ log('حجز موعد',`حُفظ <b>{{booking_day}}</b> = ${esc(dayStr)} · <b>{{booking_time}}</b> = ${esc(timeStr)}`);
+ await typing(400);
+ botBub(`✅ تم حجز موعدك: <b>${esc(dayStr)}</b> — <b>${esc(timeStr)}</b><br><span style="font-size:11px;color:var(--muted)">${esc(svc)} · بانتظارك!</span>`);
+}
 /* ——— الحلقة الرئيسية ——— */
 async function runFrom(id){
  let cur=id, hops=0;
@@ -372,6 +412,7 @@ async function runFrom(id){
     log('توزيع عشوائي',`سحب عشوائي → المسار ${idx+1} (${+vs[idx].pct||0}%)`,'br');
     cur=nextOf(cur,idx);continue;
    }
+   case 'booking':await execBooking(n);if(!running)return;cur=nextOf(cur);continue;
    case 'actions':await execActions(n);cur=nextOf(cur);continue;
    case 'email':{
     const d=n.d||{};
