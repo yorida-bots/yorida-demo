@@ -43,8 +43,8 @@
           <button data-act="assign">👤 تعيين المحادثة لأدمن</button>
           <button data-act="tag">🏷 إضافة وسم</button>
           <button data-act="field">🧩 تعيين حقل مخصص</button>
-          <button data-act="export">⬇ تصدير البيانات</button>
-          <button data-act="import">⬆ استيراد جهات اتصال</button>
+          <button data-act="export">⬇ تصدير البيانات (Excel/CSV)</button>
+          <button data-act="import">⬆ استيراد جهات اتصال (Excel/CSV)</button>
           <button data-act="more">⋯ خيارات إضافية <span class="sub">▸</span></button>
           <button data-act="delete" class="danger">🗑 حذف العميل</button>
         </div>
@@ -76,9 +76,10 @@
     <div class="row"><button class="btn ghost" id="cmcancel">إلغاء</button><button class="btn" id="cmok">تطبيق</button></div>
   </div>
 </div>
-<input type="file" id="csvfile" accept=".csv,text/csv" style="display:none">
+<input type="file" id="csvfile" accept=".csv,.xlsx,.xls,text/csv" style="display:none">
 <div class="toast" id="toast"></div>
-<script src="assets/contacts.js?v=2"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="assets/contacts.js?v=3"></script>
 <script>
 function toggleTheme(){const d=!document.body.classList.contains('dark');document.body.classList.toggle('dark',d);document.getElementById('themebtn').textContent=d?'الوضع الفاتح':'الوضع الداكن';try{localStorage.setItem('ytheme',d?'dark':'light');}catch(e){}}
 try{if(localStorage.getItem('ytheme')==='dark'){document.body.classList.add('dark');document.getElementById('themebtn').textContent='الوضع الفاتح';}}catch(e){}

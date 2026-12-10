@@ -17,17 +17,24 @@ let sel=new Set(), conds=[];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._x);t._x=setTimeout(()=>t.classList.remove('show'),1800);}
+/* خريطة الحقول: تسمية عربية ← مفتاح داخلي */
+const FIELD_MAP={'الاسم':'__name','المصدر':'__source','الوسوم':'__tags','معين إلى':'__assigned','الحي':'district','رقم الطلب':'order_no','نوع السيارة':'car_type'};
+const FIELD_LABEL={district:'الحي',order_no:'رقم الطلب',car_type:'نوع السيارة',customer_name:'اسم العميل',booking_ref:'مرجع الحجز',total_fees:'إجمالي الرسوم'};
+function fieldVal(c,key){
+ if(key==='__name')return c.name;if(key==='__source')return c.source;if(key==='__tags')return c.tags.join('،');if(key==='__assigned')return c.assigned;
+ return c.fields[key]??'';
+}
 function match(c){
  const q=$('q').value.trim();
  if(q&&!(c.name.includes(q)||c.phone.includes(q)))return false;
  for(const cd of conds){
-  const v=cd.field==='الاسم'?c.name:cd.field==='المصدر'?c.source:cd.field==='الوسوم'?c.tags.join('،'):cd.field==='معين إلى'?c.assigned:(c.fields[cd.field]??'');
+  const v=String(fieldVal(c,FIELD_MAP[cd.field]??cd.field));
   const x=cd.value;
   if(cd.op==='يساوي'&&v!==x)return false;
   if(cd.op==='لا يساوي'&&v===x)return false;
-  if(cd.op==='يحتوي'&&!String(v).includes(x))return false;
-  if(cd.op==='له قيمة'&&!String(v).trim())return false;
-  if(cd.op==='بلا قيمة'&&String(v).trim())return false;
+  if(cd.op==='يحتوي'&&!v.includes(x))return false;
+  if(cd.op==='له قيمة'&&!v.trim())return false;
+  if(cd.op==='بلا قيمة'&&v.trim())return false;
  }
  return true;
 }
@@ -50,7 +57,7 @@ function render(){
  document.querySelectorAll('#rows tr').forEach(tr=>tr.onclick=e=>{if(e.target.closest('input,select'))return;const i=+tr.dataset.i;sel.has(i)?sel.delete(i):sel.add(i);render();});
 }
 /* ——— الفلترة ——— */
-const C_FIELDS=['الاسم','المصدر','الوسوم','معين إلى','district','order_no','car_type'];
+const C_FIELDS=Object.keys(FIELD_MAP);
 const C_OPS=['يحتوي','يساوي','لا يساوي','له قيمة','بلا قيمة'];
 function renderConds(){
  $('conds').innerHTML=conds.map((cd,i)=>`<div class="fcond">
@@ -81,26 +88,81 @@ menu.querySelectorAll('button').forEach(b=>b.onclick=()=>{
  const act=b.dataset.act, selArr=[...sel];
  if(act==='assign')openModal('تعيين المحادثة لأدمن',`<label>الأدمن</label><select id="mv">${ADMINS.filter(a=>a!=='غير معيّن').map(a=>`<option>${a}</option>`).join('')}</select>`,()=>{selArr.forEach(i=>contacts[i].assigned=$('mv').value);toast(`عُيّن ${selArr.length} عميل إلى ${$('mv')?$('mv').value:''}`);sel.clear();render();});
  else if(act==='tag')openModal('إضافة وسم',`<label>الوسم</label><select id="mv">${TAGS.map(t=>`<option>${t}</option>`).join('')}</select>`,()=>{const t=$('mv').value;selArr.forEach(i=>{if(!contacts[i].tags.includes(t))contacts[i].tags.push(t);});toast(`أُضيف وسم «${t}» إلى ${selArr.length} عميل`);sel.clear();render();});
- else if(act==='field')openModal('تعيين حقل مخصص',`<label>الحقل</label><select id="mf">${FIELDS.map(f=>`<option>${f}</option>`).join('')}</select><label>القيمة</label><input id="mv" placeholder="القيمة …">`,()=>{const f=$('mf').value,v=$('mv').value;selArr.forEach(i=>contacts[i].fields[f]=v);toast(`عُيّن ${f} لـ ${selArr.length} عميل`);sel.clear();render();});
+ else if(act==='field')openModal('تعيين حقل مخصص',`<label>الحقل</label><select id="mf">${FIELDS.map(f=>`<option value="${f}">${FIELD_LABEL[f]||f}</option>`).join('')}</select><label>القيمة</label><input id="mv" placeholder="القيمة …">`,()=>{const f=$('mf').value,v=$('mv').value;selArr.forEach(i=>contacts[i].fields[f]=v);toast(`عُيّن ${FIELD_LABEL[f]||f} لـ ${selArr.length} عميل`);sel.clear();render();});
  else if(act==='delete')openModal('حذف العميل',`<div style="font-size:13px;color:var(--muted);line-height:1.8">سيُحذف ${selArr.length} عميل من القائمة التجريبية. متأكد؟</div>`,()=>{contacts=contacts.filter((c,i)=>!sel.has(i));toast(`حُذف ${selArr.length} عميل`);sel.clear();render();});
- else if(act==='export'){
-  const hdr='name,phone,source,tags,assigned,last_seen,date\n';
-  const csv=hdr+selArr.map(i=>{const c=contacts[i];return [c.name,c.phone,c.source,c.tags.join('|'),c.assigned,c.seen,c.date].map(x=>`"${String(x).replace(/"/g,'""')}"`).join(',');}).join('\n');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='yorida-contacts.csv';a.click();
-  toast(`صُدّر ${selArr.length} عميل كملف CSV`);
- }else if(act==='import'){$('csvfile').click();}
+ else if(act==='export')exportFlow(selArr);
+ else if(act==='import'){$('csvfile').click();}
  else if(act==='more')toast('خيارات إضافية: دمج المكرر، تحديث آخر ظهور — قريباً في الديمو');
 });
+/* ——— التصدير: Excel أو CSV ——— */
+function rowsFor(selArr){
+ return selArr.map(i=>{const c=contacts[i];return {
+  'الاسم':c.name,'الجوال':c.phone,'المصدر':c.source,'الوسوم':c.tags.join('|'),'معين إلى':c.assigned,'آخر ظهور':c.seen,'التاريخ':c.date,
+  'الحي':c.fields.district||'','رقم الطلب':c.fields.order_no||'','نوع السيارة':c.fields.car_type||''};});
+}
+function exportFlow(selArr){
+ openModal('تصدير البيانات',`<div style="font-size:12.5px;color:var(--muted);margin-bottom:10px">سيُصدَّر ${selArr.length} عميل بكل الحقول المخصصة. اختر صيغة الملف:</div>
+ <div style="display:flex;gap:8px"><button class="btn" id="xxls" style="flex:1">⬇ ملف Excel (.xlsx)</button><button class="btn ghost" id="xcsv" style="flex:1">⬇ ملف CSV</button></div>`,()=>{});
+ document.querySelector('#cmodal .row').style.display='none';
+ $('xxls').onclick=()=>{
+  const ws=XLSX.utils.json_to_sheet(rowsFor(selArr));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'جهات الاتصال');
+  XLSX.writeFile(wb,'yorida-contacts.xlsx');
+  $('cmodal').classList.remove('open');toast(`صُدّر ${selArr.length} عميل كملف Excel`);
+ };
+ $('xcsv').onclick=()=>{
+  const rows=rowsFor(selArr),hdr=Object.keys(rows[0]||{});
+  const csv=hdr.join(',')+'\n'+rows.map(r=>hdr.map(h=>`"${String(r[h]??'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='yorida-contacts.csv';a.click();
+  $('cmodal').classList.remove('open');toast(`صُدّر ${selArr.length} عميل كملف CSV`);
+ };
+}
+/* ——— الاستيراد: Excel/CSV مع مطابقة الأعمدة ——— */
+const MAP_OPTS=[['ignore','تجاهل'],['name','الاسم'],['phone','الجوال'],['tags','الوسوم'],['assigned','معين إلى'],['district','الحي'],['order_no','رقم الطلب'],['car_type','نوع السيارة']];
+function guessMap(h){
+ const s=String(h).toLowerCase();
+ if(/name|اسم/.test(s))return'name';
+ if(/phone|mobile|جوال|هاتف|رقم/.test(s))return'phone';
+ if(/tag|وسم/.test(s))return'tags';
+ if(/assign|معين/.test(s))return'assigned';
+ if(/district|حي/.test(s))return'district';
+ if(/order|طلب/.test(s))return'order_no';
+ if(/car|سيارة/.test(s))return'car_type';
+ return'ignore';
+}
 $('csvfile').onchange=e=>{
  const f=e.target.files[0];if(!f)return;
  const r=new FileReader();
  r.onload=()=>{
-  const lines=String(r.result).split(/\r?\n/).filter(Boolean);
-  let added=0;
-  lines.slice(1).forEach(l=>{const p=l.split(',').map(x=>x.replace(/^"|"$/g,'').trim());if(p[0]){contacts.push({name:p[0],phone:p[1]||'',source:p[2]||'استيراد CSV',tags:p[3]?p[3].split('|'):[],assigned:p[4]||'غير معيّن',seen:p[5]||'—',date:p[6]||new Date().toLocaleDateString('en-GB'),fields:{}});added++;}});
-  toast(`استُورد ${added} عميل من الملف`);render();
+  let data;
+  try{
+   const wb=XLSX.read(r.result,{type:'array'});
+   data=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});
+  }catch(err){toast('تعذّر قراءة الملف — تأكد أنه Excel أو CSV');return;}
+  if(!data.length){toast('الملف فارغ');return;}
+  const cols=Object.keys(data[0]);
+  openModal('استيراد جهات اتصال',`<div style="font-size:12.5px;color:var(--muted);margin-bottom:6px">وُجد ${data.length} صف في «${f.name}». طابق كل عمود مع حقله:</div>
+   ${cols.map((c,ci)=>`<div style="display:flex;align-items:center;gap:8px;margin-top:8px"><span style="flex:1;font-size:12.5px;font-weight:800">${esc(c)}</span><select data-map="${ci}" style="flex:1">${MAP_OPTS.map(o=>`<option value="${o[0]}" ${guessMap(c)===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>`).join('')}`,()=>{
+   const mapping={};
+   document.querySelectorAll('[data-map]').forEach(s=>mapping[cols[+s.dataset.map]]=s.value);
+   if(!Object.values(mapping).includes('phone')&&!Object.values(mapping).includes('name')){toast('طابق عمود الجوال أو الاسم على الأقل');return;}
+   let added=0;
+   data.forEach(row=>{
+    const c={name:'',phone:'',source:'استيراد ملف',tags:[],assigned:'غير معيّن',seen:'—',date:new Date().toLocaleDateString('en-GB'),fields:{}};
+    for(const col in mapping){
+     const t=mapping[col],v=String(row[col]).trim();if(!v)continue;
+     if(t==='name')c.name=v;
+     else if(t==='phone')c.phone=v.replace(/[^0-9+]/g,'');
+     else if(t==='tags')c.tags=v.split(/[|,،]/).map(x=>x.trim()).filter(Boolean);
+     else if(t==='assigned')c.assigned=v;
+     else if(t!=='ignore')c.fields[t]=v;
+    }
+    if(c.name||c.phone){if(!c.name)c.name='عميل '+c.phone.slice(-4);contacts.push(c);added++;}
+   });
+   toast(`استُورد ${added} عميل من الملف`);render();
+  });
  };
- r.readAsText(f);e.target.value='';
+ r.readAsArrayBuffer(f);e.target.value='';
 };
 $('addbtn').onclick=()=>openModal('إنشاء جهة اتصال جديدة',`<label>الجوال</label><input id="mp" placeholder="9665xxxxxxxx" style="direction:ltr;text-align:right"><label>البريد الإلكتروني <span style="color:var(--faint)">(اختياري)</span></label><input id="me" placeholder="email@example.com" style="direction:ltr;text-align:right"><label>الاسم الأول <span style="color:var(--faint)">(اختياري)</span></label><input id="mf" placeholder="الاسم الأول"><label>اسم العائلة <span style="color:var(--faint)">(اختياري)</span></label><input id="ml" placeholder="اسم العائلة"><label>الجنس</label><select id="mg"><option>غير معروف</option><option>ذكر</option><option>أنثى</option></select>`,()=>{
  const p=$('mp').value.trim();if(!p){toast('اكتب رقم الجوال أولاً');return;}
@@ -108,6 +170,8 @@ $('addbtn').onclick=()=>openModal('إنشاء جهة اتصال جديدة',`<la
  contacts.unshift({name:n,phone:p,source:'إضافة يدوية',tags:[],assigned:'غير معيّن',seen:'الآن',date:new Date().toLocaleDateString('en-GB'),fields:{}});
  toast('أُضيف «'+n+'»');render();
 });
+/* استعادة صف أزرار المودال بعد نافذة التصدير */
+new MutationObserver(()=>{const row=document.querySelector('#cmodal .row');if(row&&row.style.display==='none'&&!$('xxls'))row.style.display='';}).observe($('cmb'),{childList:true});
 document.querySelector('#cmodal .row #cmok').textContent='متابعة';
 $('checkall').onchange=()=>{const all=$('checkall').checked;contacts.forEach((c,i)=>{if(match(c)){all?sel.add(i):sel.delete(i);}});render();};
 $('clearSel').onclick=()=>{sel.clear();render();};
