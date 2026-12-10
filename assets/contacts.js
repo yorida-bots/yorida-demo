@@ -142,10 +142,16 @@ $('csvfile').onchange=e=>{
   if(!data.length){toast('الملف فارغ');return;}
   const cols=Object.keys(data[0]);
   openModal('استيراد جهات اتصال',`<div style="font-size:12.5px;color:var(--muted);margin-bottom:6px">وُجد ${data.length} صف في «${f.name}». طابق كل عمود مع حقله:</div>
-   ${cols.map((c,ci)=>`<div style="display:flex;align-items:center;gap:8px;margin-top:8px"><span style="flex:1;font-size:12.5px;font-weight:800">${esc(c)}</span><select data-map="${ci}" style="flex:1">${MAP_OPTS.map(o=>`<option value="${o[0]}" ${guessMap(c)===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>`).join('')}`,()=>{
+   ${cols.map((c,ci)=>`<div style="display:flex;align-items:center;gap:8px;margin-top:8px"><span style="flex:1;font-size:12.5px;font-weight:800">${esc(c)}</span><select data-map="${ci}" style="flex:1">${MAP_OPTS.map(o=>`<option value="${o[0]}" ${guessMap(c)===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>`).join('')}
+   <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border)"><label style="font-size:12px;font-weight:800;color:var(--muted)">وسم يُضاف لكل جهات الاتصال المستوردة <span style="color:var(--faint)">(اختياري)</span></label>
+   <select id="imptag" style="width:100%;margin-top:6px"><option value="">بدون وسم</option>${TAGS.map(t=>`<option>${t}</option>`).join('')}<option value="__new">＋ وسم جديد…</option></select>
+   <input id="imptagnew" placeholder="اسم الوسم الجديد" style="display:none;width:100%;margin-top:8px"></div>`,()=>{
    const mapping={};
    document.querySelectorAll('[data-map]').forEach(s=>mapping[cols[+s.dataset.map]]=s.value);
    if(!Object.values(mapping).includes('phone')&&!Object.values(mapping).includes('name')){toast('طابق عمود الجوال أو الاسم على الأقل');return;}
+   let impTag=$('imptag')?$('imptag').value:'';
+   if(impTag==='__new'){impTag=($('imptagnew').value||'').trim();if(!impTag){toast('اكتب اسم الوسم الجديد أو اختر «بدون وسم»');return;}}
+   if(impTag&&!TAGS.includes(impTag))TAGS.push(impTag);
    let added=0;
    data.forEach(row=>{
     const c={name:'',phone:'',source:'استيراد ملف',tags:[],assigned:'غير معيّن',seen:'—',date:new Date().toLocaleDateString('en-GB'),fields:{}};
@@ -157,10 +163,11 @@ $('csvfile').onchange=e=>{
      else if(t==='assigned')c.assigned=v;
      else if(t!=='ignore')c.fields[t]=v;
     }
-    if(c.name||c.phone){if(!c.name)c.name='عميل '+c.phone.slice(-4);contacts.push(c);added++;}
+    if(c.name||c.phone){if(!c.name)c.name='عميل '+c.phone.slice(-4);if(impTag&&!c.tags.includes(impTag))c.tags.push(impTag);contacts.push(c);added++;}
    });
-   toast(`استُورد ${added} عميل من الملف`);render();
+   toast(`استُورد ${added} عميل من الملف${impTag?` بوسم «${impTag}»`:''}`);render();
   });
+  $('imptag').onchange=()=>{const nw=$('imptag').value==='__new';$('imptagnew').style.display=nw?'block':'none';if(nw)$('imptagnew').focus();};
  };
  r.readAsArrayBuffer(f);e.target.value='';
 };

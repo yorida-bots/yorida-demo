@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>يوريدا — الأدوات</title>
+<link rel="stylesheet" href="assets/style.css?v=10">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;max-width:1000px;margin:8px auto;}
+.tcard{background:var(--panel);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow);padding:34px 24px 28px;text-align:center;cursor:pointer;transition:all .18s;}
+.tcard:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);border-color:var(--accent);}
+.tcard .ic{width:64px;height:64px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:27px;margin:0 auto 16px;}
+.tcard h3{font-size:15px;font-weight:800;}
+.tcard p{font-size:12.5px;color:var(--muted);line-height:1.8;margin-top:9px;}
+#qrout{display:flex;justify-content:center;margin:14px 0 4px;min-height:180px;align-items:center;}
+#qrout img,#qrout canvas{border-radius:10px;border:6px solid #fff;box-shadow:var(--shadow);}
+.frm label{font-size:11.5px;font-weight:800;color:var(--muted);display:block;margin:10px 0 5px;text-align:right;}
+.frm input,.frm select{width:100%;background:var(--panel);border:1.5px solid var(--border);border-radius:11px;padding:10px 13px;font-size:13px;color:var(--text);outline:none;font-family:inherit;}
+.frm input:focus,.frm select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);}
+.genlink{display:flex;gap:7px;margin-top:10px;}
+.genlink input{flex:1;direction:ltr;text-align:left;font-size:11.5px;}
+.mini-tbl{width:100%;border-collapse:collapse;margin-top:12px;font-size:12.5px;}
+.mini-tbl th{font-size:11px;color:var(--faint);font-weight:800;text-align:right;padding:7px 4px;border-bottom:1px solid var(--border);}
+.mini-tbl td{padding:9px 4px;border-bottom:1px solid var(--border);font-weight:600;}
+.mini-tbl tr:last-child td{border-bottom:none;}
+.row2{display:flex;gap:8px;}
+.row2 > *{flex:1;}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand"><div class="mark" style="width:30px;height:30px;border-radius:9px;"><div class="bub" style="width:13px;height:10px;"></div></div><div class="bname" style="font-size:15px;">يوريدا</div></div>
+  <div class="links"><a href="dashboard.html">التحليلات</a><a href="inbox.html">الوارد</a><a href="contacts.html">جهات الاتصال</a><a href="flows.html">الفلوهات</a></div>
+</div>
+<div class="layout">
+  <div class="sidebar">
+    <div class="brand">
+      <div class="mark"><div class="bub"></div></div>
+      <div><div class="bname">يوريدا</div><div class="bsub">بوتات واتساب لمنشأتك</div></div>
+    </div>
+
+    <div class="nav">
+      <a href="dashboard.html"><span class="nic">ت</span>التحليلات</a>
+      <a href="inbox.html"><span class="nic">ص</span>صندوق الوارد<span class="tag">2</span></a>
+      <a href="pipelines.html"><span class="nic">م</span>المسارات</a>
+      <a href="contacts.html"><span class="nic">ج</span>جهات الاتصال</a>
+      <a href="ai.html"><span class="nic">ذ</span>مركز الذكاء</a>
+      <a href="flows.html"><span class="nic">ف</span>الفلوهات</a>
+      <a href="broadcasts.html"><span class="nic">ر</span>الرسائل الجماعية</a>
+      <a href="tools.html" class="on"><span class="nic">أ</span>الأدوات</a>
+      <a href="settings.html"><span class="nic">إ</span>الإعدادات</a>
+      <a href="whatsapp.html"><span class="nic">ق</span>قوالب واتساب</a>
+      <a class="soon"><span class="nic">ن</span>نوّال البوت<span class="tag">قريباً</span></a>
+    </div>
+    <div class="sidefoot"><button class="themebtn" onclick="toggleTheme()" id="themebtn">الوضع الداكن</button></div>
+  </div>
+  <div class="main">
+    <div class="pagehead"><h2>الأدوات</h2></div>
+    <div class="grid">
+      <div class="tcard" data-t="fb"><div class="ic">ⓕ</div><h3>أتمتة إعلانات فيسبوك</h3><p>بِع أكثر واحصل على عملاء أفضل بتأهيل عملاء فيسبوك وإنستغرام المحتملين تلقائياً على واتساب.</p></div>
+      <div class="tcard" data-t="trig"><div class="ic">💡</div><h3>المحفزات والإجراءات</h3><p>استخدم المحفزات لأتمتة المهام عند حدوث أحداث داخل البوت.</p></div>
+      <div class="tcard" data-t="drip"><div class="ic">🗂️</div><h3>الحملات التدريجية</h3><p>أرسل سلسلة رسائل لجهات اتصالك مع الوقت لبناء التفاعل وقيادتهم خلال رحلة الشراء.</p></div>
+      <div class="tcard" data-t="entry"><div class="ic">🔗</div><h3>روابط نقاط الدخول</h3><p>شارك بوتك على المواقع ومنصات التواصل كنقطة دخول لبدء محادثة مع البوت.</p></div>
+      <div class="tcard" data-t="magic"><div class="ic">🪄</div><h3>الروابط السحرية</h3><p>أنشئ روابط لرموز QR.</p></div>
+      <div class="tcard" data-t="qr"><div class="ic">▦</div><h3>مولد رموز QR</h3><p>أنشئ رموز QR لمساعدة عملائك على بدء محادثة مع نشاطك بسرعة في المواقع الفعلية.</p></div>
+    </div>
+  </div>
+</div>
+<div class="cmodal" id="cmodal"><div class="box" style="max-width:520px;"><div class="t" id="cmt"></div><div id="cmb"></div><div class="row"><button class="btn ghost" id="cmcancel">إغلاق</button><button class="btn" id="cmok">حفظ</button></div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._x);t._x=setTimeout(()=>t.classList.remove('show'),1800);}
+function openModal(title,body,onOk,okLabel){$('cmt').textContent=title;$('cmb').innerHTML=body;$('cmok').textContent=okLabel||'حفظ';$('cmodal').classList.add('open');$('cmok').onclick=()=>{if(onOk&&onOk()===false)return;$('cmodal').classList.remove('open');};}
+$('cmcancel').onclick=()=>$('cmodal').classList.remove('open');
+$('cmodal').addEventListener('click',e=>{if(e.target.id==='cmodal')$('cmodal').classList.remove('open');});
+const BASE='https://yorida-bots.github.io/yorida-demo/';
+/* بيانات تجريبية حيّة داخل الصفحة */
+let triggers=[{ev:'رسالة جديدة من عميل',act:'إسناد المحادثة لبوت يوريدا'},{ev:'اكتمال الحجز',act:'إضافة وسم «عميل جديد»'}];
+let drips=[{n:'ترحيب العملاء الجدد',m:3,on:true},{n:'تذكير موعد الصيانة',m:2,on:false}];
+let fbForms=[{f:'حملة سطحات الرياض — نوفمبر',flow:'فلو حجز سطحة',leads:14}];
+function copyLink(id){const el=$(id);el.select();try{navigator.clipboard.writeText(el.value);}catch(e){document.execCommand('copy');}toast('نُسخ الرابط ✓');}
+const PAGES={
+fb:{t:'أتمتة إعلانات فيسبوك',body:()=>`<div class="frm">
+  <p style="font-size:12px;color:var(--muted);line-height:1.8;margin-bottom:8px;">اربط نماذج Lead Ads بفلو، فيدخل كل عميل محتمل الفلو على واتساب تلقائياً.</p>
+  <table class="mini-tbl"><thead><tr><th>النموذج</th><th>الفلو</th><th>العملاء</th></tr></thead><tbody>
+  ${fbForms.map(r=>`<tr><td>${esc(r.f)}</td><td>${esc(r.flow)}</td><td>${r.leads}</td></tr>`).join('')}</tbody></table>
+  <label>اسم النموذج</label><input id="fbf" placeholder="مثال: حملة ديسمبر">
+  <label>الفلو المرتبط</label><select id="fbflow"><option>فلو حجز سطحة</option><option>فلو استفسار التغطية</option><option>فلو الترحيب</option></select></div>`,
+ ok:()=>{const v=$('fbf').value.trim();if(!v)return false;fbForms.push({f:v,flow:$('fbflow').value,leads:0});toast('رُبط النموذج ✓');}},
+trig:{t:'المحفزات والإجراءات',body:()=>`<div class="frm">
+  <table class="mini-tbl"><thead><tr><th>عندما يحدث</th><th>نفّذ</th></tr></thead><tbody>
+  ${triggers.map(r=>`<tr><td>${esc(r.ev)}</td><td>${esc(r.act)}</td></tr>`).join('')}</tbody></table>
+  <label>المحفز</label><select id="trev"><option>رسالة جديدة من عميل</option><option>اكتمال الحجز</option><option>إضافة وسم</option><option>تعيين حقل مخصص</option></select>
+  <label>الإجراء</label><select id="tract"><option>إسناد المحادثة لبوت يوريدا</option><option>إرسال رسالة ترحيب</option><option>إضافة وسم «عميل جديد»</option><option>إشعار فريق العمل</option></select></div>`,
+ ok:()=>{triggers.push({ev:$('trev').value,act:$('tract').value});toast('أُضيف المحفز ✓');}},
+drip:{t:'الحملات التدريجية',body:()=>`<div class="frm">
+  <table class="mini-tbl"><thead><tr><th>الحملة</th><th>الرسائل</th><th>الحالة</th></tr></thead><tbody>
+  ${drips.map(r=>`<tr><td>${esc(r.n)}</td><td>${r.m}</td><td>${r.on?'<span style="color:#1e7d4f;font-weight:800;">مفعّلة</span>':'<span style="color:var(--faint);">متوقفة</span>'}</td></tr>`).join('')}</tbody></table>
+  <label>اسم الحملة</label><input id="drn" placeholder="مثال: متابعة ما بعد الخدمة">
+  <label>عدد الرسائل في السلسلة</label><select id="drm"><option>2</option><option>3</option><option>5</option></select></div>`,
+ ok:()=>{const v=$('drn').value.trim();if(!v)return false;drips.push({n:v,m:+$('drm').value,on:true});toast('أُنشئت الحملة ✓');}},
+entry:{t:'روابط نقاط الدخول',body:()=>`<div class="frm">
+  <label>اسم نقطة الدخول</label><input id="ens" placeholder="مثال: انستغرام-البايو" value="انستغرام-البايو">
+  <label>الرابط الجاهز للمشاركة</label>
+  <div class="genlink"><input id="enl" readonly value="${BASE}?ref=bio"><button class="btn ghost" onclick="copyLink('enl')">نسخ</button></div>
+  <p style="font-size:11px;color:var(--faint);margin-top:10px;line-height:1.7;">كل ضغطة على الرابط تبدأ محادثة جديدة وتُسجَّل مصدرها في التحليلات.</p></div>`,
+ ok:()=>{copyLink('enl');return false;},okLabel:'نسخ الرابط'},
+magic:{t:'الروابط السحرية',body:()=>{const tok=Math.random().toString(36).slice(2,9);return `<div class="frm">
+  <p style="font-size:12px;color:var(--muted);line-height:1.8;margin-bottom:8px;">رابط سحري يفتح محادثة واتساب مع البوت برسالة جاهزة — مثالي لرموز QR.</p>
+  <label>الرسالة الجاهزة</label><input id="mgm" value="أبغى أحجز سطحة">
+  <label>الرابط السحري</label>
+  <div class="genlink"><input id="mgl" readonly value="https://wa.me/966920008025?text=${encodeURIComponent('أبغى أحجز سطحة')}&ref=${tok}"><button class="btn ghost" onclick="copyLink('mgl')">نسخ</button></div></div>`;},
+ ok:()=>{copyLink('mgl');return false;},okLabel:'نسخ الرابط'},
+qr:{t:'مولد رموز QR',body:()=>`<div class="frm">
+  <label>الرابط أو النص داخل الرمز</label><input id="qrt" value="https://wa.me/966920008025?text=${encodeURIComponent('أبغى أحجز سطحة')}">
+  <div id="qrout"></div>
+  <div style="text-align:center;"><button class="btn ghost" id="qrdl">⬇ تنزيل PNG</button></div></div>`,
+ ok:()=>{return true;},okLabel:'تم'}
+};
+function genQR(){
+ const out=$('qrout');out.innerHTML='';
+ const v=$('qrt').value.trim()||BASE;
+ try{new QRCode(out,{text:v,width:180,height:180,correctLevel:QRCode.CorrectLevel.M});}
+ catch(e){out.innerHTML='<span style="color:var(--faint);font-size:12px;">تعذر توليد الرمز</span>';}
+}
+document.querySelectorAll('.tcard').forEach(c=>c.onclick=()=>{
+ const p=PAGES[c.dataset.t];
+ openModal(p.t,p.body(),p.ok,p.okLabel);
+ if(c.dataset.t==='qr'){genQR();$('qrt').addEventListener('input',genQR);
+  $('qrdl').onclick=()=>{const cv=$('qrout').querySelector('canvas');if(!cv){toast('ولّد الرمز أولاً');return;}const a=document.createElement('a');a.download='yorida-qr.png';a.href=cv.toDataURL('image/png');a.click();toast('نُزّل الرمز ✓');};}
+ if(c.dataset.t==='entry'){$('ens').addEventListener('input',e=>{$('enl').value=BASE+'?ref='+encodeURIComponent(e.target.value.trim()||'bio');});}
+ if(c.dataset.t==='magic'){$('mgm').addEventListener('input',e=>{const u=new URL($('mgl').value);u.searchParams.set('text',e.target.value);$('mgl').value=u.toString();});}
+});
+</script>
+<script>
+function toggleTheme(){const d=!document.body.classList.contains('dark');document.body.classList.toggle('dark',d);document.getElementById('themebtn').textContent=d?'الوضع الفاتح':'الوضع الداكن';try{localStorage.setItem('ytheme',d?'dark':'light');}catch(e){}}
+try{if(localStorage.getItem('ytheme')==='dark'){document.body.classList.add('dark');document.getElementById('themebtn').textContent='الوضع الفاتح';}}catch(e){}
+</script>
+</body>
+</html>
