@@ -95,7 +95,7 @@ body.dark .stat-chip.sched{background:#232c44;color:#9db4ec;}
         </tr></thead>
         <tbody id="rows"></tbody>
       </table>
-      <div class="tblfoot"><span id="total"></span><span style="margin-right:auto">صفحة 1 من 1</span></div>
+      <div class="tblfoot"><span id="total"></span><span style="margin-right:auto;display:flex;gap:10px;align-items:center;"><button class="btn ghost" id="expbtn" style="padding:6px 14px;font-size:12px;">تصدير البيانات</button><span>صفحة 1 من 1</span></span></div>
     </div>
   </div>
 </div>
@@ -114,6 +114,14 @@ body.dark .stat-chip.sched{background:#232c44;color:#9db4ec;}
 <script>
 function toggleTheme(){const d=!document.body.classList.contains('dark');document.body.classList.toggle('dark',d);document.getElementById('themebtn').textContent=d?'الوضع الفاتح':'الوضع الداكن';try{localStorage.setItem('ytheme',d?'dark':'light');}catch(e){}}
 try{if(localStorage.getItem('ytheme')==='dark'){document.body.classList.add('dark');document.getElementById('themebtn').textContent='الوضع الفاتح';}}catch(e){}
+</script>
+<script>
+document.getElementById('expbtn').onclick=()=>{
+ const rows=[...document.querySelectorAll('.tbl thead tr,.tbl tbody tr')].map(tr=>[...tr.querySelectorAll('th,td')].map(c=>'"'+c.innerText.replace(/"/g,'""').replace(/\s+/g,' ').trim()+'"').join(','));
+ const csv='\uFEFF'+rows.join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='yorida-broadcasts.csv';a.click();
+ toast('صُدّرت البيانات ✓ (CSV)');
+};
 </script>
 </body>
 </html>
