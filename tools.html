@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>يوريدا — الأدوات</title>
-<link rel="stylesheet" href="assets/style.css?v=10">
+<link rel="stylesheet" href="assets/style.css?v=11">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;max-width:1000px;margin:8px auto;}
@@ -64,6 +64,17 @@
       <div class="tcard" data-t="entry"><div class="ic">🔗</div><h3>روابط نقاط الدخول</h3><p>شارك بوتك على المواقع ومنصات التواصل كنقطة دخول لبدء محادثة مع البوت.</p></div>
       <div class="tcard" data-t="magic"><div class="ic">🪄</div><h3>الروابط السحرية</h3><p>أنشئ روابط لرموز QR.</p></div>
       <div class="tcard" data-t="qr"><div class="ic">▦</div><h3>مولد رموز QR</h3><p>أنشئ رموز QR لمساعدة عملائك على بدء محادثة مع نشاطك بسرعة في المواقع الفعلية.</p></div>
+      <div class="tcard" data-t="tplcopy"><div class="ic">📋</div><h3>القوالب</h3><p>انسخ الفلوهات والمحتوى بسرعة بين الحسابات.</p></div>
+      <div class="tcard" data-t="appt"><div class="ic">📅</div><h3>حجز المواعيد</h3><p>دَع جهات اتصالك تحجز موعداً معك بسهولة.</p></div>
+      <div class="tcard" data-t="quest"><div class="ic">📝</div><h3>الاستبيانات</h3><p>أجرِ استطلاعات واختبارات سريعة مع نتائج فورية.</p></div>
+      <div class="tcard" data-t="ecom"><div class="ic">🛒</div><h3>التجارة الإلكترونية</h3><p>دَع عملاءك يشترون منتجاتك داخل البوت.</p></div>
+      <div class="tcard" data-t="places"><div class="ic">📍</div><h3>أماكن بالقرب مني</h3><p>دَع عملاءك يجدون فروع نشاطك القريبة منهم بسهولة.</p></div>
+      <div class="tcard" data-t="polls"><div class="ic">🗳️</div><h3>إدارة الاستطلاعات</h3><p>أنشئ نظام تصويت واستطلاعات لجمع آراء العملاء.</p></div>
+      <div class="tcard" data-t="news"><div class="ic">📰</div><h3>إدارة الأخبار</h3><p>مصدر أخبار جديد لزيادة زيارات موقعك وإيراداتك.</p></div>
+      <div class="tcard" data-t="events"><div class="ic">🎫</div><h3>إدارة الفعاليات</h3><p>دَع جهات اتصالك يجدون الفعاليات كالمباريات والحفلات والمهرجانات.</p></div>
+      <div class="tcard" data-t="botsim"><div class="ic">🖥️</div><h3>محاكي البوت</h3><p>اعرض البوت يعمل على أي موقع دون إضافة أي كود.</p></div>
+      <div class="tcard" data-t="whout"><div class="ic">📤</div><h3>ويب هوك صادرة</h3><p>أشعر الأنظمة الأخرى تلقائياً عند وقوع الأحداث في حسابك.</p></div>
+      <div class="tcard" data-t="whin"><div class="ic">📥</div><h3>ويب هوك واردة</h3><p>استقبل بيانات من أي نظام آخر لإنشاء جهات الاتصال وتحديثها وتشغيل الفلوهات تلقائياً.</p></div>
     </div>
   </div>
 </div>
@@ -118,7 +129,76 @@ qr:{t:'مولد رموز QR',body:()=>`<div class="frm">
   <label>الرابط أو النص داخل الرمز</label><input id="qrt" value="https://wa.me/966920008025?text=${encodeURIComponent('أبغى أحجز سطحة')}">
   <div id="qrout"></div>
   <div style="text-align:center;"><button class="btn ghost" id="qrdl">⬇ تنزيل PNG</button></div></div>`,
- ok:()=>{return true;},okLabel:'تم'}
+ ok:()=>{return true;},okLabel:'تم'},
+/* الأدوات الإضافية — مطابقة لكرزون */
+tplcopy:{t:'القوالب',body:()=>`<div class="frm">
+  <p style="font-size:12px;color:var(--muted);line-height:1.8;margin-bottom:8px;">انسخ فلو أو محتوى من حسابك إلى حساب آخر في يوريدا.</p>
+  <label>المحتوى المراد نسخه</label><select id="tcw"><option>فلو حجز سطحة الرياض</option><option>فلو البوت الرئيسي</option><option>فلو تأكيد الطلب</option><option>قالب واتساب: booking_confirm</option></select>
+  <label>إلى حساب</label><select><option>متجر النرجس (فرع)</option><option>حساب تجريبي ثانٍ</option></select></div>`,
+ ok:()=>{toast('نُسخ «'+$('tcw').value+'» ✓');}},
+appt:{t:'حجز المواعيد',body:()=>`<div class="frm">
+  <table class="mini-tbl"><thead><tr><th>الخدمة</th><th>المدة</th><th>الحالة</th></tr></thead><tbody>
+  <tr><td>حجز سطحة</td><td>٣٠ دقيقة</td><td><span style="color:#1e7d4f;font-weight:800;">مفعّل</span></td></tr>
+  <tr><td>فحص دوري</td><td>٦٠ دقيقة</td><td><span style="color:#1e7d4f;font-weight:800;">مفعّل</span></td></tr></tbody></table>
+  <label>اسم خدمة جديدة</label><input id="aps" placeholder="مثال: معاينة سيارة">
+  <label>مدة الموعد</label><select id="apd"><option>٣٠ دقيقة</option><option>٦٠ دقيقة</option><option>ساعتان</option></select>
+  <p style="font-size:11px;color:var(--faint);margin-top:10px;">ترتبط المواعيد بساعات العمل في الإعدادات.</p></div>`,
+ ok:()=>{const v=$('aps').value.trim();if(!v)return false;toast('أُضيفت خدمة «'+v+'» ✓');}},
+quest:{t:'الاستبيانات',body:()=>`<div class="frm">
+  <table class="mini-tbl"><thead><tr><th>الاستبيان</th><th>الأسئلة</th><th>الردود</th></tr></thead><tbody>
+  <tr><td>رضا العملاء عن السطحة</td><td>٣</td><td>٤٢</td></tr>
+  <tr><td>تقييم المندوب</td><td>٢</td><td>٣٨</td></tr></tbody></table>
+  <label>استبيان جديد</label><input id="qsn" placeholder="مثال: تقييم تجربة الحجز"></div>`,
+ ok:()=>{const v=$('qsn').value.trim();if(!v)return false;toast('أُنشئ الاستبيان «'+v+'» ✓');}},
+ecom:{t:'التجارة الإلكترونية',body:()=>`<div class="frm">
+  <table class="mini-tbl"><thead><tr><th>المنتج</th><th>السعر</th><th>المخزون</th></tr></thead><tbody>
+  <tr><td>باقة غسيل شامل</td><td>١٥٠ ر.س</td><td>٢٥</td></tr>
+  <tr><td>نقل ونش داخل الرياض</td><td>١٢٠ ر.س</td><td>—</td></tr></tbody></table>
+  <label>منتج جديد</label><input id="ecn" placeholder="اسم المنتج">
+  <label>السعر (ر.س)</label><input id="ecp" placeholder="١٠٠"></div>`,
+ ok:()=>{const v=$('ecn').value.trim();if(!v)return false;toast('أُضيف المنتج «'+v+'» ✓');}},
+places:{t:'أماكن بالقرب مني',body:()=>`<div class="frm">
+  <table class="mini-tbl"><thead><tr><th>الفرع</th><th>الحي</th></tr></thead><tbody>
+  <tr><td>فرع النرجس</td><td>النرجس</td></tr>
+  <tr><td>فرع الياسمين</td><td>الياسمين</td></tr>
+  <tr><td>فرع العليا</td><td>العليا</td></tr></tbody></table>
+  <label>فرع جديد</label><input id="pln" placeholder="اسم الفرع">
+  <label>الحي</label><input id="plh" placeholder="الحي"></div>`,
+ ok:()=>{const v=$('pln').value.trim();if(!v)return false;toast('أُضيف الفرع «'+v+'» ✓');}},
+polls:{t:'إدارة الاستطلاعات',body:()=>`<div class="frm">
+  <table class="mini-tbl"><thead><tr><th>الاستطلاع</th><th>الأصوات</th></tr></thead><tbody>
+  <tr><td>أفضل وقت للصيانة؟</td><td>٦٧</td></tr></tbody></table>
+  <label>سؤال الاستطلاع</label><input id="pon" placeholder="مثال: ما الخدمة الأهم لك؟">
+  <label>الخيارات (افصل بفاصلة)</label><input id="poo" placeholder="سطحة، فحص، غسيل"></div>`,
+ ok:()=>{const v=$('pon').value.trim();if(!v)return false;toast('أُنشئ الاستطلاع ✓');}},
+news:{t:'إدارة الأخبار',body:()=>`<div class="frm">
+  <table class="mini-tbl"><thead><tr><th>المصدر</th><th>المقالات</th></tr></thead><tbody>
+  <tr><td>أخبار السيارات RSS</td><td>١٢</td></tr></tbody></table>
+  <label>رابط مصدر الأخبار (RSS)</label><input id="nwr" placeholder="https://example.com/feed"></div>`,
+ ok:()=>{const v=$('nwr').value.trim();if(!v)return false;toast('أُضيف المصدر ✓');}},
+events:{t:'إدارة الفعاليات',body:()=>`<div class="frm">
+  <table class="mini-tbl"><thead><tr><th>الفعالية</th><th>التاريخ</th></tr></thead><tbody>
+  <tr><td>معرض السيارات</td><td>٢٠ ديسمبر</td></tr></tbody></table>
+  <label>فعالية جديدة</label><input id="evn" placeholder="اسم الفعالية">
+  <label>التاريخ</label><input id="evd" placeholder="٢٥ ديسمبر"></div>`,
+ ok:()=>{const v=$('evn').value.trim();if(!v)return false;toast('أُضيفت الفعالية ✓');}},
+botsim:{t:'محاكي البوت',body:()=>`<div class="frm">
+  <p style="font-size:12px;color:var(--muted);line-height:1.8;margin-bottom:8px;">اعرض البوت يعمل داخل أي موقع — انسخ الكود والصقه في صفحتك، أو جرّب المحاكي من الشات بلدر مباشرة.</p>
+  <label>كود التضمين</label>
+  <div class="genlink"><input id="bse" readonly value="<iframe src='${BASE}builder.html?sim=1' width='380' height='600'></iframe>"><button class="btn ghost" onclick="copyLink('bse')">نسخ</button></div></div>`,
+ ok:()=>{copyLink('bse');return false;},okLabel:'نسخ الكود'},
+whout:{t:'ويب هوك صادرة',body:()=>`<div class="frm">
+  <table class="mini-tbl"><thead><tr><th>الرابط</th><th>الأحداث</th></tr></thead><tbody>
+  <tr><td style="direction:ltr;">hooks.example.com/yorida</td><td>رسالة، حجز</td></tr></tbody></table>
+  <label>رابط الويب هوك</label><input id="who" placeholder="https://…">
+  <label>الأحداث المُرسَلة</label><select><option>كل الأحداث</option><option>الرسائل فقط</option><option>الحجوزات فقط</option></select></div>`,
+ ok:()=>{const v=$('who').value.trim();if(!v)return false;toast('حُفظ الويب هوك ✓');}},
+whin:{t:'ويب هوك واردة',body:()=>`<div class="frm">
+  <p style="font-size:12px;color:var(--muted);line-height:1.8;margin-bottom:8px;">أرسل بيانات من أي نظام خارجي إلى هذا الرابط لإنشاء جهة اتصال أو تحديثها أو بدء فلو.</p>
+  <label>رابط الاستقبال الخاص بك</label>
+  <div class="genlink"><input id="whi" readonly value="https://bots.yorida.chat/hooks/in/yr-8f3k2"><button class="btn ghost" onclick="copyLink('whi')">نسخ</button></div>
+  <label>عند الاستلام</label><select><option>بدء فلو: حجز سطحة الرياض</option><option>إنشاء/تحديث جهة اتصال فقط</option><option>بدء فلو: البوت الرئيسي</option></select></div>`,
+ ok:()=>{toast('حُفظت الإعدادات ✓');}}
 };
 function genQR(){
  const out=$('qrout');out.innerHTML='';
@@ -127,6 +207,7 @@ function genQR(){
  catch(e){out.innerHTML='<span style="color:var(--faint);font-size:12px;">تعذر توليد الرمز</span>';}
 }
 document.querySelectorAll('.tcard').forEach(c=>c.onclick=()=>{
+ if(c.dataset.t==='trig'){location.href='triggers.html';return;}
  const p=PAGES[c.dataset.t];
  openModal(p.t,p.body(),p.ok,p.okLabel);
  if(c.dataset.t==='qr'){genQR();$('qrt').addEventListener('input',genQR);
