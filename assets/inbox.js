@@ -3,23 +3,23 @@ const TAGS={green:'tg-green',purple:'tg-purple',amber:'tg-amber',red:'tg-red'};
 const DB={
  contacts:[
   {id:1,name:"سعود العنزي",online:true,lastSeen:"",tags:[["عميل متكرر","green"],["متابعة فني","amber"]],assignee:"بوت يوريدا",
-   card:[["رقم البلاغ","CTC-1042","ltr"],["الحي","الملقا"],["الخدمة","سطحة داخل الرياض"],["الجوال","0556 218 904","ltr"],["وزن السيارة","خفيفة (سيدان)"],["سنة الصنع","2021"]],
+   card:[["اسم المالك","سعود العنزي"],["رقم البلاغ","CTC-1042","ltr"],["الحي","الملقا"],["الخدمة","سطحة داخل الرياض"],["الجوال","0556 218 904","ltr"],["وزن السيارة","خفيفة (سيدان)"],["سنة الصنع","2021"]],
    photos:["صورة السيارة","الموقع","الاستمارة"],
    timeline:[["طلب جديد CTC-1042","اليوم 14:02"],["آخر طلب سابق CTC-0987","قبل 3 أسابيع"],["انضم للمنصة","مارس 2026"]],
    notes:[["سارة","العميل يفضّل التواصل صباحاً."]]},
   {id:2,name:"أم محمد",online:false,lastSeen:"13:40",tags:[["عميل جديد","purple"]],assignee:"بوت يوريدا",
-   card:[["رقم البلاغ","CTC-1041","ltr"],["الحي","النرجس"],["الخدمة","سطحة داخل الرياض"],["الجوال","0504 772 318","ltr"],["وزن السيارة","متوسطة (SUV)"],["سنة الصنع","2019"]],
+   card:[["اسم المالك","أم محمد"],["رقم البلاغ","CTC-1041","ltr"],["الحي","النرجس"],["الخدمة","سطحة داخل الرياض"],["الجوال","0504 772 318","ltr"],["وزن السيارة","متوسطة (SUV)"],["سنة الصنع","2019"]],
    photos:["صورة السيارة","الموقع"],
    timeline:[["طلب جديد CTC-1041","اليوم 13:58"],["انضم للمنصة","اليوم"]],notes:[]},
   {id:3,name:"خالد الدوسري",online:false,lastSeen:"13:25",tags:[],assignee:"سارة",
-   card:[["رقم البلاغ","CTC-1038","ltr"],["الحي","حطين"],["الخدمة","سطحة خارج الرياض"],["الجوال","0551 930 466","ltr"],["وزن السيارة","خفيفة (سيدان)"],["سنة الصنع","2023"]],
+   card:[["اسم المالك","خالد الدوسري"],["رقم البلاغ","CTC-1038","ltr"],["الحي","حطين"],["الخدمة","سطحة خارج الرياض"],["الجوال","0551 930 466","ltr"],["وزن السيارة","خفيفة (سيدان)"],["سنة الصنع","2023"]],
    photos:["صورة السيارة"],
    timeline:[["إعادة جدولة الحجز","اليوم 13:20"],["طلب جديد CTC-1038","أمس"]],notes:[]},
   {id:4,name:"ريم الشمري",online:false,lastSeen:"12:58",tags:[["استفسار","purple"]],assignee:"بوت يوريدا",
-   card:[["رقم البلاغ","CTC-1035","ltr"],["الحي","العقيق"],["الخدمة","استفسار تغطية"],["الجوال","0567 114 802","ltr"]],
+   card:[["اسم المالك","ريم الشمري"],["رقم البلاغ","CTC-1035","ltr"],["الحي","العقيق"],["الخدمة","استفسار تغطية"],["الجوال","0567 114 802","ltr"]],
    photos:[],timeline:[["استفسار عن التغطية","اليوم 12:58"]],notes:[]},
   {id:5,name:"فهد المطيري",online:false,lastSeen:"11:45",tags:[],assignee:"سارة",
-   card:[["رقم البلاغ","CTC-1029","ltr"],["الحي","الياسمين"],["الخدمة","سطحة داخل الرياض"],["الجوال","0533 608 127","ltr"],["وزن السيارة","ثقيلة (بيك اب)"],["سنة الصنع","2017"]],
+   card:[["اسم المالك","فهد المطيري"],["رقم البلاغ","CTC-1029","ltr"],["الحي","الياسمين"],["الخدمة","سطحة داخل الرياض"],["الجوال","0533 608 127","ltr"],["وزن السيارة","ثقيلة (بيك اب)"],["سنة الصنع","2017"]],
    photos:["صورة السيارة","الموقع"],
    timeline:[["تم الحل - وصل الفني","اليوم 11:45"],["طلب جديد CTC-1029","اليوم 10:15"]],
    notes:[["سارة","سيارة ثقيلة، يحتاج سطحة مجهزة."]]}
@@ -141,7 +141,8 @@ function renderCard(ct){
  $('kn').textContent=ct.name;
  const ph=ct.card.find(r=>r[0]==='الجوال');$('kph').textContent=ph?ph[1]:'';
  $('ktags').innerHTML=ct.tags.map(t=>`<span class="ctag ${TAGS[t[1]]}">${esc(t[0])}</span>`).join('');
- $('krows').innerHTML=ct.card.map(r=>`<div class="krow"><span class="k">${esc(r[0])}</span><span class="v ${r[2]||''}">${esc(r[1])}</span></div>`).join('');
+ $('krows').innerHTML=ct.card.map((r,ri)=>`<div class="krow"><span class="k">${esc(r[0])}</span><span class="v ${r[2]||''}">${esc(r[1])}</span><button class="ked" data-kr="${ri}" title="تعديل" style="border:0;background:none;cursor:pointer;color:var(--faint);font-size:12px;padding:2px 4px;opacity:.7">✏️</button></div>`).join('');
+ if(!$('krows').__kedBound){$('krows').__kedBound=1;$('krows').addEventListener('click',e=>{const b=e.target.closest('.ked');if(!b)return;const ri=+b.dataset.kr,cur=ct.card[ri];const nv=prompt('تعديل «'+cur[0]+'» — تُحفظ القيمة في بطاقة العميل ويستخدمها البوت في الردود:',cur[1]);if(nv===null)return;ct.card[ri][1]=nv.trim()||cur[1];openChat(ct.id);toast('حُدّث «'+cur[0]+'» — سيستخدم البوت القيمة الجديدة');});}
  $('kphotossec').style.display=ct.photos.length?'':'none';
  $('kphotos').innerHTML=ct.photos.map(p=>`<span class="kph">📎 ${esc(p)}</span>`).join('');
  $('ktl').innerHTML=ct.timeline.map(t=>`<div class="tli"><span class="dotc"></span><div><div class="tt">${esc(t[0])}</div><div class="td">${esc(t[1])}</div></div></div>`).join('');

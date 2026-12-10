@@ -23,6 +23,8 @@ const D={
 "زمن أول رد":"First Response Time",
 "المحادثات المسندة":"Assigned conversations",
 "رقم البلاغ":"Order no.",
+"اسم المالك":"Owner name",
+"حقول مخصصة":"Custom fields",
 "الجوال":"Phone",
 "وزن السيارة":"Vehicle weight",
 "سنة الصنع":"Model year",

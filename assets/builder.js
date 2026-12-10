@@ -570,7 +570,8 @@ function kmodal(title,body,onSave,saveLabel){
  m.onclick=e=>{if(e.target===m)m.classList.remove('open');};
  $('kmsave').onclick=()=>{onSave&&onSave();m.classList.remove('open');};
 }
-function cfSelect(id,val){return `<select id="${id}">${CFLDS.map(f=>`<option ${f===val?'selected':''}>${f}</option>`).join('')}</select>`;}
+const BOT_FIELDS=['اسم المالك','رقم البلاغ','الحي','الخدمة','الجوال','وزن السيارة','سنة الصنع'];
+function cfSelect(id,val){return `<select id="${id}"><optgroup label="يملؤها البوت">${BOT_FIELDS.map(f=>`<option ${f===val?'selected':''}>${f}</option>`).join('')}</optgroup><optgroup label="حقول مخصصة">${CFLDS.map(f=>`<option ${f===val?'selected':''}>${f}</option>`).join('')}</optgroup></select>`;}
 /* لوحة التحرير — درج يسار مثل كرزون */
 function openEdit(n){
  const T=TYPES[n.type],p=$('editpane');
