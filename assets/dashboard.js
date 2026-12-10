@@ -29,19 +29,19 @@ const RANGES={
    {ic:'uplus',l:'عملاء جدد',n:'84',d:'-9.8%',up:false},
    {ic:'chat',l:'المحادثات',n:'117',d:'+14%',up:true},
    {ic:'clock',l:'زمن الاستجابة',n:'23 د',d:'-0.55%',up:true},
-   {ic:'bolt',l:'زمن أول رد',n:'6 د 8 ث',d:'-12.4%',up:true,wide:true}]}),
+   {ic:'bolt',l:'زمن أول رد',n:'6 د 8 ث',d:'-12.4%',up:true,wide:true}],resp:genData(7,30,8),dur:genData(7,12,4)}),
  '30':()=>({contacts:genData(30,1100,70),news:genData(30,55,35),totChg:{t:'+18%',up:true},newChg:{t:'+22%',up:true},stats:[
    {ic:'users',l:'العملاء',n:'1,342',d:'+18%',up:true},
    {ic:'uplus',l:'عملاء جدد',n:'312',d:'+22%',up:true},
    {ic:'chat',l:'المحادثات',n:'480',d:'+31%',up:true},
    {ic:'clock',l:'زمن الاستجابة',n:'31 د',d:'+4.2%',up:false},
-   {ic:'bolt',l:'زمن أول رد',n:'9 د 12 ث',d:'-6.1%',up:true,wide:true}]}),
+   {ic:'bolt',l:'زمن أول رد',n:'9 د 12 ث',d:'-6.1%',up:true,wide:true}],resp:genData(30,26,7),dur:genData(30,11,3)}),
  '1':()=>({contacts:genData(24,60,18).map((p,i)=>({v:p.v,d:new Date(Date.now()-(23-i)*36e5),hour:true})),news:genData(24,3,4).map((p,i)=>({v:p.v,d:new Date(Date.now()-(23-i)*36e5),hour:true})),totChg:{t:'+9 اليوم',up:true},newChg:{t:'+9 اليوم',up:true},stats:[
    {ic:'users',l:'العملاء',n:'1,342',d:'+9 اليوم',up:true},
    {ic:'uplus',l:'عملاء جدد',n:'9',d:'+2 عن أمس',up:true},
    {ic:'chat',l:'المحادثات',n:'14',d:'+5 عن أمس',up:true},
    {ic:'clock',l:'زمن الاستجابة',n:'11 د',d:'-8%',up:true},
-   {ic:'bolt',l:'زمن أول رد',n:'2 د 40 ث',d:'-15%',up:true,wide:true}]}),
+   {ic:'bolt',l:'زمن أول رد',n:'2 د 40 ث',d:'-15%',up:true,wide:true}],resp:genData(24,15,5).map((p,i)=>({v:p.v,d:new Date(Date.now()-(23-i)*36e5),hour:true})),dur:genData(24,6,3).map((p,i)=>({v:p.v,d:new Date(Date.now()-(23-i)*36e5),hour:true}))}),
 };
 let rangeVal='7', cur=RANGES['7']();
 function renderStats(){
@@ -94,7 +94,9 @@ function drawChart(cv,data,color,hover){
  cv._pts=pts;
 }
 function accent(){return getComputedStyle(document.body).getPropertyValue('--accent').trim()||'#1b6b58';}
-function renderCharts(){const c=accent();drawChart($('chTotal'),cur.contacts,c);drawChart($('chNew'),cur.news,'#2e8a70');}
+function renderCharts(){const c=accent();drawChart($('chTotal'),cur.contacts,c);drawChart($('chNew'),cur.news,'#2e8a70');if(cur.resp)drawChart($('chResp'),cur.resp,'#7c5cbf');if(cur.dur)drawChart($('chDur'),cur.dur,'#b91c1c');}
+const ADMINS=[['سارة','1,240','86','4 د 10 ث','2 د 5 ث','12'],['فهد','980','71','6 د 20 ث','3 د 44 ث','9'],['بوت يوريدا','3,410','210','0 د 8 ث','0 د 2 ث','34']];
+document.querySelector('#adminsT tbody').innerHTML=ADMINS.map(r=>`<tr>${r.map((c,i)=>`<td${i===0?' style="font-weight:700"':''}>${c}</td>`).join('')}</tr>`).join('');
 function bindHover(cv,tip,data,color){
  cv.onmousemove=e=>{
   const r=cv.getBoundingClientRect();
@@ -113,7 +115,9 @@ function bindHover(cv,tip,data,color){
 }
 function bindHovers(){const c=accent();
  bindHover($('chTotal'),$('tipTotal'),cur.contacts,c);
- bindHover($('chNew'),$('tipNew'),cur.news,'#2e8a70');}
+ bindHover($('chNew'),$('tipNew'),cur.news,'#2e8a70');
+ if(cur.resp)bindHover($('chResp'),$('tipResp'),cur.resp,'#7c5cbf');
+ if(cur.dur)bindHover($('chDur'),$('tipDur'),cur.dur,'#b91c1c');}
 $('range').querySelectorAll('button').forEach(b=>b.onclick=()=>{
  $('range').querySelectorAll('button').forEach(x=>x.classList.remove('on'));
  b.classList.add('on');rangeVal=b.dataset.v;

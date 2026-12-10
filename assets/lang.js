@@ -10,6 +10,35 @@ const root=document.documentElement;
 if(lang==='en'){root.lang='en';root.dir='ltr';}
 window.__YLANG=lang;
 const D={
+"متوسط زمن الاستجابة (دقائق)":"Average response time (Minutes)",
+"متوسط مدة المحادثة (دقائق)":"Average conversation duration (Minutes)",
+"أداء الأدمنز":"Admins performance",
+"الأدمن":"Admin",
+"الرسائل المرسلة":"Messages sent",
+"زمن أول رد":"First Response Time",
+"المحادثات المسندة":"Assigned conversations",
+"رقم البلاغ":"Order no.",
+"الجوال":"Phone",
+"وزن السيارة":"Vehicle weight",
+"سنة الصنع":"Model year",
+"خفيفة (سيدان)":"Light (sedan)",
+"متوسطة (SUV)":"Medium (SUV)",
+"ثقيلة (بيك اب)":"Heavy (pickup)",
+"متابعة فني":"Technician follow-up",
+"طلب جديد CTC-1042":"New order CTC-1042",
+"طلب جديد CTC-1041":"New order CTC-1041",
+"طلب جديد CTC-1038":"New order CTC-1038",
+"طلب جديد CTC-1035":"New order CTC-1035",
+"طلب جديد CTC-1029":"New order CTC-1029",
+"آخر طلب سابق CTC-0987":"Previous order CTC-0987",
+"قبل 3 أسابيع":"3 weeks ago",
+"انضم للمنصة":"Joined the platform",
+"مارس 2026":"March 2026",
+"إعادة جدولة الحجز":"Booking rescheduled",
+"تم الحل - وصل الفني":"Resolved - technician arrived",
+"صورة السيارة":"Vehicle photo",
+"الاستعارة":"Loaner car",
+"مرفقات":"Attachments",
 "اختيار اليوم":"Day Picker",
 "اختيار الوقت":"Time Picker",
 "يُحفظ في {{booking_day}} و {{booking_date}}":"Saves to {{booking_day}} and {{booking_date}}",
@@ -920,7 +949,7 @@ const D={
 "/ فرق الوارد":"/ Inbox Teams",
 "— من الأدوات":"— from Tools"
 };
-const PATTERNS=[["^انتظار (\\S+) ثوانٍ$","Wait $1 seconds"], ["^انتظار (\\S+) دقائق$","Wait $1 minutes"], ["^انتظار (\\S+) ساعات$","Wait $1 hours"], ["^انتظار (\\S+) أيام$","Wait $1 days"], ["^حتى تاريخ (.*)$","Until date $1"], ["^حتى حقل التاريخ \\{\\{(.*)\\}\\}$","Until date field {{$1}}"], ["^انتظر (\\S+) ثانية ومتابعة\\.$","Waits $1 second then follows up."], ["^انتظر (\\S+) دقيقة ومتابعة\\.$","Waits $1 minute then follows up."], ["^انتظر (\\S+) ساعة ومتابعة\\.$","Waits $1 hour then follows up."], ["^انتظر (\\S+) يوم ومتابعة\\.$","Waits $1 day then follows up."], ["^حجز موعد\\s*#\\s*(\\d+)$", "Time Slot Booking #$1"], ["^اختيار اليوم\\s*#\\s*(\\d+)$", "Day Picker #$1"], ["^اختيار الوقت\\s*#\\s*(\\d+)$", "Time Picker #$1"], ["^تشغيل فلو\\s*#\\s*(\\d+)$", "Start Flow #$1"], ["^تعيين متغير\\s*#\\s*(\\d+)$", "Set Variable #$1"], ["^انتظار\\s*#\\s*(\\d+)$", "Wait #$1"], ["^متابعة\\s*#\\s*(\\d+)$", "Follow Up #$1"], ["^توزيع عشوائي\\s*#\\s*(\\d+)$", "Split Traffic #$1"], ["^إرسال رسالة\\s*#\\s*(\\d+)$", "Send Message #$1"], ["^شرط\\s*#\\s*(\\d+)$", "Condition #$1"], ["^إجراءات\\s*#\\s*(\\d+)$", "Actions #$1"], ["^سؤال\\s*#\\s*(\\d+)$", "Question #$1"], ["^بداية\\s*#\\s*(\\d+)$", "Start #$1"], ["^صفحة\\s*(\\d+)\\s*من\\s*(\\d+)$", "Page $1 of $2"], ["^(\\d+)\\s*خيارات$", "$1 options"], ["^قائمة واتساب — (\\d+) خيارات$", "WhatsApp list — $1 options"]].map(p=>[new RegExp(p[0]),p[1]]);
+const PATTERNS=[["^انتظار (\\S+) ثوانٍ$","Wait $1 seconds"], ["^انتظار (\\S+) دقائق$","Wait $1 minutes"], ["^انتظار (\\S+) ساعات$","Wait $1 hours"], ["^انتظار (\\S+) أيام$","Wait $1 days"], ["^حتى تاريخ (.*)$","Until date $1"], ["^حتى حقل التاريخ \\{\\{(.*)\\}\\}$","Until date field {{$1}}"], ["^انتظر (\\S+) ثانية ومتابعة\\.$","Waits $1 second then follows up."], ["^انتظر (\\S+) دقيقة ومتابعة\\.$","Waits $1 minute then follows up."], ["^انتظر (\\S+) ساعة ومتابعة\\.$","Waits $1 hour then follows up."], ["^انتظر (\\S+) يوم ومتابعة\\.$","Waits $1 day then follows up."], ["^حجز موعد\\s*#\\s*(\\d+)$", "Time Slot Booking #$1"], ["^اختيار اليوم\\s*#\\s*(\\d+)$", "Day Picker #$1"], ["^اختيار الوقت\\s*#\\s*(\\d+)$", "Time Picker #$1"], ["^تشغيل فلو\\s*#\\s*(\\d+)$", "Start Flow #$1"], ["^تعيين متغير\\s*#\\s*(\\d+)$", "Set Variable #$1"], ["^انتظار\\s*#\\s*(\\d+)$", "Wait #$1"], ["^متابعة\\s*#\\s*(\\d+)$", "Follow Up #$1"], ["^توزيع عشوائي\\s*#\\s*(\\d+)$", "Split Traffic #$1"], ["^(\\d+) د (\\d+) ث$","$1m $2s"], ["^(\\d+) د$","$1m"], ["^(\\d+) ث$","$1s"], ["^(\\d+) س (\\d+) د$","$1h $2m"], ["^(\\d+) س$","$1h"], ["^⏱ ينتظر (\\d+) س$","⏱ waiting $1h"], ["^⏱ ينتظر (\\d+) د$","⏱ waiting $1m"], ["^(\\d+) جديدة$","$1 new"], ["^إرسال رسالة\\s*#\\s*(\\d+)$", "Send Message #$1"], ["^شرط\\s*#\\s*(\\d+)$", "Condition #$1"], ["^إجراءات\\s*#\\s*(\\d+)$", "Actions #$1"], ["^سؤال\\s*#\\s*(\\d+)$", "Question #$1"], ["^بداية\\s*#\\s*(\\d+)$", "Start #$1"], ["^صفحة\\s*(\\d+)\\s*من\\s*(\\d+)$", "Page $1 of $2"], ["^(\\d+)\\s*خيارات$", "$1 options"], ["^قائمة واتساب — (\\d+) خيارات$", "WhatsApp list — $1 options"]].map(p=>[new RegExp(p[0]),p[1]]);
 const PREFIXES=[["⚡ المحفز:", "⚡ Trigger:"], ["آخر تعديل:", "Last edited:"], ["يوريدا — ", "Yorida — "], ["اليوم ", "Today "], ["🔁 فلو: ", "🔁 Flow: "], ["🔁 الكلمة المفتاحية «", "🔁 Keyword «"], ["↩️ رد تلقائي عبر الكلمة المفتاحية «", "↩️ Auto-reply via keyword «"], ["تم حفظ البيانات في", "Data saved in"], ["تم حفظ البيانات", "Data saved"], ["قائمة واتساب — ", "WhatsApp list — "]];
 const AR=/[\u0600-\u06FF]/;
 const ARD='٠١٢٣٤٥٦٧٨٩';

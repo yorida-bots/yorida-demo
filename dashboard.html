@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="assets/lang.js?v=9"></script>
+<script src="assets/lang.js?v=19"></script>
 <title>يوريدا — التحليلات</title>
 <link rel="stylesheet" href="assets/style.css?v=9">
 <style>
@@ -50,6 +50,12 @@
 .chartcard canvas{display:block;width:100%;height:250px;cursor:crosshair;}
 .tip{position:absolute;pointer-events:none;background:var(--text);color:var(--bg);font-size:11.5px;font-weight:800;padding:6px 10px;border-radius:9px;white-space:nowrap;transform:translate(-50%,-110%);display:none;z-index:5;box-shadow:0 4px 14px rgba(0,0,0,.18);}
 .tip small{display:block;font-weight:600;opacity:.75;font-size:10px;}
+.my_table{width:100%!important;border:solid .7px #e6e6e6;border-right:none;border-left:none;background-color:#fff;border-collapse:collapse;}
+body.dark .my_table{background-color:var(--panel);}
+.my_table tr th{text-align:center;padding-top:1em;padding-bottom:1em;margin:0!important;border-bottom:solid .7px #e6e6e6!important;font-weight:bold;color:#222;font-size:13px;}
+body.dark .my_table tr th{color:var(--text);}
+.my_table tr td{padding-top:.5em;padding-bottom:.5em;border-bottom:solid .7px #e6e6e6!important;color:#555;font-size:13px;text-align:center;}
+body.dark .my_table tr td{color:var(--muted);}
 .demonote{font-size:10.5px;color:var(--faint);margin-top:14px;text-align:center;}
 </style>
 </head>
@@ -99,11 +105,19 @@
       <div class="chartcard"><div class="ch-h"><span class="dot" style="background:#1b6b58"></span>إجمالي العملاء <span class="dchip" id="totChg"></span><span class="dl" title="تنزيل">⬇</span></div><canvas id="chTotal"></canvas><div class="tip" id="tipTotal"></div></div>
       <div class="chartcard"><div class="ch-h"><span class="dot" style="background:#2e8a70"></span>العملاء الجدد <span class="dchip" id="newChg"></span><span class="dl" title="تنزيل">⬇</span></div><canvas id="chNew"></canvas><div class="tip" id="tipNew"></div></div>
     </div>
+    <div class="chartrow">
+      <div class="chartcard"><div class="ch-h"><span class="dot" style="background:#7c5cbf"></span>متوسط زمن الاستجابة (دقائق) <span class="dl" title="تنزيل">⬇</span></div><canvas id="chResp"></canvas><div class="tip" id="tipResp"></div></div>
+      <div class="chartcard"><div class="ch-h"><span class="dot" style="background:#b91c1c"></span>متوسط مدة المحادثة (دقائق) <span class="dl" title="تنزيل">⬇</span></div><canvas id="chDur"></canvas><div class="tip" id="tipDur"></div></div>
+    </div>
+    <div class="chartcard" style="margin-top:14px">
+      <div class="ch-h"><span class="dot" style="background:#1b6b58"></span>أداء الأدمنز <span class="dl" title="تنزيل">⬇</span></div>
+      <table class="my_table" id="adminsT"><thead><tr><th>الأدمن</th><th>الرسائل المرسلة</th><th>العملاء</th><th>زمن الاستجابة</th><th>زمن أول رد</th><th>المحادثات المسندة</th></tr></thead><tbody></tbody></table>
+    </div>
     <div class="demonote">كل الأرقام تجريبية للمعاينة — النسخة الحية تسحب من حسابك الفعلي.</div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
-<script src="assets/dashboard.js?v=2"></script>
+<script src="assets/dashboard.js?v=3"></script>
 <script>
 function toggleTheme(){const d=!document.body.classList.contains('dark');document.body.classList.toggle('dark',d);document.getElementById('themebtn').textContent=d?'الوضع الفاتح':'الوضع الداكن';try{localStorage.setItem('ytheme',d?'dark':'light');}catch(e){}}
 try{if(localStorage.getItem('ytheme')==='dark'){document.body.classList.add('dark');document.getElementById('themebtn').textContent='الوضع الفاتح';}}catch(e){}
