@@ -350,24 +350,26 @@ function preview(n){
   case 'msg':return (d.items||[]).map(itemRow).join('')+(d.qrs||[]).map(q=>`<div class="bpill qr">↩ ${esc(q.label)}</div>`).join('')||'<span class="dim">اكتب رسالة…</span>';
   case 'actions':return (d.items||[]).map(actRow).join('')||'<span class="dim">أضف إجراءً من لوحة التحرير</span>';
   case 'setvar':{const lbl=(SETVAR_EXPRS.find(e=>e[0]===(d.expr||'now'))||['',''])[1];return `<div class="kcondbox"><span class="kattr">{{${esc(d.varname||'متغير')}}}</span> <span class="kop">=</span> <span class="kval">${d.expr==='custom'?esc(d.value||'…'):esc(lbl)}</span></div>`;}
-  case 'booking':{const h=x=>{const v=+x||0;const ap=v<12?'ص':'م';const hh=v%12||12;return hh+':00 '+ap;};
-  const ARWD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  case 'booking':{const EN=window.__YLANG==='en';
+  const h=x=>{const v=+x||0;const ap=EN?(v<12?'am':'pm'):(v<12?'ص':'م');const hh=v%12||12;return hh+':00 '+ap;};
+  const WD=EN?['Sun','Mon','Tue','Wed','Thu','Fri','Sat']:['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
   const ds=(d.days==null?'0,1,2,3,4,5,6':String(d.days)).split(',').filter(x=>x!=='');
-  const dayChips=ds.length===7?'<span class="bpill" style="font-size:10px;padding:1px 8px;margin:1px">كل أيام الأسبوع</span>':ds.map(i=>`<span class="bpill" style="font-size:10px;padding:1px 7px;margin:1px">${ARWD[+i]||''}</span>`).join('');
-  const st=(d.start||'today')==='today'?'من اليوم':'من الغد';
-  const co=d.cutoff?` · قطع بعد ${d.cutoff}:00`:'';
-  const ex=d.excl?`<div class="dim" style="font-size:11px;margin-top:3px">🚫 مستثنى: <span style="direction:ltr;unicode-bidi:embed">${esc(d.excl)}</span></div>`:'';
-  return `<div class="kcondbox">📅 ${esc(d.service||'داخل المركز')}</div><div style="margin-top:4px;display:flex;flex-wrap:wrap">${dayChips}</div><div class="dim" style="font-size:11px;margin-top:5px;line-height:1.8">من ${h(d.from||'10')} إلى ${h(d.to||'19')} · كل ${esc(d.slot||'30')} دقيقة<br>سعة ${esc(d.cap||'2')} لكل موعد · ${esc(d.days_ahead||'5')} أيام · ${st}${co}</div>${ex}<div class="dim" style="font-size:10.5px;margin-top:4px">يُحفظ في {{booking_day}} و {{booking_time}}</div>`;}
-  case 'daypick':{
-  const ARWD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  const dayChips=ds.length===7?`<span class="bpill" style="font-size:10px;padding:1px 8px;margin:1px">${EN?'Every day':'كل أيام الأسبوع'}</span>`:ds.map(i=>`<span class="bpill" style="font-size:10px;padding:1px 7px;margin:1px">${WD[+i]||''}</span>`).join('');
+  const st=(d.start||'today')==='today'?(EN?'from today':'من اليوم'):(EN?'from tomorrow':'من الغد');
+  const co=d.cutoff?(EN?` · cutoff after ${d.cutoff}:00`:` · قطع بعد ${d.cutoff}:00`):'';
+  const ex=d.excl?`<div class="dim" style="font-size:11px;margin-top:3px">🚫 ${EN?'Excluded':'مستثنى'}: <span style="direction:ltr;unicode-bidi:embed">${esc(d.excl)}</span></div>`:'';
+  const line=EN?`${h(d.from||'10')} to ${h(d.to||'19')} · every ${esc(d.slot||'30')} min<br>capacity ${esc(d.cap||'2')} per slot · ${esc(d.days_ahead||'5')} days · ${st}${co}`:`من ${h(d.from||'10')} إلى ${h(d.to||'19')} · كل ${esc(d.slot||'30')} دقيقة<br>سعة ${esc(d.cap||'2')} لكل موعد · ${esc(d.days_ahead||'5')} أيام · ${st}${co}`;
+  return `<div class="kcondbox">📅 ${esc(d.service||'داخل المركز')}</div><div style="margin-top:4px;display:flex;flex-wrap:wrap">${dayChips}</div><div class="dim" style="font-size:11px;margin-top:5px;line-height:1.8">${line}</div>${ex}<div class="dim" style="font-size:10.5px;margin-top:4px">${EN?'Saves to {{booking_day}} and {{booking_time}}':'يُحفظ في {{booking_day}} و {{booking_time}}'}</div>`;}
+  case 'daypick':{const EN=window.__YLANG==='en';
+  const WD=EN?['Sun','Mon','Tue','Wed','Thu','Fri','Sat']:['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
   const ds=(d.days==null?'0,1,2,3,4,5,6':String(d.days)).split(',').filter(x=>x!=='');
-  const dayChips=ds.length===7?'<span class="bpill" style="font-size:10px;padding:1px 8px;margin:1px">كل أيام الأسبوع</span>':ds.map(i=>`<span class="bpill" style="font-size:10px;padding:1px 7px;margin:1px">${ARWD[+i]||''}</span>`).join('');
-  const st=(d.start||'today')==='today'?'من اليوم':'من الغد';
-  const co=d.cutoff?` · قطع بعد ${d.cutoff}:00`:'';
-  const ex=d.excl?`<div class="dim" style="font-size:11px;margin-top:3px">🚫 مستثنى: <span style="direction:ltr;unicode-bidi:embed">${esc(d.excl)}</span></div>`:'';
-  return `<div class="kcondbox">🗓 ${esc(d.service||'داخل المركز')} — اختيار اليوم</div><div style="margin-top:4px;display:flex;flex-wrap:wrap">${dayChips}</div><div class="dim" style="font-size:11px;margin-top:5px;line-height:1.8">${esc(d.days_ahead||'5')} أيام معروضة · ${st}${co}</div>${ex}<div class="dim" style="font-size:10.5px;margin-top:4px">يُحفظ في {{booking_day}} و {{booking_date}}</div>`;}
-  case 'timepick':{const h=x=>{const v=+x||0;const ap=v<12?'ص':'م';const hh=v%12||12;return hh+':00 '+ap;};
-  return `<div class="kcondbox">⏰ اختيار الوقت</div><div class="dim" style="font-size:11px;margin-top:5px;line-height:1.8">من ${h(d.from||'10')} إلى ${h(d.to||'19')} · كل ${esc(d.slot||'30')} دقيقة<br>سعة ${esc(d.cap||'2')} لكل موعد — يُخفى المكتمل تلقائياً</div><div class="dim" style="font-size:10.5px;margin-top:4px">يقرأ {{booking_day}} ويُحفظ في {{booking_time}}</div>`;}
+  const dayChips=ds.length===7?`<span class="bpill" style="font-size:10px;padding:1px 8px;margin:1px">${EN?'Every day':'كل أيام الأسبوع'}</span>`:ds.map(i=>`<span class="bpill" style="font-size:10px;padding:1px 7px;margin:1px">${WD[+i]||''}</span>`).join('');
+  const st=(d.start||'today')==='today'?(EN?'from today':'من اليوم'):(EN?'from tomorrow':'من الغد');
+  const co=d.cutoff?(EN?` · cutoff after ${d.cutoff}:00`:` · قطع بعد ${d.cutoff}:00`):'';
+  const ex=d.excl?`<div class="dim" style="font-size:11px;margin-top:3px">🚫 ${EN?'Excluded':'مستثنى'}: <span style="direction:ltr;unicode-bidi:embed">${esc(d.excl)}</span></div>`:'';
+  return `<div class="kcondbox">🗓 ${esc(d.service||'داخل المركز')}${EN?'':' — اختيار اليوم'}</div><div style="margin-top:4px;display:flex;flex-wrap:wrap">${dayChips}</div><div class="dim" style="font-size:11px;margin-top:5px;line-height:1.8">${EN?`${esc(d.days_ahead||'5')} days shown · ${st}${co}`:`${esc(d.days_ahead||'5')} أيام معروضة · ${st}${co}`}</div>${ex}<div class="dim" style="font-size:10.5px;margin-top:4px">${EN?'Saves to {{booking_day}} and {{booking_date}}':'يُحفظ في {{booking_day}} و {{booking_date}}'}</div>`;}
+  case 'timepick':{const EN=window.__YLANG==='en';const h=x=>{const v=+x||0;const ap=EN?(v<12?'am':'pm'):(v<12?'ص':'م');const hh=v%12||12;return hh+':00 '+ap;};
+  return `<div class="kcondbox">⏰ ${EN?'Time Picker':'اختيار الوقت'}</div><div class="dim" style="font-size:11px;margin-top:5px;line-height:1.8">${EN?`${h(d.from||'10')} to ${h(d.to||'19')} · every ${esc(d.slot||'30')} min<br>capacity ${esc(d.cap||'2')} per slot - auto-hides when full`:`من ${h(d.from||'10')} إلى ${h(d.to||'19')} · كل ${esc(d.slot||'30')} دقيقة<br>سعة ${esc(d.cap||'2')} لكل موعد — يُخفى المكتمل تلقائياً`}</div><div class="dim" style="font-size:10.5px;margin-top:4px">${EN?'Reads {{booking_day}} and saves to {{booking_time}}':'يقرأ {{booking_day}} ويُحفظ في {{booking_time}}'}</div>`;}
   case 'condition':{const boxes=(d.conds||[]).map(c=>`<div class="kcondbox"><span class="kattr">${esc(c.field)}</span> <span class="kop">${esc(c.op)}</span> <span class="kval">${esc(c.value||'')}</span></div>`).join('');return `<div class="opt kcondrow" data-o="0"><div class="kcondcol">${boxes||'<div class="kcondbox"><span class="kop">بدون شروط بعد</span></div>'}</div><div class="kout"><span class="odot" style="border-color:#008000"></span></div></div>`;}
   case 'wait':return d.dtype==='duration'?`انتظار ${esc(d.val||'')} ${esc(d.unit||'ثوانٍ')}`:d.dtype==='date'?`حتى تاريخ ${esc(d.date||'')}`:`حتى حقل التاريخ {{${esc(d.field||'')}}}`;
   case 'followup':return `انتظر ${esc(d.after||'1')} ${esc(d.unit||'ساعة')} ومتابعة.<div class="dim" style="font-size:11px;margin-top:5px;line-height:1.6">لن تُرسل المتابعة إذا ردّ العميل قبل انتهاء الوقت.</div>`;

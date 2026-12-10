@@ -189,7 +189,8 @@ const D={
 "الوصف":"Description",
 "العميل":"Customer",
 "آخر ظهور":"Last seen",
-"متابعة":"Continue",
+"متابعة":"Continue","لن تُرسل المتابعة إذا ردّ العميل قبل انتهاء الوقت.":"The follow-up will not be sent if the customer replies before time runs out.",
+
 "غير مقروء":"Unread",
 "غير مردود":"Unreplied",
 "معطّل":"Disabled",
@@ -919,7 +920,7 @@ const D={
 "/ فرق الوارد":"/ Inbox Teams",
 "— من الأدوات":"— from Tools"
 };
-const PATTERNS=[["^إرسال رسالة\\s*#\\s*(\\d+)$", "Send Message #$1"], ["^شرط\\s*#\\s*(\\d+)$", "Condition #$1"], ["^إجراءات\\s*#\\s*(\\d+)$", "Actions #$1"], ["^سؤال\\s*#\\s*(\\d+)$", "Question #$1"], ["^بداية\\s*#\\s*(\\d+)$", "Start #$1"], ["^صفحة\\s*(\\d+)\\s*من\\s*(\\d+)$", "Page $1 of $2"], ["^(\\d+)\\s*خيارات$", "$1 options"], ["^قائمة واتساب — (\\d+) خيارات$", "WhatsApp list — $1 options"]].map(p=>[new RegExp(p[0]),p[1]]);
+const PATTERNS=[["^انتظار (\\S+) ثوانٍ$","Wait $1 seconds"], ["^انتظار (\\S+) دقائق$","Wait $1 minutes"], ["^انتظار (\\S+) ساعات$","Wait $1 hours"], ["^انتظار (\\S+) أيام$","Wait $1 days"], ["^حتى تاريخ (.*)$","Until date $1"], ["^حتى حقل التاريخ \\{\\{(.*)\\}\\}$","Until date field {{$1}}"], ["^انتظر (\\S+) ثانية ومتابعة\\.$","Waits $1 second then follows up."], ["^انتظر (\\S+) دقيقة ومتابعة\\.$","Waits $1 minute then follows up."], ["^انتظر (\\S+) ساعة ومتابعة\\.$","Waits $1 hour then follows up."], ["^انتظر (\\S+) يوم ومتابعة\\.$","Waits $1 day then follows up."], ["^إرسال رسالة\\s*#\\s*(\\d+)$", "Send Message #$1"], ["^شرط\\s*#\\s*(\\d+)$", "Condition #$1"], ["^إجراءات\\s*#\\s*(\\d+)$", "Actions #$1"], ["^سؤال\\s*#\\s*(\\d+)$", "Question #$1"], ["^بداية\\s*#\\s*(\\d+)$", "Start #$1"], ["^صفحة\\s*(\\d+)\\s*من\\s*(\\d+)$", "Page $1 of $2"], ["^(\\d+)\\s*خيارات$", "$1 options"], ["^قائمة واتساب — (\\d+) خيارات$", "WhatsApp list — $1 options"]].map(p=>[new RegExp(p[0]),p[1]]);
 const PREFIXES=[["⚡ المحفز:", "⚡ Trigger:"], ["آخر تعديل:", "Last edited:"], ["يوريدا — ", "Yorida — "], ["اليوم ", "Today "], ["🔁 فلو: ", "🔁 Flow: "], ["🔁 الكلمة المفتاحية «", "🔁 Keyword «"], ["↩️ رد تلقائي عبر الكلمة المفتاحية «", "↩️ Auto-reply via keyword «"], ["تم حفظ البيانات في", "Data saved in"], ["تم حفظ البيانات", "Data saved"], ["قائمة واتساب — ", "WhatsApp list — "]];
 const AR=/[\u0600-\u06FF]/;
 const ARD='٠١٢٣٤٥٦٧٨٩';
