@@ -10,6 +10,20 @@ const root=document.documentElement;
 if(lang==='en'){root.lang='en';root.dir='ltr';}
 window.__YLANG=lang;
 const D={
+"ربط سلة":"Connect Salla",
+"ربط زد":"Connect Zid",
+"زامن منتجات وطلبات متجر سلة مع البوت — تحديثات الطلب تصل العميل تلقائياً.":"Sync your Salla store's products and orders with the bot - order updates reach the customer automatically.",
+"اربط متجر زد ليرسل البوت حالات الطلب وإشعارات الشحن على واتساب.":"Connect your Zid store so the bot sends order statuses and shipping notifications on WhatsApp.",
+"احفظ بيانات العملاء والحجوزات في جداول Google تلقائياً.":"Save customer and booking data to Google Sheets automatically.",
+"رابط المتجر":"Store URL",
+"يُحفظ في الخزنة في النسخة الحية — لا تدخله هنا":"Stored in the vault in the live version - do not enter it here",
+"غير مربوط":"Not connected",
+"مربوط ✓ (محاكاة)":"Connected ✓ (simulation)",
+"آخر مزامنة":"Last sync",
+"رابط الجدول":"Sheet URL",
+"تم ربط سلة ✓ (محاكاة — بلا اتصال فعلي)":"Salla connected ✓ (simulation - no real connection)",
+"تم ربط زد ✓ (محاكاة — بلا اتصال فعلي)":"Zid connected ✓ (simulation - no real connection)",
+"أُضيفت 3 صفوف تجريبية ✓ (محاكاة)":"3 demo rows added ✓ (simulation)",
 "قالباً — من حساب كارتك (بيانات تجريبية)":"templates - from the CarTech account (demo data)",
 "سيظهر القالب في الوارد ✓":"Template will show in Inbox ✓",
 "أُخفي القالب من الوارد":"Template hidden from Inbox",
