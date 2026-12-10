@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>يوريدا — مركز الذكاء</title>
-<link rel="stylesheet" href="assets/style.css?v=10">
+<link rel="stylesheet" href="assets/style.css?v=11">
 <style>
 .hero{background:var(--panel);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow);padding:56px 30px 44px;text-align:center;max-width:880px;margin:26px auto 0;}
 .hero h1{font-size:27px;font-weight:800;}
@@ -35,6 +35,24 @@ body.dark .chip .st{background:#1e3a2a;color:#7fd0a5;}
 .keybox input{flex:1;background:var(--panel);border:1.5px solid var(--border);border-radius:10px;padding:9px 13px;font-size:12.5px;color:var(--text);outline:none;font-family:inherit;direction:ltr;text-align:left;}
 .keybox input:focus{border-color:var(--accent);}
 .keybox .hint{font-size:10.5px;color:var(--faint);margin-top:7px;}
+.kwtbl{width:100%;border-collapse:collapse;}
+.kwtbl th{font-size:11px;color:var(--faint);font-weight:800;text-align:right;padding:10px 14px;border-bottom:1px solid var(--border);background:var(--bg);}
+.kwtbl td{padding:12px 14px;border-bottom:1px solid var(--border);font-size:12.5px;}
+.kwtbl tr:last-child td{border-bottom:none;}
+.kwtbl tbody tr:hover{background:var(--accent-soft);}
+.kwpill{display:inline-block;border-radius:9px;padding:4px 10px;font-size:11.5px;font-weight:700;}
+.kwpill.flow{background:var(--accent-soft);color:var(--accent);}
+.kwpill.txt{background:var(--panel2);color:var(--muted);}
+.kwsw{display:inline-block;position:relative;width:36px;height:20px;background:var(--border);border-radius:20px;cursor:pointer;transition:.2s;vertical-align:middle;}
+.kwsw.on{background:var(--accent);}
+.kwsw::after{content:'';position:absolute;top:2.5px;right:3px;width:15px;height:15px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.25);}
+.kwsw.on::after{transform:translateX(-15px);}
+.ktype{display:flex;gap:7px;margin:4px 0 10px;}
+.ktype button{flex:1;border:1.5px solid var(--border);background:var(--panel);border-radius:11px;padding:9px;font-size:12.5px;font-weight:800;color:var(--muted);cursor:pointer;font-family:inherit;}
+.ktype button.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);}
+.btn.danger{background:#fee;color:#c22;border:1px solid #f5c2c2;}
+.frm label{font-size:11.5px;font-weight:800;color:var(--muted);display:block;margin:10px 0 5px;text-align:right;}
+.frm input,.frm select{width:100%;background:var(--panel);border:1.5px solid var(--border);border-radius:11px;padding:10px 13px;font-size:13px;color:var(--text);outline:none;font-family:inherit;}
 </style>
 </head>
 <body>
@@ -77,14 +95,14 @@ body.dark .chip .st{background:#1e3a2a;color:#7fd0a5;}
       </div>
     </div>
     <div class="kwsec">
-      <h2>الكلمات المفتاحية</h2>
+      <h2>الكلمات المفتاحية <button class="btn" id="kwaddbtn" style="font-size:12px;padding:7px 14px;margin-inline-start:10px;">+ إضافة</button></h2>
       <div class="kwcard">
-        <div class="kwadd"><input id="kwin" placeholder="أضف كلمة مفتاحية تفعّل الرد الذكي … مثال: أسعار"><button class="btn" id="kwbtn">+ إضافة</button></div>
-        <div class="kwlist" id="kwlist"></div>
+        <table class="kwtbl"><thead><tr><th>رسالة العميل (الكلمة)</th><th>رد البوت</th><th>الحالة</th></tr></thead><tbody id="kwbody"></tbody></table>
       </div>
     </div>
   </div>
 </div>
+<div class="cmodal" id="cmodal"><div class="box" style="max-width:520px;"><div class="t" id="cmt"></div><div id="cmb"></div><div class="row"><button class="btn ghost" id="cmcancel">إلغاء</button><button class="btn danger" id="cmdel" style="margin-inline-start:auto;">حذف</button><button class="btn" id="cmok">حفظ</button></div></div></div>
 <div class="toast" id="toast"></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -111,14 +129,48 @@ $('keysave').onclick=()=>{
  if(!v){toast('أدخل المفتاح أولاً');return;}
  connected[pending.id]=true;$('keybox').classList.remove('open');renderChips();toast('تم ربط '+pending.n+' ✓');
 };
-let kws=['أسعار','حجز','تتبع الفني'];
+$('cmcancel').onclick=()=>$('cmodal').classList.remove('open');
+$('cmodal').addEventListener('click',e=>{if(e.target.id==='cmodal')$('cmodal').classList.remove('open');});
+let kws;
+try{kws=JSON.parse(localStorage.getItem('yorida-keywords')||'null')||null;}catch(e){kws=null;}
+if(!kws)kws=[
+ {kw:'أسعار',type:'text',val:'باقاتنا: سطحة داخل الرياض من 80 ر.س، خارج الرياض حسب المسافة. للحجز أرسل «حجز».',on:true},
+ {kw:'حجز',type:'flow',val:'حجز سطحة الرياض',on:true},
+ {kw:'إلغاء',type:'flow',val:'تأكيد الطلب',on:true},
+ {kw:'موظف',type:'text',val:'تم تحويلك لفريق الدعم، وسيرد عليك موظف خلال دقائق.',on:false}];
+function saveKw(){try{localStorage.setItem('yorida-keywords',JSON.stringify(kws));}catch(e){}}
+const KWFLOWS=['حجز سطحة الرياض','البوت الرئيسي','تأكيد الطلب','معلومات الدفع','تست رمز الطلب'];
 function renderKw(){
- $('kwlist').innerHTML=kws.length?kws.map((k,i)=>`<span class="kw">${esc(k)}<button data-i="${i}" title="حذف">✕</button></span>`).join(''):'<div class="kwempty">لا كلمات مفتاحية بعد — أضف أول كلمة</div>';
- $('kwlist').querySelectorAll('button').forEach(b=>b.onclick=()=>{kws.splice(+b.dataset.i,1);renderKw();toast('حُذفت الكلمة');});
+ $('kwbody').innerHTML=kws.length?kws.map((k,i)=>`<tr data-i="${i}" style="cursor:pointer;"><td style="font-weight:700;">${esc(k.kw)}</td><td>${k.type==='flow'?'<span class="kwpill flow">🔁 فلو: '+esc(k.val)+'</span>':'<span class="kwpill txt">💬 '+esc(k.val.slice(0,50))+(k.val.length>50?'…':'')+'</span>'}</td><td onclick="event.stopPropagation()"><span class="kwsw ${k.on?'on':''}" data-sw="${i}"></span></td></tr>`).join(''):'<tr><td colspan="3" style="text-align:center;color:var(--faint);padding:18px;">لا كلمات مفتاحية بعد — أضف أول كلمة</td></tr>';
+ $('kwbody').querySelectorAll('[data-sw]').forEach(s=>s.onclick=()=>{kws[+s.dataset.sw].on=!kws[+s.dataset.sw].on;saveKw();renderKw();});
+ $('kwbody').querySelectorAll('tr[data-i]').forEach(tr=>tr.onclick=()=>openKwEdit(+tr.dataset.i));
 }
-function addKw(){const v=$('kwin').value.trim();if(!v)return;if(kws.includes(v)){toast('الكلمة موجودة');return;}kws.push(v);$('kwin').value='';renderKw();toast('أُضيفت الكلمة');}
-$('kwbtn').onclick=addKw;
-$('kwin').addEventListener('keydown',e=>{if(e.key==='Enter')addKw();});
+let kwIdx=-1;
+function openKwEdit(i){
+ kwIdx=i;const k=i>=0?kws[i]:{kw:'',type:'flow',val:KWFLOWS[0],on:true};
+ $('cmt').textContent=i>=0?'تعديل الكلمة المفتاحية':'كلمة مفتاحية جديدة';
+ $('cmb').innerHTML=`<div class="frm">
+  <label>رسالة العميل (الكلمة المفتاحية)</label><input id="kkw" value="${esc(k.kw)}" placeholder="مثال: أسعار">
+  <label>رد البوت</label>
+  <div class="ktype"><button class="${k.type==='flow'?'on':''}" data-kt="flow">فلو</button><button class="${k.type==='text'?'on':''}" data-kt="text">رسالة نصية</button></div>
+  <div id="kflow" style="display:${k.type==='flow'?'block':'none'}"><label>الفلو المرتبط</label><select id="kfv">${KWFLOWS.map(f=>`<option ${f===k.val?'selected':''}>${f}</option>`).join('')}</select></div>
+  <div id="ktext" style="display:${k.type==='text'?'block':'none'}"><label>نص الرد</label><textarea id="ktv" rows="3" style="width:100%;background:var(--panel);border:1.5px solid var(--border);border-radius:11px;padding:10px 13px;font-size:13px;color:var(--text);outline:none;font-family:inherit;">${esc(k.type==='text'?k.val:'')}</textarea></div>
+ </div>`;
+ let ktype=k.type;
+ $('cmb').querySelectorAll('[data-kt]').forEach(b=>b.onclick=()=>{ktype=b.dataset.kt;$('cmb').querySelectorAll('[data-kt]').forEach(x=>x.classList.toggle('on',x===b));$('kflow').style.display=ktype==='flow'?'block':'none';$('ktext').style.display=ktype==='text'?'block':'none';});
+ $('cmdel').style.display=i>=0?'':'none';
+ $('cmok').onclick=()=>{
+  const kw=$('kkw').value.trim();if(!kw){toast('اكتب الكلمة المفتاحية');return;}
+  const val=ktype==='flow'?$('kfv').value:$('ktv').value.trim();
+  if(ktype==='text'&&!val){toast('اكتب نص الرد');return;}
+  const row={kw,type:ktype,val,on:i>=0?kws[i].on:true};
+  if(i>=0)kws[i]=row;else kws.push(row);
+  saveKw();renderKw();$('cmodal').classList.remove('open');toast('حُفظت الكلمة ✓ — جرّبها في محاكي الشات بلدر');
+ };
+ $('cmdel').onclick=()=>{kws.splice(kwIdx,1);saveKw();renderKw();$('cmodal').classList.remove('open');toast('حُذفت الكلمة');};
+ $('cmodal').classList.add('open');
+}
+$('kwaddbtn').onclick=()=>openKwEdit(-1);
 renderChips();renderKw();
 </script>
 <script>
