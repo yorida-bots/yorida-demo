@@ -112,6 +112,8 @@ const SAMPLE={
 };
 const LS='yorida-builder-v3';
 let flow,sel=null,scale=1,panX=0,panY=0,uidc=0;
+const LTR=(document.documentElement.dir==='ltr');
+function demirror(f){const c=JSON.parse(JSON.stringify(f));c.nodes.forEach(n=>n.x=-n.x);return c;}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._x);t._x=setTimeout(()=>t.classList.remove('show'),1800);}
@@ -161,19 +163,20 @@ function load(){
  try{const s=localStorage.getItem(LS);if(s){flow=JSON.parse(s);flow.nodes=flow.nodes.map(migrate);$('fname').value=flow.name||'فلو جديد';return;}}catch(e){}
  try{const o=localStorage.getItem('yorida-builder-v2');if(o){flow=JSON.parse(o);flow.nodes=flow.nodes.map(migrate);$('fname').value=flow.name||'فلو جديد';return;}}catch(e){}
  flow=JSON.parse(JSON.stringify(SAMPLE));
+ if(LTR)flow.nodes.forEach(n=>n.x=-n.x);
 }
 function save(){
  flow.name=$('fname').value.trim()||'فلو بدون اسم';$('fname').value=flow.name;
  if(flow.id&&String(flow.id).startsWith('f')){
   try{
-   localStorage.setItem('yorida-flow-'+flow.id,JSON.stringify(flow));
+   localStorage.setItem('yorida-flow-'+flow.id,JSON.stringify(LTR?demirror(flow):flow));
    const ix=JSON.parse(localStorage.getItem('yorida-flows')||'[]');
    const meta={id:flow.id,name:flow.name,published:!!flow.published,blocks:flow.nodes.length,updated:Date.now()};
    const i=ix.findIndex(x=>x.id===flow.id);if(i>=0)ix[i]=meta;else ix.unshift(meta);
    localStorage.setItem('yorida-flows',JSON.stringify(ix));
   }catch(e){}
   toast('تم الحفظ ✓ — يظهر في صفحة الفلوهات');
- }else{try{localStorage.setItem(LS,JSON.stringify(flow));}catch(e){}toast('تم الحفظ ✓');}
+ }else{try{localStorage.setItem(LS,JSON.stringify(LTR?demirror(flow):flow));}catch(e){}toast('تم الحفظ ✓');}
 }
 /* تراجع / إعادة */
 let HIST=[],HI=-1,SNAPLOCK=false;
@@ -240,10 +243,10 @@ function portPos(n,o){
  const chip=o==null?el.querySelector('.opt.cont'):el.querySelector(`.opt[data-o="${o}"]`);
  if(chip){
   if(chip.classList.contains('kcondrow')||chip.classList.contains('kcondno')){const dot=chip.querySelector('.odot');if(dot)return{x:n.x+chip.offsetLeft+dot.offsetLeft,y:n.y+chip.offsetTop+dot.offsetTop+dot.offsetHeight/2};}
-  return{x:n.x,y:n.y+chip.offsetTop+chip.offsetHeight/2};}
- return{x:n.x,y:n.y+el.offsetHeight/2};
+  return{x:n.x+(LTR?el.offsetWidth:0),y:n.y+chip.offsetTop+chip.offsetHeight/2};}
+ return{x:n.x+(LTR?el.offsetWidth:0),y:n.y+el.offsetHeight/2};
 }
-function inPos(n){const el=nodeEl(n);return{x:n.x+(el?el.offsetWidth:260),y:n.y+(el?el.offsetHeight/2:40)};}
+function inPos(n){const el=nodeEl(n);return{x:n.x+(LTR?0:(el?el.offsetWidth:260)),y:n.y+(el?el.offsetHeight/2:40)};}
 /* محتوى البلوك من الداخل — مطابق لكرزون */
 function itemRow(it){
  switch(it.kind){
@@ -428,9 +431,10 @@ function routeFor(a,b,e){
  const elA=nodeEl(a),elB=nodeEl(b);
  const bw=elB?elB.offsetWidth:260,bh=elB?elB.offsetHeight:90;
  let p1=portPos(a,e.o===undefined?null:e.o);
- const t={x:b.x+bw,y:b.y+bh/2};
+ const t=LTR?{x:b.x,y:b.y+bh/2}:{x:b.x+bw,y:b.y+bh/2};
  const k=Math.max(50,Math.abs(p1.x-t.x)/2);
- return{d:`M ${p1.x} ${p1.y} C ${p1.x-k} ${p1.y}, ${t.x+k} ${t.y}, ${t.x} ${t.y}`};
+ const sgn=LTR?1:-1;
+ return{d:`M ${p1.x} ${p1.y} C ${p1.x+sgn*k} ${p1.y}, ${t.x-sgn*k} ${t.y}, ${t.x} ${t.y}`};
 }
 function mkPath(r,edge){
  const ns='http://www.w3.org/2000/svg';
@@ -481,7 +485,8 @@ document.addEventListener('pointerdown',ev=>{
   const mx=(e2.clientX-r.left-panX)/scale,my=(e2.clientY-r.top-panY)/scale;
   const p1=portPos(from,o);
   const dx=Math.max(50,Math.abs(mx-p1.x)/2);
-  tp.setAttribute('d',`M ${p1.x} ${p1.y} C ${p1.x-dx} ${p1.y}, ${mx+dx} ${my}, ${mx} ${my}`);
+  const sgn=LTR?1:-1;
+  tp.setAttribute('d',`M ${p1.x} ${p1.y} C ${p1.x+sgn*dx} ${p1.y}, ${mx-sgn*dx} ${my}, ${mx} ${my}`);
   drawEdges(temp);
  };
  const up=e2=>{
@@ -503,7 +508,7 @@ function addNode(type,after){
  snap();
  const base=baseFor(type);
  const a=flow.nodes.find(x=>x.id===after);
- let nx=(a?a.x-320:600),ny=(a?a.y:380);
+ let nx=(a?a.x+(LTR?320:-320):600),ny=(a?a.y:380);
  while(flow.nodes.some(m=>Math.abs(m.x-nx)<250&&Math.abs(m.y-ny)<150))ny+=170;
  const n={id:nid(),type,x:nx,y:ny,d:base};
  flow.nodes.push(n);
@@ -912,6 +917,6 @@ snap();
 setTimeout(()=>{
  const r=$('cwrap').getBoundingClientRect();
  const first=flow.nodes[0];if(!first)return;
- scale=0.85;panX=r.width*0.60-first.x*scale;panY=r.height/2-(first.y+60)*scale;
+ scale=0.85;panX=r.width*(LTR?0.28:0.60)-first.x*scale;panY=r.height/2-(first.y+60)*scale;
  window._apply();
 },60);
