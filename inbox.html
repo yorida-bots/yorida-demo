@@ -116,6 +116,25 @@ body.dark .note .nh{color:#d8b36a;}
 .knotein:focus{border-color:var(--accent);}
 .knotesave{width:100%;margin-top:8px;background:var(--panel2);border:none;color:var(--accent-softtext);font-weight:800;font-size:11.5px;padding:9px;border-radius:11px;cursor:pointer;font-family:inherit;}
 .knotesave:hover{background:var(--accent-soft);}
+.sendmenu{position:absolute;bottom:52px;left:10px;background:var(--panel);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-lg);min-width:200px;padding:6px;display:none;z-index:40;}
+.sendmenu.open{display:block;}
+.sendmenu button{display:flex;width:100%;text-align:right;background:none;border:none;padding:10px 12px;border-radius:9px;font-size:12.5px;font-weight:700;color:var(--text);cursor:pointer;font-family:inherit;}
+.sendmenu button:hover{background:var(--panel2);}
+.smback{position:fixed;inset:0;background:rgba(20,16,12,.45);display:none;align-items:center;justify-content:center;z-index:70;}
+.smback.open{display:flex;}
+.smbox{background:var(--panel);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow-lg);padding:18px;width:400px;max-width:92vw;max-height:80vh;display:flex;flex-direction:column;}
+.smtabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:10px;}
+.smtabs button{border:none;background:none;font-family:inherit;font-size:13px;font-weight:800;color:var(--muted);padding:9px 14px;cursor:pointer;border-bottom:2.5px solid transparent;margin-bottom:-1px;}
+.smtabs button.on{color:var(--accent);border-bottom-color:var(--accent);}
+.smsearch{background:var(--panel2);border:1px solid var(--border);border-radius:11px;padding:9px 12px;font-size:13px;color:var(--text);font-family:inherit;outline:none;margin-bottom:8px;}
+.smlist{overflow-y:auto;flex:1;}
+.smrow{display:flex;align-items:center;gap:10px;padding:11px 8px;border-bottom:1px solid var(--panel2);font-size:13px;font-weight:700;cursor:pointer;}
+.smrow:hover{background:var(--panel2);}
+.smrow .smic{width:26px;height:26px;border-radius:8px;background:var(--panel2);display:flex;align-items:center;justify-content:center;font-size:13px;flex:none;}
+.smrow .smact{margin-right:auto;color:var(--accent);font-size:14px;}
+.smrow .smtype{font-size:10px;color:var(--faint);font-weight:700;}
+.smback2{margin:4px 0 8px;background:none;border:none;color:var(--muted);font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;text-align:right;padding:4px;}
+.smcancel{margin-top:10px;background:var(--panel2);border:none;font-family:inherit;font-size:12.5px;font-weight:800;color:var(--text);padding:11px;border-radius:11px;cursor:pointer;}
 /* قائمة الردود الجاهزة */
 .canned{position:absolute;bottom:100%;right:18px;left:18px;margin-bottom:8px;background:var(--panel);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow-lg);padding:8px;display:none;z-index:9;}
 .canned.open{display:block;}
@@ -263,9 +282,18 @@ body.dark .notifbtn.on{background:#1e3a2a;color:#7fd0a5;border-color:#2a5240;}
       <div class="mode"><button id="modereply" class="on">↩ رد للعميل</button><button id="modenote">🔒 ملاحظة داخلية</button></div>
       <div class="crow2 cwrap">
         <input class="cinput" id="cinput" placeholder="اكتب ردك هنا... ( / للردود الجاهزة )">
+        <button class="abtn ibtn" id="attachbtn" title="إرسال مستند">📎</button>
+        <input type="file" id="attachin" style="display:none">
+        <button class="abtn ibtn" id="sendmenubtn" title="قوالب وفلوهات">☰</button>
         <button class="abtn ibtn" id="cannedbtn" title="ردود جاهزة">⚡</button>
         <button class="sendbtn" id="sendbtn">إرسال</button>
         <div class="canned" id="canned"></div>
+        <div class="sendmenu" id="sendmenu">
+          <button data-sm="doc">📎 إرسال مستند</button>
+          <button data-sm="tpl">📋 رسالة قالب واتساب</button>
+          <button data-sm="flow">🔁 إرسال فلو</button>
+          <button data-sm="step">↪️ خطوة</button>
+        </div>
       </div>
     </div>
   </div>
@@ -273,6 +301,19 @@ body.dark .notifbtn.on{background:#1e3a2a;color:#7fd0a5;border-color:#2a5240;}
     <div class="emark"><div class="bub"></div></div>
     <div style="font-size:14px;font-weight:800;color:var(--muted);">اختر محادثة من القائمة</div>
     <div style="font-size:11.5px;">رسايل عملائك تظهر هنا</div>
+  </div>
+  <!-- نافذة الإرسال: فلوهات / قوالب / خطوة -->
+  <div class="smback" id="smback">
+    <div class="smbox">
+      <div class="smtabs">
+        <button data-st="flows" class="on">الفلوهات</button>
+        <button data-st="tpl">رسالة قالب</button>
+        <button data-st="step">خطوة</button>
+      </div>
+      <input class="smsearch" id="smsearch" placeholder="بحث">
+      <div class="smlist" id="smlist"></div>
+      <button class="smcancel" id="smcancel">إلغاء</button>
+    </div>
   </div>
   <!-- بطاقة العميل -->
   <div class="kpane" id="kpane">
@@ -294,6 +335,6 @@ body.dark .notifbtn.on{background:#1e3a2a;color:#7fd0a5;border-color:#2a5240;}
     </div>
   </div>
 </div>
-<script src="assets/inbox.js?v=10"></script>
+<script src="assets/inbox.js?v=11"></script>
 </body>
 </html>

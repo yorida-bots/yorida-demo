@@ -153,6 +153,52 @@ $('canned').innerHTML=CANNED.map(c=>`<button><span class="cb">${esc(c[0])}</span
 $('canned').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{$('cinput').value=CANNED[i][1];$('canned').classList.remove('open');$('cinput').focus();});
 document.addEventListener('click',e=>{if(!e.target.closest('.cwrap'))$('canned').classList.remove('open');});
 
+/* ——— قائمة الإرسال: مستند / قالب / فلو / خطوة ——— */
+const INBOX_TPLS=[
+ {name:'otp_',body:'*{{1}}* هو كود التحقق الخاص بك. للحفاظ على أمانك، لا تشارك هذا الكود مع أي شخص.'},
+ {name:'booking_confirm',body:'تم تأكيد حجزك رقم {{1}} يوم {{2}}. ننتظرك!'},
+ {name:'appointment_reminder',body:'تذكير: موعدك {{1}} الساعة {{2}}.'}];
+const INBOX_FLOWS=[
+ {name:'حجز سطحة الرياض',steps:[['بداية الفلو','trigger'],['رسالة الترحيب','msg'],['اختيار الخدمة','msg'],['سؤال الحي','msg'],['شرط التغطية','condition'],['نوع السيارة','msg'],['إنشاء البلاغ وإشعار المشرفين','actions'],['تحويل لموظف','actions']]},
+ {name:'البوت الرئيسي',steps:[['بداية الفلو','trigger'],['القائمة الرئيسية','msg'],['استفسار عن الأسعار','msg'],['التحدث مع موظف','actions']]},
+ {name:'تأكيد الطلب',steps:[['بداية الفلو','trigger'],['رسالة التأكيد','msg'],['انتظار رد العميل','followup']]},
+ {name:'معلومات الدفع',steps:[['بداية الفلو','trigger'],['طرق الدفع','msg'],['إرسال رابط الدفع','msg']]},
+ {name:'تست رمز الطلب',steps:[['بداية الفلو','trigger'],['طلب رمز الطلب','msg'],['التحقق من الرمز','condition']]}];
+const STEP_ICON={trigger:'⚡',msg:'💬',condition:'🔀',actions:'🧩',followup:'⏳'};
+let smTab='flows',smFlow=null;
+function smRender(){
+ const q=($('smsearch').value||'').trim();
+ const L=$('smlist');
+ if(smTab==='flows'){
+  L.innerHTML=INBOX_FLOWS.filter(f=>!q||f.name.includes(q)).map((f,i)=>`<div class="smrow" data-flow="${i}"><span class="smic">🔁</span><span>${esc(f.name)}</span><span class="smact">➤</span></div>`).join('')||'<div style="padding:20px;text-align:center;color:var(--faint);font-size:12px">لا نتائج</div>';
+  L.querySelectorAll('[data-flow]').forEach(r=>r.onclick=()=>{const f=INBOX_FLOWS[+r.dataset.flow];pushOut(`🔁 أُرسل للعميل فلو «${f.name}» — يبدأ التنفيذ عنده تلقائياً.`);smClose();toast('أُرسل فلو '+f.name);});
+ }else if(smTab==='tpl'){
+  L.innerHTML=INBOX_TPLS.filter(t=>!q||t.name.includes(q)).map((t,i)=>`<div class="smrow" data-tpl="${i}"><span class="smic">📋</span><span>${esc(t.name)}<div class="smtype">${esc(t.body.slice(0,45))}…</div></span><span class="smact">➤</span></div>`).join('');
+  L.querySelectorAll('[data-tpl]').forEach(r=>r.onclick=()=>{const t=INBOX_TPLS[+r.dataset.tpl];pushOut(t.body.replace(/\{\{\d+\}\}/g,'—'));smClose();toast('أُرسل قالب '+t.name);});
+ }else{
+  if(!smFlow){
+   L.innerHTML=INBOX_FLOWS.filter(f=>!q||f.name.includes(q)).map((f,i)=>`<div class="smrow" data-flow="${i}"><span class="smic">🔁</span><span>${esc(f.name)}</span><span class="smact">«</span></div>`).join('');
+   L.querySelectorAll('[data-flow]').forEach(r=>r.onclick=()=>{smFlow=INBOX_FLOWS[+r.dataset.flow];smRender();});
+  }else{
+   L.innerHTML=`<button class="smback2" id="smback2">→ رجوع لقائمة الفلوهات</button>`+smFlow.steps.map((s,i)=>`<div class="smrow" data-step="${i}"><span class="smic">${STEP_ICON[s[1]]||'▫️'}</span><span>${esc(s[0])}<div class="smtype">${esc(smFlow.name)}</div></span><span class="smact">➤</span></div>`).join('');
+   $('smback2').onclick=()=>{smFlow=null;smRender();};
+   L.querySelectorAll('[data-step]').forEach(r=>r.onclick=()=>{const s=smFlow.steps[+r.dataset.step];pushOut(`↪️ أُرسلت خطوة «${s[0]}» من فلو «${smFlow.name}» للعميل.`);smClose();toast('أُرسلت الخطوة');});
+  }
+ }
+}
+function pushOut(body){if(cur==null){toast('اختر محادثة أولاً');return;}const c=DB.convos.find(x=>x.id===cur);c.msgs.push({dir:'out',body,time:nowT(),by:'أنت'});c.unread=0;openConv(cur,false);}
+function smOpen(tab){smTab=tab;smFlow=null;$('smsearch').value='';document.querySelectorAll('.smtabs button').forEach(b=>b.classList.toggle('on',b.dataset.st===tab));smRender();$('smback').classList.add('open');}
+function smClose(){$('smback').classList.remove('open');}
+$('sendmenubtn').onclick=e=>{e.stopPropagation();$('sendmenu').classList.toggle('open');};
+document.addEventListener('click',e=>{if(!e.target.closest('#sendmenu')&&!e.target.closest('#sendmenubtn'))$('sendmenu').classList.remove('open');});
+$('sendmenu').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('sendmenu').classList.remove('open');const m=b.dataset.sm;if(m==='doc')$('attachin').click();else if(m==='tpl')smOpen('tpl');else if(m==='flow')smOpen('flows');else smOpen('step');});
+$('attachbtn').onclick=()=>$('attachin').click();
+$('attachin').onchange=()=>{const f=$('attachin').files[0];if(!f)return;pushOut('📎 مستند مرفق: '+f.name);toast('أُرسل المستند');$('attachin').value='';};
+document.querySelectorAll('.smtabs button').forEach(b=>b.onclick=()=>{smTab=b.dataset.st;smFlow=null;document.querySelectorAll('.smtabs button').forEach(x=>x.classList.toggle('on',x===b));smRender();});
+$('smcancel').onclick=smClose;
+$('smback').addEventListener('click',e=>{if(e.target===$('smback'))smClose();});
+$('smsearch').addEventListener('input',smRender);
+
 $('modereply').onclick=()=>{notemode=false;$('modereply').classList.add('on');$('modenote').classList.remove('on');$('sendbtn').classList.remove('notemode');$('sendbtn').textContent='إرسال';$('cinput').placeholder='اكتب ردك هنا... ( / للردود الجاهزة )';};
 $('modenote').onclick=()=>{notemode=true;$('modenote').classList.add('on');$('modereply').classList.remove('on');$('sendbtn').classList.add('notemode');$('sendbtn').textContent='حفظ الملاحظة';$('cinput').placeholder='ملاحظة داخلية لا يراها العميل...';};
 
