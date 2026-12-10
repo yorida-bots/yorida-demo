@@ -169,6 +169,28 @@ body.dark .note .nh{color:#d8b36a;}
 .chans button svg{flex-shrink:0;}
 .chans button.on{background:var(--panel2);border-color:var(--accent);color:var(--accent-softtext);}
 .chans .cdot{width:8px;height:8px;border-radius:50%;display:inline-block;}
+/* شريط فلاتر كرزون */
+.rail{width:208px;background:var(--panel);border-left:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;padding:14px 10px;gap:2px;overflow-y:auto;}
+.ritem{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:11px;font-size:12.5px;font-weight:700;color:var(--text);cursor:pointer;}
+.ritem:hover{background:var(--panel2);}
+.ritem.on{background:var(--accent-soft);color:var(--accent-softtext);}
+.ritem .ric{font-size:13px;width:18px;text-align:center;flex-shrink:0;}
+.rcount{margin-right:auto;font-size:10.5px;color:var(--faint);font-weight:800;}
+.ritem.on .rcount{color:var(--accent-softtext);}
+.ritem.dim{color:var(--muted);}
+.rarrow{margin-right:auto;color:var(--faint);font-size:13px;}
+.ritem.sub{padding-right:38px;font-size:12px;color:var(--muted);font-weight:600;}
+.rsep{height:1px;background:var(--border);margin:8px 4px;}
+.avail{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:800;border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:99px;padding:6px 12px;cursor:pointer;font-family:inherit;}
+.avail .adot{width:8px;height:8px;border-radius:50%;background:#2eb872;}
+.avail.away .adot{background:#c9c4ba;}
+.hb{display:flex;margin:9px 18px 2px;background:var(--panel2);border-radius:11px;padding:3px;}
+.hb button{flex:1;font-size:11.5px;font-weight:800;padding:6px 0;border:none;border-radius:9px;background:transparent;color:var(--muted);cursor:pointer;font-family:inherit;transition:all .15s;}
+.hb button.on{background:var(--accent);color:#fff;}
+.notifbtn{margin:8px 14px 12px;background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:10px;font-size:12px;font-weight:800;color:var(--text);cursor:pointer;font-family:inherit;transition:all .15s;}
+.notifbtn.on{color:#1e7d4f;border-color:#bfe3cd;background:#e2f4e7;}
+body.dark .notifbtn.on{background:#1e3a2a;color:#7fd0a5;border-color:#2a5240;}
+@media(max-width:1023px){.rail{display:none;}}
 </style>
 </head>
 <body>
@@ -177,11 +199,31 @@ body.dark .note .nh{color:#d8b36a;}
   <div class="links"><a href="dashboard.html">الرئيسية</a><a href="inbox.html" class="on">المحادثات</a><a href="flows.html">الفلوهات</a></div>
 </div>
 <div class="shell">
+  <!-- شريط فلاتر كرزون -->
+  <div class="rail" id="rail">
+    <div class="ritem on" data-r="all"><span class="ric">👥</span>الكل<span class="rcount" data-rc="all"></span></div>
+    <div class="ritem" data-r="mine"><span class="ric">👤</span>واردي<span class="rcount" data-rc="mine"></span></div>
+    <div class="ritem" data-r="unassigned"><span class="ric">🙅</span>غير معيّن<span class="rcount" data-rc="unassigned"></span></div>
+    <div class="ritem" data-r="unreplied"><span class="ric">↩️</span>غير مردود<span class="rcount" data-rc="unreplied"></span></div>
+    <div class="ritem" data-r="followup"><span class="ric">⭐</span>متابعة<span class="rcount" data-rc="followup"></span></div>
+    <div class="ritem" data-r="unread"><span class="ric">✉️</span>غير مقروء<span class="rcount" data-rc="unread"></span></div>
+    <div class="rsep"></div>
+    <div class="ritem dim" id="rteams"><span class="ric">🧑‍🤝‍🧑</span>الفرق<span class="rarrow">‹</span></div>
+    <div class="rsub" id="teamsub" style="display:none">
+      <div class="ritem sub" data-r="team_support">خدمة العملاء</div>
+      <div class="ritem sub" data-r="team_field">فريق المندوبين</div>
+    </div>
+    <div class="ritem dim" id="rsaved"><span class="ric">🗃️</span>فلاتر محفوظة<span class="rarrow">‹</span></div>
+    <div class="rsub" id="savedsub" style="display:none">
+      <div class="ritem sub" data-r="saved_open">محادثات مفتوحة</div>
+    </div>
+  </div>
   <!-- قائمة المحادثات -->
   <div class="lpane" id="lpane">
     <div class="lhead">
       <div class="t"><a class="backbtn" href="dashboard.html" title="رجوع للرئيسية" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">→</a><h1>المحادثات</h1><span class="pill" id="count"></span>
-        <button class="abtn ibtn" id="themebtn" title="تبديل المظهر" style="margin-right:auto;"><span id="ic"></span></button>
+        <button class="avail" id="availbtn" style="margin-right:auto;"><span class="adot"></span>متاح</button>
+        <button class="abtn ibtn" id="themebtn" title="تبديل المظهر" style="margin-right:7px;"><span id="ic"></span></button>
       </div>
       <div class="searchbox"><span class="sic">⌕</span><input id="q" placeholder="ابحث بالاسم أو رقم الجوال..."></div>
     </div>
@@ -197,9 +239,11 @@ body.dark .note .nh{color:#d8b36a;}
       <button data-f="pending">معلّقة</button>
       <button data-f="solved">محلولة</button>
     </div>
+    <div class="hb" id="hb"><button data-h="human">بشري</button><button data-h="bot">بوت</button></div>
     <div class="listwrap"><div id="convs"></div>
       <div class="noresult" id="noresult">لا توجد نتائج مطابقة</div>
     </div>
+    <button class="notifbtn" id="notifbtn">تفعيل الإشعارات</button>
   </div>
   <!-- المحادثة -->
   <div class="cpane" id="cpane">
@@ -250,6 +294,6 @@ body.dark .note .nh{color:#d8b36a;}
     </div>
   </div>
 </div>
-<script src="assets/inbox.js?v=8"></script>
+<script src="assets/inbox.js?v=9"></script>
 </body>
 </html>

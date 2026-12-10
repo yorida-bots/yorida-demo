@@ -57,15 +57,25 @@ const AV=[["#1b6b58","#2e8a70"],["#7440b8","#9a63d8"],["#a06a10","#cf9227"],["#c
 const avStyle=id=>`background:linear-gradient(135deg,${AV[(id-1)%5][0]},${AV[(id-1)%5][1]});`;
 const initials=n=>{const p=n.trim().split(/\s+/);return p.length>1?p[0][0]+' '+p[1][0]:n.slice(0,2);};
 const nowT=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
-let cur=null,filter='all',notemode=false;
+let cur=null,filter='all',notemode=false,railF='all',hbF='all';
 
 function list(){return DB.convos.map(c=>{const ct=DB.contacts.find(x=>x.id===c.cid);const m=c.msgs[c.msgs.length-1];
- return{id:c.id,name:ct.name,online:ct.online,time:m.time,unread:c.unread,status:c.status,ch:c.ch,
+ return{id:c.id,name:ct.name,online:ct.online,time:m.time,unread:c.unread,status:c.status,ch:c.ch,assignee:ct.assignee,lastDir:m.dir||'note',
   last:m.type==='note'?'🔒 ملاحظة داخلية':m.body,tags:ct.tags,card:ct.card};}).sort((a,b)=>b.time.localeCompare(a.time));}
 
 function renderList(q=''){
  let L=list();
  if(chF!=='all')L=L.filter(c=>c.ch===chF);
+ if(railF==='mine')L=L.filter(c=>c.assignee==='أنت');
+ if(railF==='unassigned')L=L.filter(c=>!c.assignee||c.assignee==='غير معيّن');
+ if(railF==='unreplied')L=L.filter(c=>c.lastDir==='in');
+ if(railF==='followup')L=L.filter(c=>c.tags.some(t=>t[0]==='متابعة'));
+ if(railF==='unread')L=L.filter(c=>c.unread>0);
+ if(railF==='team_support')L=L.filter(c=>c.assignee==='سارة');
+ if(railF==='team_field')L=L.filter(c=>c.assignee==='فريق المندوبين');
+ if(railF==='saved_open')L=L.filter(c=>c.status==='open');
+ if(hbF==='bot')L=L.filter(c=>c.assignee==='بوت يوريدا');
+ if(hbF==='human')L=L.filter(c=>c.assignee!=='بوت يوريدا');
  if(filter==='unread')L=L.filter(c=>c.unread>0);
  if(filter==='pending')L=L.filter(c=>c.status==='pending');
  if(filter==='solved')L=L.filter(c=>c.status==='solved');
@@ -81,6 +91,9 @@ function renderList(q=''){
  $('convs').querySelectorAll('.conv').forEach(el=>el.onclick=()=>openConv(+el.dataset.id));
  const n=list().reduce((s,c)=>s+c.unread,0);
  $('count').textContent=n?n+' جديدة':'';
+ const L0=list();
+ const counts={all:L0.length,mine:L0.filter(c=>c.assignee==='أنت').length,unassigned:L0.filter(c=>!c.assignee||c.assignee==='غير معيّن').length,unreplied:L0.filter(c=>c.lastDir==='in').length,followup:L0.filter(c=>c.tags.some(t=>t[0]==='متابعة')).length,unread:L0.filter(c=>c.unread>0).length};
+ document.querySelectorAll('[data-rc]').forEach(el=>el.textContent=counts[el.dataset.rc]??'');
 }
 
 function openConv(id,user){
@@ -169,6 +182,23 @@ $('keditin').addEventListener('keydown',e=>{if(e.key==='Enter')saveName();if(e.k
 $('knotesave').onclick=()=>{const v=$('knotein').value.trim();if(!v)return;
  const ct=DB.contacts.find(x=>x.id===DB.convos.find(c=>c.id===cur).cid);
  ct.notes.push(['أنت',v]);$('knotein').value='';renderNotes(ct);};
+
+/* شريط فلاتر كرزون */
+document.querySelectorAll('.ritem[data-r]').forEach(el=>el.onclick=()=>{
+ document.querySelectorAll('.ritem[data-r]').forEach(x=>x.classList.remove('on'));
+ el.classList.add('on');railF=el.dataset.r;renderList($('q').value.trim());});
+$('rteams').onclick=()=>{const s=$('teamsub');s.style.display=s.style.display==='none'?'block':'none';};
+$('rsaved').onclick=()=>{const s=$('savedsub');s.style.display=s.style.display==='none'?'block':'none';};
+$('hb').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+ const was=b.classList.contains('on');
+ $('hb').querySelectorAll('button').forEach(x=>x.classList.remove('on'));
+ if(!was){b.classList.add('on');hbF=b.dataset.h;}else hbF='all';
+ renderList($('q').value.trim());});
+$('notifbtn').onclick=()=>{const b=$('notifbtn');if(b.classList.contains('on'))return;
+ try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission();}catch(e){}
+ b.classList.add('on');b.textContent='الإشعارات مفعّلة ✓';};
+$('availbtn').onclick=()=>{const b=$('availbtn');b.classList.toggle('away');
+ b.innerHTML='<span class="adot"></span>'+(b.classList.contains('away')?'غير متاح':'متاح');};
 
 /* المظهر */
 const applyT=t=>{document.body.classList.toggle('dark',t==='dark');try{localStorage.setItem('ytheme',t)}catch(e){}};
