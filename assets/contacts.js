@@ -122,12 +122,12 @@ const MAP_OPTS=[['ignore','تجاهل'],['name','الاسم'],['phone','الجو
 function guessMap(h){
  const s=String(h).toLowerCase();
  if(/name|اسم/.test(s))return'name';
- if(/phone|mobile|جوال|هاتف|رقم/.test(s))return'phone';
+ if(/order|طلب/.test(s))return'order_no';
+ if(/district|حي/.test(s))return'district';
+ if(/car|سيارة/.test(s))return'car_type';
+ if(/phone|mobile|جوال|هاتف/.test(s)||s==='رقم')return'phone';
  if(/tag|وسم/.test(s))return'tags';
  if(/assign|معين/.test(s))return'assigned';
- if(/district|حي/.test(s))return'district';
- if(/order|طلب/.test(s))return'order_no';
- if(/car|سيارة/.test(s))return'car_type';
  return'ignore';
 }
 $('csvfile').onchange=e=>{
