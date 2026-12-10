@@ -209,6 +209,7 @@ function genQR(){
 }
 document.querySelectorAll('.tcard').forEach(c=>c.onclick=()=>{
  if(c.dataset.t==='trig'){location.href='triggers.html';return;}
+ if(c.dataset.t==='tplcopy'){location.href='templates.html';return;}
  const p=PAGES[c.dataset.t];
  openModal(p.t,p.body(),p.ok,p.okLabel);
  if(c.dataset.t==='qr'){genQR();$('qrt').addEventListener('input',genQR);

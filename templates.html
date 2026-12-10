@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="assets/lang.js?v=10"></script>
+<title>يوريدا — القوالب</title>
+<link rel="stylesheet" href="assets/style.css?v=11">
+<style>
+/* منقولة من كرزون: هيكل صفحة القوالب وقيمها المحسوبة */
+.maincontainer{padding:32px 64px 60px;}
+.maincontainer1{width:100%;max-width:55rem;margin:2.5rem auto 0;}
+.maincontainer1:first-child{margin-top:0;}
+.maincontainer1 .div_breadcrumb{margin-bottom:.6rem;}
+.el-breadcrumb{font-size:13px;color:#8a8f98;}
+.el-breadcrumb a{color:#8a8f98;text-decoration:none;}
+.el-breadcrumb a:hover{color:var(--accent);}
+.el-breadcrumb__separator{margin:0 9px;color:#c0c4cc;}
+.maincontainer1 .mycontainer{width:100%;padding-top:1.5rem;padding-bottom:1.5rem;background-color:#fff;border-radius:15px;box-shadow:rgba(0,0,0,.1) 0 1px 3px;padding-right:15px;padding-left:15px;}
+body.dark .maincontainer1 .mycontainer{background-color:var(--panel);border:1px solid var(--border);}
+.pdd_col{padding-left:15px!important;padding-right:15px!important;}
+.kpage h3{font-size:28px;font-weight:500;color:#222;margin:0;}
+body.dark .kpage h3{color:var(--text);}
+.my_btt_add{min-width:80px;cursor:pointer;padding:.4rem 1.3rem;color:#fff!important;text-align:center;user-select:none;text-decoration:none;background-color:#007bff;white-space:nowrap;font-size:.97rem!important;display:inline-block;border:none;}
+.my_btt_add.rounded{border-radius:6.4px;}
+.my_btt_add:hover{box-shadow:0 0 1px rgba(34,25,25,.4);text-decoration:none!important;}
+.my_table{width:100%!important;border:solid .7px #e6e6e6;border-right:none;border-left:none;background-color:#fff;border-collapse:collapse;}
+body.dark .my_table{background-color:var(--panel);}
+.my_table tr th{text-align:center;padding-top:1em;padding-bottom:1em;margin:0!important;border-bottom:solid .7px #e6e6e6!important;font-weight:bold;color:#222;font-size:13px;}
+body.dark .my_table tr th{color:var(--text);}
+.my_table tr td{padding-top:.5em;padding-bottom:.5em;border-bottom:solid .7px #e6e6e6!important;color:#555;font-size:13px;}
+body.dark .my_table tr td{color:var(--muted);}
+.my_table tr:last-child td{border-bottom:none!important;}
+.my_table.row-clickable tbody tr{cursor:pointer;}
+.my_table.row-clickable tbody tr:hover{background-color:#eee;}
+body.dark .my_table.row-clickable tbody tr:hover{background-color:rgba(255,255,255,.05);}
+.my_table .tr_number,.my_table td.num{text-align:center;}
+.my_table .th_icon,.my_table td.ic{width:50px;text-align:center;}
+.divIntro .body{text-align:center;padding:4rem 1rem!important;}
+.divIntro .body p{color:#555;font-size:14px;margin-top:10px;}
+body.dark .divIntro .body p{color:var(--muted);}
+.divIntro .my_btt_add{margin-top:1rem;padding:.6rem 3rem;}
+.hide{display:none!important;}
+.dataTables_filter input{background:#fff;border:1px solid #ddd;border-radius:6px;padding:5px 10px;font-size:12.5px;outline:none;font-family:inherit;color:#333;}
+body.dark .dataTables_filter input{background:var(--panel);border-color:var(--border);color:var(--text);}
+.my_table_c:not(.search) .dataTables_filter{display:none;}
+.txt_color_hover{cursor:pointer;color:#8a8f98;display:inline-block;}
+.txt_color_hover:hover{color:var(--accent);}
+.d-flex{display:flex;}.justify-content-between{justify-content:space-between;}.align-items-center{align-items:center;}.w-100{width:100%;}.mt-4{margin-top:1.5rem;}.text-right{text-align:left;}html[dir=rtl] .text-right{text-align:right;}
+.p-2{padding:.5rem;}
+</style>
+</head>
+<body class="kpage">
+<div class="topbar">
+  <div class="brand"><div class="mark" style="width:30px;height:30px;border-radius:9px;"><div class="bub" style="width:13px;height:10px;"></div></div><div class="bname" style="font-size:15px;">يوريدا</div></div>
+  <div class="links"><a href="dashboard.html">التحليلات</a><a href="inbox.html">الوارد</a><a href="contacts.html">جهات الاتصال</a><a href="flows.html">الفلوهات</a></div>
+</div>
+<div class="layout">
+  <div class="sidebar">
+    <div class="brand">
+      <div class="mark"><div class="bub"></div></div>
+      <div><div class="bname">يوريدا</div><div class="bsub">بوتات واتساب لمنشأتك</div></div>
+    </div>
+    <div class="nav">
+      <a href="dashboard.html"><span class="nic">ت</span>التحليلات</a>
+      <a href="inbox.html"><span class="nic">ص</span>صندوق الوارد<span class="tag">2</span></a>
+      <a href="pipelines.html"><span class="nic">م</span>المسارات</a>
+      <a href="contacts.html"><span class="nic">ج</span>جهات الاتصال</a>
+      <a href="ai.html"><span class="nic">ذ</span>مركز الذكاء</a>
+      <a href="flows.html"><span class="nic">ف</span>الفلوهات</a>
+      <a href="broadcasts.html"><span class="nic">ر</span>الرسائل الجماعية</a>
+      <a href="tools.html" class="on"><span class="nic">أ</span>الأدوات</a>
+      <a href="settings.html"><span class="nic">إ</span>الإعدادات</a>
+      <a href="whatsapp.html"><span class="nic">ق</span>قوالب واتساب</a>
+      <a href="store.html"><span class="nic">ن</span>قوالب البوت</a>
+    </div>
+    <div class="sidefoot"><button class="themebtn" onclick="toggleTheme()" id="themebtn">الوضع الداكن</button></div>
+  </div>
+  <div class="main">
+    <div class="maincontainer">
+      <div class="maincontainer1">
+        <div class="div_breadcrumb"><nav class="el-breadcrumb" aria-label="Breadcrumb"><a href="tools.html">الأدوات</a><span class="el-breadcrumb__separator">/</span><span>القوالب</span></nav></div>
+
+        <div class="mycontainer data" id="datac">
+          <div class="d-flex justify-content-between align-items-center w-100 pdd_col"><h3>القوالب</h3><a role="button" class="my_btt_add rounded" id="addbtn">إضافة</a></div>
+          <div class="mt-4 my_table_c pdd_col" id="tblc">
+            <div class="w-100 text-right"><div title="بحث" class="p-2 txt_color_hover" id="searchic">🔍</div></div>
+            <div class="dataTables_wrapper">
+              <div class="search"><div class="dataTables_filter"><label><input type="search" id="tsearch" class="form-control form-control-sm" placeholder="بحث..."></label></div></div>
+              <table id="t_1" class="my_table centered text_size row-clickable">
+                <thead><tr><th>الاسم</th><th class="tr_number">التثبيتات</th><th class="th_icon"></th></tr></thead>
+                <tbody id="tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="mycontainer divIntro hide" id="introc">
+          <div class="body"><h3>القوالب</h3><p>تتيح لك القوالب نسخ الفلوهات والمحتويات الأخرى بسرعة إلى حسابات أخرى.</p><div style="padding-top:1rem;"><a role="button" class="my_btt_add rounded" id="addbtn2">إضافة</a></div></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+<div class="cmodal" id="cmodal"><div class="box" style="max-width:440px;"><div class="t">قالب جديد</div><div id="cmb"><label style="font-size:11.5px;font-weight:800;color:var(--muted);display:block;margin:4px 0 5px;">الاسم</label><input id="nname" style="width:100%;background:var(--panel);border:1.5px solid var(--border);border-radius:11px;padding:10px 13px;font-size:13px;color:var(--text);outline:none;font-family:inherit;" placeholder="مثال: فلو حجز سطحة الرياض"></div><div class="row"><button class="btn ghost" id="cmcancel">إلغاء</button><button class="btn" id="cmok">حفظ</button></div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._x);t._x=setTimeout(()=>t.classList.remove('show'),1800);}
+/* بيانات تجريبية */
+let items=[{n:'فلو حجز سطحة الرياض',i:3},{n:'فلو الترحيب بالعملاء الجدد',i:1}];
+function render(){
+ const q=($('tsearch').value||'').trim();
+ const rows=items.filter(r=>!q||r.n.includes(q));
+ $('datac').classList.toggle('hide',!items.length);
+ $('introc').classList.toggle('hide',!!items.length);
+ $('tbody').innerHTML=rows.length?rows.map(r=>`<tr><td>${esc(r.n)}</td><td class="num">${r.i}</td><td class="ic" title="نسخ إلى حساب آخر">⧉</td></tr>`).join(''):'<tr><td colspan="3" style="text-align:center;color:#8a8f98;">لا توجد بيانات في الجدول</td></tr>';
+}
+$('searchic').onclick=()=>{$('tblc').classList.toggle('search');if($('tblc').classList.contains('search'))$('tsearch').focus();};
+$('tsearch').addEventListener('input',render);
+function openAdd(){$('nname').value='';$('cmodal').classList.add('open');setTimeout(()=>$('nname').focus(),50);}
+$('addbtn').onclick=openAdd;$('addbtn2').onclick=openAdd;
+$('cmcancel').onclick=()=>$('cmodal').classList.remove('open');
+$('cmodal').addEventListener('click',e=>{if(e.target.id==='cmodal')$('cmodal').classList.remove('open');});
+$('cmok').onclick=()=>{const v=$('nname').value.trim();if(!v){$('nname').focus();return;}items.push({n:v,i:0});$('cmodal').classList.remove('open');render();toast('أُنشئ القالب ✓');};
+render();
+</script>
+<script>
+function toggleTheme(){const d=!document.body.classList.contains('dark');document.body.classList.toggle('dark',d);document.getElementById('themebtn').textContent=d?'الوضع الفاتح':'الوضع الداكن';try{localStorage.setItem('ytheme',d?'dark':'light');}catch(e){}}
+try{if(localStorage.getItem('ytheme')==='dark'){document.body.classList.add('dark');document.getElementById('themebtn').textContent='الوضع الفاتح';}}catch(e){}
+</script>
+</body>
+</html>

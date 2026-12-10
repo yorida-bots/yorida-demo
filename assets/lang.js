@@ -10,6 +10,14 @@ const root=document.documentElement;
 if(lang==='en'){root.lang='en';root.dir='ltr';}
 window.__YLANG=lang;
 const D={
+"التثبيتات":"Installs",
+"بحث...":"Search...",
+"تتيح لك القوالب نسخ الفلوهات والمحتويات الأخرى بسرعة إلى حسابات أخرى.":"Templates allow you to quickly copy flows and other content to other accounts.",
+"لا توجد بيانات في الجدول":"No data available in table",
+"قالب جديد":"New template",
+"أُنشئ القالب ✓":"Template created ✓",
+"نسخ إلى حساب آخر":"Copy to another account",
+"يوريدا — القوالب":"Yorida - Templates",
 "يوريدا":"Yorida",
 "بوتات واتساب لمنشأتك":"WhatsApp bots for your business",
 "الرئيسية":"Home",
