@@ -253,12 +253,12 @@ D = {
 
 # Regex patterns (applied to trimmed text)
 PATTERNS = [
- [r"^إرسال رسالة\s*#\s*(\d+)$", r"Send Message #\1"],
- [r"^شرط\s*#\s*(\d+)$", r"Condition #\1"],
- [r"^إجراءات\s*#\s*(\d+)$", r"Actions #\1"],
- [r"^سؤال\s*#\s*(\d+)$", r"Question #\1"],
- [r"^بداية\s*#\s*(\d+)$", r"Start #\1"],
- [r"^صفحة\s*(\d+)\s*من\s*(\d+)$", r"Page \1 of \2"],
+ [r"^إرسال رسالة\s*#\s*(\d+)$", r"Send Message #$1"],
+ [r"^شرط\s*#\s*(\d+)$", r"Condition #$1"],
+ [r"^إجراءات\s*#\s*(\d+)$", r"Actions #$1"],
+ [r"^سؤال\s*#\s*(\d+)$", r"Question #$1"],
+ [r"^بداية\s*#\s*(\d+)$", r"Start #$1"],
+ [r"^صفحة\s*(\d+)\s*من\s*(\d+)$", r"Page $1 of $2"],
 ]
 # Prefix replacements (rest of string kept as-is)
 PREFIXES = [
