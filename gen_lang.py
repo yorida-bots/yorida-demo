@@ -115,7 +115,7 @@ D = {
 "نجاح":"Success","فشل":"Failed","تم التسليم":"Delivered","فشل الإرسال":"Send failed","طلب API خارجي":"External API Request","إشعار المشرفين":"Notify Admins",
 "اكتب رسالة…":"Write a message…","صورة":"Image","فيديو":"Video","مقطع صوتي":"Audio clip","ملف":"File","بطاقة":"Card","كاروسيل":"Carousel",
 "بدون عنوان":"Untitled","-- بانتظار رد العميل --":"-- Waiting for customer's reply --","اطلب البيانات…":"Ask for data…","تم حفظ البيانات":"Data saved",
-"قائمة واتساب — ":"WhatsApp list — ","خيارات":"options","محتوى القالب…":"Template content…","⏳ مؤشر كتابة":"⏳ Typing indicator","ثوانٍ":"seconds",
+"قائمة واتساب — ":"WhatsApp list — ","خيارات":"options","محتوى القالب…":"Template content…","⏳ مؤشر كتابة":"⏳ Typing indicator","▶ تشغيل تجريبي":"▶ Test run","ثوانٍ":"seconds",
 "اكتب نصك …":"Type your text …","أدخل العنوان الرئيسي …":"Enter the headline …","أو أدخل رابطاً https://…":"Or paste a URL https://…",
 "رابط الصورة https://… (أو ارفعها)":"Image URL https://… (or upload)","الرفع غير مفعّل في الديمو — الصق رابط الصورة":"Upload is disabled in the demo — paste the image URL",
 "اسم الملف أو رابطه":"File name or URL","عنوان البطاقة":"Card title","العنوان الرئيسي":"Headline","العنوان (مطلوب)":"Headline (required)",
@@ -259,6 +259,8 @@ PATTERNS = [
  [r"^سؤال\s*#\s*(\d+)$", r"Question #$1"],
  [r"^بداية\s*#\s*(\d+)$", r"Start #$1"],
  [r"^صفحة\s*(\d+)\s*من\s*(\d+)$", r"Page $1 of $2"],
+ [r"^(\d+)\s*خيارات$", r"$1 options"],
+ [r"^قائمة واتساب — (\d+) خيارات$", r"WhatsApp list — $1 options"],
 ]
 # Prefix replacements (rest of string kept as-is)
 PREFIXES = [
@@ -269,6 +271,8 @@ PREFIXES = [
  ["🔁 فلو: ","🔁 Flow: "],
  ["🔁 الكلمة المفتاحية «","🔁 Keyword «"],
  ["↩️ رد تلقائي عبر الكلمة المفتاحية «","↩️ Auto-reply via keyword «"],
+ ["تم حفظ البيانات","Data saved"],
+ ["قائمة واتساب — ","WhatsApp list — "],
 ]
 
 ENGINE_JS = r"""

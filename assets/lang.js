@@ -374,6 +374,7 @@ const D={
 "خيارات":"options",
 "محتوى القالب…":"Template content…",
 "⏳ مؤشر كتابة":"⏳ Typing indicator",
+"▶ تشغيل تجريبي":"▶ Test run",
 "ثوانٍ":"seconds",
 "اكتب نصك …":"Type your text …",
 "أدخل العنوان الرئيسي …":"Enter the headline …",
@@ -826,8 +827,8 @@ const D={
 "/ فرق الوارد":"/ Inbox Teams",
 "— من الأدوات":"— from Tools"
 };
-const PATTERNS=[["^إرسال رسالة\\s*#\\s*(\\d+)$", "Send Message #$1"], ["^شرط\\s*#\\s*(\\d+)$", "Condition #$1"], ["^إجراءات\\s*#\\s*(\\d+)$", "Actions #$1"], ["^سؤال\\s*#\\s*(\\d+)$", "Question #$1"], ["^بداية\\s*#\\s*(\\d+)$", "Start #$1"], ["^صفحة\\s*(\\d+)\\s*من\\s*(\\d+)$", "Page $1 of $2"]].map(p=>[new RegExp(p[0]),p[1]]);
-const PREFIXES=[["⚡ المحفز:", "⚡ Trigger:"], ["آخر تعديل:", "Last edited:"], ["يوريدا — ", "Yorida — "], ["اليوم ", "Today "], ["🔁 فلو: ", "🔁 Flow: "], ["🔁 الكلمة المفتاحية «", "🔁 Keyword «"], ["↩️ رد تلقائي عبر الكلمة المفتاحية «", "↩️ Auto-reply via keyword «"]];
+const PATTERNS=[["^إرسال رسالة\\s*#\\s*(\\d+)$", "Send Message #$1"], ["^شرط\\s*#\\s*(\\d+)$", "Condition #$1"], ["^إجراءات\\s*#\\s*(\\d+)$", "Actions #$1"], ["^سؤال\\s*#\\s*(\\d+)$", "Question #$1"], ["^بداية\\s*#\\s*(\\d+)$", "Start #$1"], ["^صفحة\\s*(\\d+)\\s*من\\s*(\\d+)$", "Page $1 of $2"], ["^(\\d+)\\s*خيارات$", "$1 options"], ["^قائمة واتساب — (\\d+) خيارات$", "WhatsApp list — $1 options"]].map(p=>[new RegExp(p[0]),p[1]]);
+const PREFIXES=[["⚡ المحفز:", "⚡ Trigger:"], ["آخر تعديل:", "Last edited:"], ["يوريدا — ", "Yorida — "], ["اليوم ", "Today "], ["🔁 فلو: ", "🔁 Flow: "], ["🔁 الكلمة المفتاحية «", "🔁 Keyword «"], ["↩️ رد تلقائي عبر الكلمة المفتاحية «", "↩️ Auto-reply via keyword «"], ["تم حفظ البيانات", "Data saved"], ["قائمة واتساب — ", "WhatsApp list — "]];
 const AR=/[\u0600-\u06FF]/;
 const ARD='٠١٢٣٤٥٦٧٨٩';
 function digits(s){return s.replace(/[٠-٩]/g,ch=>String(ARD.indexOf(ch)));}
