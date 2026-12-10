@@ -52,7 +52,7 @@ function icon(k,s){if(FILLED_ICONS[k])return `<svg width="${s||19}" height="${s|
 const CH_ICON={'WhatsApp':'whatsapp','Messenger':'messenger','Instagram':'instagram','TikTok':'tiktok','Telegram':'telegram','Viber':'viber','Google Business Message':'gbm','Omnichannel':'omni','SMS':'sms','Webchat':'webchat','RCS':'rcs','Voice':'voice','Facebook Comment Reply':'fbcomment','Instagram Comment Reply':'igcomment'};
 const CH_COLOR={'WhatsApp':'#25D366','Messenger':'#0084FF','Instagram':'#E1306C','TikTok':'#111111','Telegram':'#26A5E4','Viber':'#7360F2','Google Business Message':'#1A73E4','Omnichannel':'#7c5cbf','SMS':'#16a34a','Webchat':'#64748b','RCS':'#0ea5e9','Voice':'#475569','Facebook Comment Reply':'#1877F2','Instagram Comment Reply':'#E1306C'};
 function nodeIcon(n){if(n.type==='msg'){const ch=n.d.channel||'WhatsApp';return icon(CH_ICON[ch]||'msg');}return icon(n.type);}
-function nodeIconColor(n,T){if(n.type==='msg')return CH_COLOR[n.d.channel||'WhatsApp']||T.c;return T.c;}
+function nodeIconColor(n,T){if(n.type==='start')return '#fa4659';if(n.type==='msg')return CH_COLOR[n.d.channel||'WhatsApp']||T.c;return T.c;}
 function nodeTitle(n,T){if((n.d.customTitle||'').trim())return n.d.customTitle.trim();let t=T.n;if(n.type==='msg'){if(n._ord>0)t+=' #'+n._ord;}else if(!['start','note','email','landing'].includes(n.type)){t+=' #'+(n._ord+1);}return t;}
 const PALETTE=['msg','startflow','actions','condition','wait','followup','email','split','landing','note'];
 const SPLIT_COLORS=['#ff494a','#13ce66','#50bfff','#f7ba2a','#9b59b6','#e67e22','#1abc9c','#e84393'];
@@ -353,27 +353,29 @@ function render(){
  flow.nodes.forEach(n=>{
   const T=TYPES[n.type];
   const el=document.createElement('div');
-  el.className='node'+(sel===n.id?' sel':'');
+  el.className='node t-'+n.type+(sel===n.id?' sel':'');
   el.dataset.id=n.id;
   el.style.left=n.x+'px';el.style.top=n.y+'px';
   let opts='';
   const outs=outlets(n);
   const multi=outs.filter(o=>o.o!==null);
   if(n.type==='condition'){
-   opts=`<div class="opt" data-o="0"><span class="odot" style="border-color:#2e8a70"></span></div><div class="opt no" data-o="1"><span class="dim" style="font-size:12px">لا يطابق كل هذه الشروط</span><span class="odot" style="border-color:#dc2626"></span></div>`;
+   opts=`<div class="opt" data-o="0"><span class="odot" style="border-color:#008000"></span></div><div class="opt no" data-o="1"><span class="dim" style="font-size:12px">لا يطابق كل هذه الشروط</span><span class="odot" style="border-color:#ff0000"></span></div>`;
   }else if(n.type==='actions'&&multi.length){
-   opts=`<div class="opt" data-o="0"><span class="dim" style="font-size:12px">نجاح</span><span class="odot" style="border-color:#2e8a70"></span></div><div class="opt" data-o="1"><span class="dim" style="font-size:12px">فشل</span><span class="odot" style="border-color:#dc2626"></span></div><div class="opt cont" data-o="-1"><span class="odot" style="border-color:#94a3b8"></span><span>متابعة</span></div>`;
+   opts=`<div class="opt" data-o="0"><span class="dim" style="font-size:12px">نجاح</span><span class="odot" style="border-color:#008000"></span></div><div class="opt" data-o="1"><span class="dim" style="font-size:12px">فشل</span><span class="odot" style="border-color:#ff0000"></span></div><div class="opt cont" data-o="-1"><span class="odot" style="border-color:#8492a6"></span><span>متابعة</span></div>`;
   }else if(n.type==='msg'&&multi.length){
    const tpl=(n.d.items||[]).find(it=>it.kind==='template');
-   if(tpl)opts=`<div class="opt" data-o="0"><span class="dim" style="font-size:12px">تم التسليم</span><span class="odot" style="border-color:#2e8a70"></span></div><div class="opt" data-o="1"><span class="dim" style="font-size:12px">فشل الإرسال</span><span class="odot" style="border-color:#dc2626"></span></div><div class="opt cont" data-o="-1"><span class="odot" style="border-color:#94a3b8"></span><span>متابعة</span></div>`;
+   if(tpl)opts=`<div class="opt" data-o="0"><span class="dim" style="font-size:12px">تم التسليم</span><span class="odot" style="border-color:#008000"></span></div><div class="opt" data-o="1"><span class="dim" style="font-size:12px">فشل الإرسال</span><span class="odot" style="border-color:#ff0000"></span></div><div class="opt cont" data-o="-1"><span class="odot" style="border-color:#8492a6"></span><span>متابعة</span></div>`;
    else opts=`<div class="btnsbox">`+multi.map(o=>`<div class="opt btnrow" data-o="${o.o}"><span class="odot"></span>${esc(o.label)}</div>`).join('')+`</div>`;
   }else if(n.type==='split'){
    opts=multi.map(o=>`<div class="opt" data-o="${o.o}"><span style="font-size:12px;font-weight:600">${esc(o.label)}</span><span class="odot" style="border-color:${SPLIT_COLORS[o.o%SPLIT_COLORS.length]};background:${SPLIT_COLORS[o.o%SPLIT_COLORS.length]}"></span></div>`).join('');
   }
-  if(!opts&&n.type!=='note'&&n.type!=='start')opts=`<div class="opt cont" data-o="-1"><span class="odot" style="border-color:#94a3b8"></span><span>متابعة</span></div>`;
+  if(!opts&&n.type!=='note'&&n.type!=='start')opts=`<div class="opt cont" data-o="-1"><span class="odot" style="border-color:#8492a6"></span><span>متابعة</span></div>`;
   const wErr=rulesFor(n).filter(r=>r.lvl==='err');
   if(wErr.length)el.classList.add('warn');
-  el.innerHTML=`<div class="ntools"><button data-nt="preview" title="معاينة من هذه الخطوة">${icon('eye',13)}</button><button data-nt="setstart" title="تعيين كنقطة بداية">${icon('play',13)}</button><button data-nt="link" title="نسخ رابط الخطوة">${icon('link',13)}</button><button data-nt="getid" title="نسخ معرف الخطوة (ID)">${icon('hash',13)}</button><button data-nt="rename" title="إعادة تسمية">${icon('edit',13)}</button><button data-nt="clone" title="تكرار">${icon('clone',13)}</button><button data-nt="del" title="حذف">${icon('trash',13)}</button></div><div class="nhead" style="border-bottom:2.5px solid ${T.c}"><span class="ni" style="color:${nodeIconColor(n,T)}">${nodeIcon(n)}</span><span class="nt">${esc(nodeTitle(n,T))}</span>${wErr.length?`<span class="wbadge" title="${esc(wErr.map(x=>x.m).join(' / '))}">⚠${wErr.length}</span>`:''}</div><div class="nbody">${preview(n)}${opts}</div>`;
+  const hLine=n.type==='condition'?'border-bottom:3px solid #008a79':(n.type==='actions'?'border-bottom:3px solid #ffcd58':'');
+  el.innerHTML=`<div class="ntools"><button data-nt="preview" title="معاينة من هذه الخطوة">${icon('eye',13)}</button><button data-nt="setstart" title="تعيين كنقطة بداية">${icon('play',13)}</button><button data-nt="link" title="نسخ رابط الخطوة">${icon('link',13)}</button><button data-nt="getid" title="نسخ معرف الخطوة (ID)">${icon('hash',13)}</button><button data-nt="rename" title="إعادة تسمية">${icon('edit',13)}</button><button data-nt="clone" title="تكرار">${icon('clone',13)}</button><button data-nt="del" title="حذف">${icon('trash',13)}</button></div><div class="nhead" style="${hLine}"><span class="ni" style="color:${nodeIconColor(n,T)}">${nodeIcon(n)}</span><span class="nt">${esc(nodeTitle(n,T))}</span>${wErr.length?`<span class="wbadge" title="${esc(wErr.map(x=>x.m).join(' / '))}">⚠${wErr.length}</span>`:''}</div>${n.type==='start'?'':`<div class="nbody">${preview(n)}${opts}</div>`}`;
+  el.querySelectorAll('.opt[data-o]').forEach(op=>{const ov=op.dataset.o==='-1'?null:+op.dataset.o;if(flow.edges.some(e=>e.f===n.id&&e.o===ov)){const d=op.querySelector('.odot');if(d)d.style.background=d.style.borderColor;}});
   if(opts)el.classList.add('hasouts');
   if(n.type!=='start'&&n.type!=='note'){const p=document.createElement('div');p.className='port in';el.appendChild(p);}
   if(n.type!=='note'){const p=document.createElement('div');p.className='port out';p.dataset.id=n.id;el.appendChild(p);}
@@ -412,7 +414,7 @@ function updateMinimap(){
 }
 function drawEdges(temp){
  const svg=$('edges');
- svg.innerHTML=`<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--faint)"></path></marker><marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#2e8a70"></path></marker><marker id="arrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#dc2626"></path></marker></defs>`;
+ svg.innerHTML=`<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#8492a6"></path></marker><marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#008000"></path></marker><marker id="arrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#ff0000"></path></marker></defs>`;
  flow.edges.forEach(e=>{
   const a=flow.nodes.find(x=>x.id===e.f),b=flow.nodes.find(x=>x.id===e.t);
   if(!a||!b)return;
@@ -435,7 +437,7 @@ function mkPath(r,edge){
  p.setAttribute('d',r.d);p.setAttribute('marker-end','url(#arr)');
  if(edge){const src=flow.nodes.find(x=>x.id===edge.f);
   const redGreen=src&&(src.type==='condition'||(src.type==='actions'&&edge.o!=null)||(src.type==='msg'&&(src.d.items||[]).some(it=>it.kind==='template')&&edge.o!=null));
-  if(redGreen){const col=edge.o===1?'#dc2626':'#2e8a70';p.style.stroke=col;p.setAttribute('marker-end',edge.o===1?'url(#arrR)':'url(#arrG)');}}
+  if(redGreen){const col=edge.o===1?'#ff0000':'#008000';p.style.stroke=col;p.setAttribute('marker-end',edge.o===1?'url(#arrR)':'url(#arrG)');}}
  p.setAttribute('stroke-linejoin','round');
  if(edge){p.style.pointerEvents='stroke';p.addEventListener('click',ev=>{ev.stopPropagation();snap();flow.edges=flow.edges.filter(x=>x!==edge);drawEdges();toast('حُذف الربط — اضغط حفظ');});}
  g.appendChild(p);
