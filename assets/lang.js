@@ -10,6 +10,10 @@ const root=document.documentElement;
 if(lang==='en'){root.lang='en';root.dir='ltr';}
 window.__YLANG=lang;
 const D={
+"قالباً — من حساب كارتك (بيانات تجريبية)":"templates - from the CarTech account (demo data)",
+"سيظهر القالب في الوارد ✓":"Template will show in Inbox ✓",
+"أُخفي القالب من الوارد":"Template hidden from Inbox",
+"فلو حجز موعد — تجريبي":"Appointment booking flow - demo",
 "Time Slot Booking — يعرض أياماً وأوقات متاحة ويحفظ اختيار العميل":"Time Slot Booking - shows available days & times and saves the customer's choice",
 "اسم الخدمة":"Service name",
 "عدد الأيام المعروضة":"Days to show",
