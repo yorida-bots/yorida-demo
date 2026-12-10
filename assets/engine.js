@@ -338,6 +338,23 @@ async function runFrom(id){
     cur=nextOf(cur,r===null?null:(r===undefined?null:r));
     continue;
    }
+   case 'setvar':{
+    const d=n.d||{};const name=(d.varname||'').trim();const nw=new Date();const pd=x=>String(x).padStart(2,'0');
+    const fd=dt=>dt.getFullYear()+'-'+pd(dt.getMonth()+1)+'-'+pd(dt.getDate());let v='';
+    switch(d.expr){
+     case 'now':v=fd(nw)+' '+pd(nw.getHours())+':'+pd(nw.getMinutes());break;
+     case 'today':v=fd(nw);break;
+     case 'tomorrow':v=fd(new Date(nw.getTime()+864e5));break;
+     case 'yesterday':v=fd(new Date(nw.getTime()-864e5));break;
+     case 'random_id':v='id-'+Math.random().toString(36).slice(2,10);break;
+     case 'contact_name':v='سعود العنزي';break;
+     case 'contact_phone':v='+966500000000';break;
+     default:v=interp(d.value||'');
+    }
+    if(name){S.fields[name]=v;renderKV();}
+    log('تعيين متغير',`<b>{{${esc(name||'؟')}}}</b> = ${esc(v)}`,'br');
+    cur=nextOf(cur);continue;
+   }
    case 'condition':{
     const conds=n.d.conds||[];
     const res=conds.length?(n.d.all?conds.every(evalCond):conds.some(evalCond)):true;
