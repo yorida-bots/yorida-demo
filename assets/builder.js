@@ -238,7 +238,9 @@ function nodeEl(n){return document.querySelector(`.node[data-id="${n.id}"]`);}
 function portPos(n,o){
  const el=nodeEl(n);if(!el)return{x:n.x,y:n.y+40};
  const chip=o==null?el.querySelector('.opt.cont'):el.querySelector(`.opt[data-o="${o}"]`);
- if(chip)return{x:n.x,y:n.y+chip.offsetTop+chip.offsetHeight/2};
+ if(chip){
+  if(chip.classList.contains('kcondrow')||chip.classList.contains('kcondno')){const dot=chip.querySelector('.odot');if(dot)return{x:n.x+chip.offsetLeft+dot.offsetLeft,y:n.y+chip.offsetTop+dot.offsetTop+dot.offsetHeight/2};}
+  return{x:n.x,y:n.y+chip.offsetTop+chip.offsetHeight/2};}
  return{x:n.x,y:n.y+el.offsetHeight/2};
 }
 function inPos(n){const el=nodeEl(n);return{x:n.x+(el?el.offsetWidth:260),y:n.y+(el?el.offsetHeight/2:40)};}
@@ -334,7 +336,7 @@ function preview(n){
   case 'start':return `<span class="dim">المحفز:</span> ${esc(d.trigger||'')}`;
   case 'msg':return (d.items||[]).map(itemRow).join('')+(d.qrs||[]).map(q=>`<div class="bpill qr">↩ ${esc(q.label)}</div>`).join('')||'<span class="dim">اكتب رسالة…</span>';
   case 'actions':return (d.items||[]).map(actRow).join('')||'<span class="dim">أضف إجراءً من لوحة التحرير</span>';
-  case 'condition':{const rows=(d.conds||[]).map(c=>`<div class="condrow">${esc(c.field)} <span class="dim">${esc(c.op)}</span> ${esc(c.value||'')}</div>`).join('')||'<span class="dim">بدون شروط بعد</span>';return `<div class="opt condwrap" data-o="0"><span class="odot" style="border-color:#008000"></span><div class="condcol">${rows}</div></div>`;}
+  case 'condition':{const boxes=(d.conds||[]).map(c=>`<div class="kcondbox"><span class="kattr">${esc(c.field)}</span> <span class="kop">${esc(c.op)}</span> <span class="kval">${esc(c.value||'')}</span></div>`).join('');return `<div class="opt kcondrow" data-o="0"><div class="kcondcol">${boxes||'<div class="kcondbox"><span class="kop">بدون شروط بعد</span></div>'}</div><div class="kout"><span class="odot" style="border-color:#008000"></span></div></div>`;}
   case 'wait':return d.dtype==='duration'?`انتظار ${esc(d.val||'')} ${esc(d.unit||'ثوانٍ')}`:d.dtype==='date'?`حتى تاريخ ${esc(d.date||'')}`:`حتى حقل التاريخ {{${esc(d.field||'')}}}`;
   case 'followup':return `انتظر ${esc(d.after||'1')} ${esc(d.unit||'ساعة')} ومتابعة.<div class="dim" style="font-size:11px;margin-top:5px;line-height:1.6">لن تُرسل المتابعة إذا ردّ العميل قبل انتهاء الوقت.</div>`;
   case 'email':{const subj=(d.subject||'').trim()?esc(d.subject):'<span class="dim">الموضوع</span>';const pre=(d.preheader||'').trim()?esc(d.preheader):'<span class="dim">النص التمهيدي</span>';const head=(d.headline||'').trim()?esc(d.headline):'<span class="dim">أدخل العنوان الرئيسي …</span>';return `<div class="dim" style="font-size:11px">من: <b style="color:var(--text)">${esc(d.from||'info@yorida.chat')}</b></div><div class="dim" style="font-size:11px">إلى: <b style="color:var(--text)">${esc(d.to||'{{email}}')}</b></div><div style="font-weight:600;margin-top:4px">${subj}</div><div style="font-size:12px">${pre}</div><div style="font-weight:700">${head}</div>${d.image?`<div class="ibox">🖼 ${esc(d.image)}</div>`:''}`;}
@@ -360,7 +362,7 @@ function render(){
   const outs=outlets(n);
   const multi=outs.filter(o=>o.o!==null);
   if(n.type==='condition'){
-   opts=`<div class="opt no" data-o="1"><span class="dim" style="font-size:12px">لا يطابق كل هذه الشروط</span><span class="odot" style="border-color:#ff0000"></span></div>`;
+   opts=`<div class="opt kcondno" data-o="1"><div class="kdescr">لا يطابق كل هذه الشروط</div><div class="kout"><span class="odot" style="border-color:#ff0000"></span></div></div>`;
   }else if(n.type==='actions'&&multi.length){
    opts=`<div class="opt cont" data-o="-1"><span class="odot" style="border-color:#8492a6"></span><span>متابعة</span></div>`;
   }else if(n.type==='msg'&&multi.length){
