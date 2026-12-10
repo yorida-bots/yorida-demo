@@ -952,7 +952,7 @@ const D={
 "الموقع":"Location",
 "الفلو":"Flow",
 "الرابط":"Link",
-"العملاء":"Customers",
+"العملاء":"Contacts",
 "متجر النرجس (فرع)":"Al-Narjis store (branch)",
 "متوقفة":"Paused",
 "فحص دوري":"Periodic check",
