@@ -96,7 +96,7 @@ function renderList(q=''){
 function snzLeft(c){const ms=(c.snoozeUntil||0)-Date.now();if(ms<=0)return'';const h=Math.floor(ms/36e5),d=Math.floor(ms/864e5),m=Math.ceil(ms/6e4);
  if(d>=1)return d+' يوم';if(h>=1)return h+' س';return m+' د';}
 function waitChip(c){if(c.lastDir!=='in'||c.status==='solved'||c.status==='snoozed')return'';
- const p=(c.time||'').split(':');if(p.length<2)return'';const now=new Date();let w=now.getHours()*60+now.getMinutes()-(+p[0])*60-(+p[1]);if(w<0)w=0;
+ const p=(c.time||'').split(':');if(p.length<2)return'';const now=new Date();let w=now.getHours()*60+now.getMinutes()-(+p[0])*60-(+p[1]);if(w<0)w+=1440;
  return `<span class="ctag ${w>=15?'tg-red':'tg-amber'}">⏱ ينتظر ${w>=60?Math.floor(w/60)+' س':w+' د'}</span>`;}
  $('convs').innerHTML=L.map(c=>`<div class="conv ${c.unread?'un':''} ${c.id===cur?'on':''}" data-id="${c.id}">
    <div class="avt" style="${avStyle(c.id)}">${esc(initials(c.name))}<span class="chan" style="background:${CH[c.ch].c};">${CH[c.ch].g}</span></div>
