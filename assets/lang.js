@@ -186,6 +186,12 @@ const D={
 "كل":"All",
 "الكل":"All",
 "سلة المهملات":"Trash",
+"🗑 سلة المهملات":"🗑 Trash",
+"#️⃣ المتغيرات والحقول المخصصة":"#️⃣ Variables and Custom Fields",
+"+ مجلد جديد":"+ New Folder",
+"📁 الحملات":"📁 Campaigns",
+"📁 تجارب":"📁 Experiments",
+
 "المتغيرات والحقول المخصصة":"Variables and Custom Fields",
 "المجلدات:":"Folders:",
 "مجلد جديد":"New Folder",
