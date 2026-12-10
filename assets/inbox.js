@@ -122,6 +122,8 @@ function openConv(id,user){
  $('chst').innerHTML=(ct.online?'<span class="on"></span> متصل الآن':'آخر ظهور '+ct.lastSeen)+' <span class="wchip">'+CH[c.ch].n+'</span>'+(ct.assignee?` <span style="color:var(--faint)">• مسندة إلى: ${esc(ct.assignee)}</span>`:'');
  $('solvebtn').style.display=c.status==='solved'?'none':'';
  $('snzbtn').textContent=c.status==='snoozed'?'▶ إنهاء التأجيل':'⏸ تأجيل';
+ const SP={solved:['محلولة','sp-solved'],snoozed:['مؤجلة','sp-snz'],pending:['بانتظار العميل','sp-pend']};
+ const sp=SP[c.status]||['مفتوحة','sp-open'];const spEl=$('stpill');spEl.textContent=sp[0];spEl.className='stpill '+sp[1];
  $('msgs').innerHTML='<div class="day">اليوم • محادثة عبر '+CH[c.ch].n+'</div>'+c.msgs.map(m=>{
    if(m.type==='note')return `<div class="note"><div class="nh">🔒 ملاحظة داخلية • ${esc(m.by||'فريق')} <span style="margin-right:auto;font-weight:400;">${m.time}</span></div>${esc(m.body)}</div>`;
    if(m.dir==='out')return `<div class="bub out">${esc(m.body)}<div class="meta">${m.by?esc(m.by)+' • ':''}${m.time} <span>✓✓</span></div></div>`;
@@ -157,6 +159,11 @@ function send(){
  $('cinput').value='';openConv(cur,false);
 }
 
+document.querySelectorAll('.ksech').forEach(h=>h.addEventListener('click',()=>{
+ const sec=document.getElementById(h.dataset.sec);if(!sec)return;
+ sec.classList.toggle('collapsed');
+ const b=h.querySelector('.kshowbtn');if(b)b.textContent=sec.classList.contains('collapsed')?'إظهار':'إخفاء';
+}));
 $('sendbtn').onclick=send;
 let cannedQ=null;
 function renderCanned(){

@@ -10,6 +10,11 @@ const root=document.documentElement;
 if(lang==='en'){root.lang='en';root.dir='ltr';}
 window.__YLANG=lang;
 const D={
+"إظهار":"Show",
+"إخفاء":"Hide",
+"يملؤها البوت":"Bot-filled",
+"مفتوحة":"Open",
+"زمن الاستجابة":"Response Time",
 "متوسط زمن الاستجابة (دقائق)":"Average response time (Minutes)",
 "متوسط مدة المحادثة (دقائق)":"Average conversation duration (Minutes)",
 "أداء الأدمنز":"Admins performance",
