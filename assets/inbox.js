@@ -72,7 +72,7 @@ let cur=null,filter='all',notemode=false,railF='all',hbF='all';
 function checkSnooze(){DB.convos.forEach(c=>{if(c.status==='snoozed'&&c.snoozeUntil&&c.snoozeUntil<=Date.now()){c.status='open';c.snoozeUntil=0;c.msgs.push({type:'note',body:'انتهت مدة التأجيل — عادت المحادثة مفتوحة.',time:nowT(),by:'النظام'});}});}
 checkSnooze();
 function list(){return DB.convos.map(c=>{const ct=DB.contacts.find(x=>x.id===c.cid);const m=c.msgs[c.msgs.length-1];
- return{id:c.id,name:ct.name,online:ct.online,time:m.time,unread:c.unread,status:c.status,ch:c.ch,assignee:ct.assignee,lastDir:m.dir||'note',
+ return{id:c.id,name:ct.name,online:ct.online,time:m.time,unread:c.unread,status:c.status,ch:c.ch,assignee:ct.assignee,lastDir:m.dir||'note',snoozeUntil:c.snoozeUntil||0,
   last:m.type==='note'?'🔒 ملاحظة داخلية':m.body,tags:ct.tags,card:ct.card};}).sort((a,b)=>b.time.localeCompare(a.time));}
 
 function renderList(q=''){
