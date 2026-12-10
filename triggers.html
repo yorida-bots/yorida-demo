@@ -3,11 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="assets/lang.js?v=6"></script>
+<script src="assets/lang.js?v=7"></script>
 <title>يوريدا — المحفزات والإجراءات</title>
 <link rel="stylesheet" href="assets/style.css?v=11">
 <style>
 .rules{max-width:860px;margin:8px auto;}
+.prio{display:inline-flex;flex-direction:column;gap:2px;margin-inline-start:8px;vertical-align:middle;}
+.prio button{background:var(--panel2);border:1px solid var(--border);border-radius:6px;width:20px;height:16px;font-size:9px;color:var(--muted);cursor:pointer;line-height:1;}
+.prio button:hover{border-color:var(--accent);color:var(--accent);}
+.trigcard input{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-size:12.5px;color:var(--text);outline:none;font-family:inherit;flex:1;}
 .rtable{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);}
 .rtable th{font-size:11px;color:var(--faint);font-weight:800;text-align:right;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--bg);}
 .rtable td{padding:13px 16px;border-bottom:1px solid var(--border);font-size:13px;font-weight:700;}
@@ -84,7 +88,9 @@ const TRIG_GROUPS=[
  ['الصوت',['انتهاء المكالمة','تسجيل المكالمة','تفريغ المكالمة','مكالمة صوتية فائتة','لا إدخال من المستخدم (قناة صوتية)']],
  ['روابط نقاط الدخول',['أحال جهة اتصال جديدة','أحال جهة اتصال موجودة']],
  ['البريد',['تسليم بريد','فتح بريد','ضغط على رابط بريد','إلغاء اشتراك بريد','سقوط بريد']],
+ ['الرسائل',['العميل أرسل رسالة']],
  ['أخرى',['استلام رسالة غير مدعومة']]];
+const KW_RULES=['الرسالة هي','الرسالة تحتوي','الرسالة تحتوي كلمة كاملة','الرسالة تبدأ بـ','الرسالة لا تحتوي','رد فعل 👍'];
 const ACT_TYPES=['بدء فلو آخر','بدء خطوة خارجية','إضافة وسم','إزالة وسم','تعيين حقل مخصص','مسح حقل مخصص','إشعار المشرفين','تحويل المحادثة لموظف بشري','نقل لمرحلة في المسارات','تسجيل صف في Google Sheets'];
 const FLOWS=['حجز سطحة الرياض','البوت الرئيسي','تأكيد الطلب','معلومات الدفع','تست رمز الطلب'];
 const TAGS=['عميل جديد','متابعة قيّمة','حجز مؤكد','سطحة','VIP'];
@@ -92,7 +98,7 @@ const FIELDS=['الحي','رقم الطلب','نوع السيارة','مدينة
 const ADMINS=['سارة','فهد','أبو محمد'];
 const STAGES=['جديد','قيد التنفيذ','مكتمل','ملغي'];
 /* يحتاج المحفز قيمة إضافية؟ */
-function trigParam(t){if(t==='إضافة وسم'||t==='إزالة وسم')return{lbl:'الوسم',opts:TAGS};if(t==='تغيّرت قيمة حقل مخصص')return{lbl:'الحقل',opts:FIELDS};return null;}
+function trigParam(t){if(t==='إضافة وسم'||t==='إزالة وسم')return{lbl:'الوسم',opts:TAGS};if(t==='تغيّرت قيمة حقل مخصص')return{lbl:'الحقل',opts:FIELDS};if(t==='العميل أرسل رسالة')return{kw:true};return null;}
 function actParam(a){switch(a){
  case 'بدء فلو آخر':return{lbl:'الفلو',opts:FLOWS};
  case 'بدء خطوة خارجية':return{lbl:'معرّف الخطوة الخارجية',text:true,ph:'مثال: 1697659200381'};
@@ -108,18 +114,24 @@ try{rules=JSON.parse(localStorage.getItem('yorida-triggers')||'null')||null;}cat
 if(!rules)rules=[
  {name:'ايقاف الخدمة ادب عام',triggers:[{t:'إضافة وسم',p:'حجز مؤكد'}],actions:[{a:'بدء فلو آخر',p:'تأكيد الطلب'}],on:true},
  {name:'ترحيب العملاء الجدد',triggers:[{t:'جهة اتصال جديدة',p:''}],actions:[{a:'إضافة وسم',p:'عميل جديد'},{a:'إشعار المشرفين',p:'فريق الدعم'}],on:true},
- {name:'تصعيد المتابعة',triggers:[{t:'متابعة',p:''},{t:'استلام رسالة غير مدعومة',p:''}],actions:[{a:'تحويل المحادثة لموظف بشري',p:'سارة'}],on:false}];
+ {name:'تصعيد المتابعة',triggers:[{t:'متابعة',p:''},{t:'استلام رسالة غير مدعومة',p:''}],actions:[{a:'تحويل المحادثة لموظف بشري',p:'سارة'}],on:false},
+ {name:'كلمة «سطحة» المفتاحية',triggers:[{t:'العميل أرسل رسالة',rule:'الرسالة تحتوي كلمة كاملة',p:'سطحة'}],actions:[{a:'بدء فلو آخر',p:'حجز سطحة الرياض'}],on:true}];
 function save(){try{localStorage.setItem('yorida-triggers',JSON.stringify(rules));}catch(e){}}
 function render(){
- $('rbody').innerHTML=rules.map((r,i)=>`<tr data-i="${i}"><td>${esc(r.name)}</td><td style="font-weight:600;color:var(--muted);">${r.triggers.map(t=>esc(t.t)+(t.p?'<span class="chip">'+esc(t.p)+'</span>':'')).join('<br>')}</td><td style="font-weight:600;color:var(--muted);">${r.actions.map(a=>esc(a.a)+(a.p?'<span class="chip">'+esc(a.p)+'</span>':'')).join('<br>')}</td><td onclick="event.stopPropagation()"><div class="sw ${r.on?'on':''}" data-sw="${i}"></div></td></tr>`).join('');
+ $('rbody').innerHTML=rules.map((r,i)=>`<tr data-i="${i}"><td>${esc(r.name)}</td><td style="font-weight:600;color:var(--muted);">${r.triggers.map(t=>esc(t.t)+(t.rule?'<span class="chip">'+esc(t.rule)+'</span>':'')+(t.p?'<span class="chip">'+esc(t.p)+'</span>':'')).join('<br>')}</td><td style="font-weight:600;color:var(--muted);">${r.actions.map(a=>esc(a.a)+(a.p?'<span class="chip">'+esc(a.p)+'</span>':'')).join('<br>')}</td><td onclick="event.stopPropagation()"><div class="sw ${r.on?'on':''}" data-sw="${i}"></div><div class="prio"><button data-mv="u" data-mi="${i}" title="أولوية أعلى">↑</button><button data-mv="d" data-mi="${i}" title="أولوية أدنى">↓</button></div></td></tr>`).join('');
  document.querySelectorAll('[data-sw]').forEach(s=>s.onclick=()=>{rules[+s.dataset.sw].on=!rules[+s.dataset.sw].on;save();render();toast(rules[+s.dataset.sw].on?'فُعّل المحفز ✓':'أُوقف المحفز');});
  document.querySelectorAll('#rbody tr').forEach(tr=>tr.onclick=()=>openEditor(+tr.dataset.i));
+ document.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{const i=+b.dataset.mi,j=i+(b.dataset.mv==='u'?-1:1);if(j<0||j>=rules.length)return;[rules[i],rules[j]]=[rules[j],rules[i]];save();render();toast('تغيّرت الأولوية — الأعلى في القائمة يُنفّذ أولاً');});
 }
 let cur=null;/* {name,triggers:[],actions:[],on} تحرير */
-function trigRow(t,i){const p=trigParam(t.t);return `<div class="trigcard sel"><div class="trowline"><select data-tt="${i}">${TRIG_GROUPS.map(g=>`<optgroup label="${g[0]}">${g[1].map(o=>`<option ${o===t.t?'selected':''}>${o}</option>`).join('')}</optgroup>`).join('')}</select>${p?`<select data-tp="${i}">${p.opts.map(o=>`<option ${o===t.p?'selected':''}>${o}</option>`).join('')}</select>`:''}<button class="delx" data-td="${i}">✕</button></div></div>`;}
+function trigRow(t,i){const p=trigParam(t.t);let ph='';
+ if(p&&p.kw)ph=`<div class="trowline"><select data-tr="${i}">${KW_RULES.map(o=>`<option ${o===(t.rule||KW_RULES[1])?'selected':''}>${o}</option>`).join('')}</select><input data-tp="${i}" placeholder="الكلمة المفتاحية..." value="${esc(t.p||'')}"></div>`;
+ else if(p)ph=`<select data-tp="${i}">${p.opts.map(o=>`<option ${o===t.p?'selected':''}>${o}</option>`).join('')}</select>`;
+ return `<div class="trigcard sel"><div class="trowline"><select data-tt="${i}">${TRIG_GROUPS.map(g=>`<optgroup label="${g[0]}">${g[1].map(o=>`<option ${o===t.t?'selected':''}>${o}</option>`).join('')}</optgroup>`).join('')}</select>${p&&!p.kw?ph:''}<button class="delx" data-td="${i}">✕</button></div>${p&&p.kw?ph:''}</div>`;}
 function actRow(a,i){const p=actParam(a.a);return `<div class="actcard sel"><div class="trowline"><select data-at="${i}">${ACT_TYPES.map(o=>`<option ${o===a.a?'selected':''}>${o}</option>`).join('')}</select>${p?(p.text?`<input data-ap="${i}" placeholder="${p.ph||''}" value="${esc(a.p||'')}">`:`<select data-ap="${i}">${p.opts.map(o=>`<option ${o===a.p?'selected':''}>${o}</option>`).join('')}</select>`):''}<button class="delx" data-ad="${i}">✕</button></div></div>`;}
 function renderEditor(){
  $('cmb').innerHTML=`<div class="frm2"><label>اسم المحفز</label><input id="rname" value="${esc(cur.name)}" placeholder="مثال: ترحيب العملاء الجدد"></div>
+ <div style="font-size:11px;color:var(--faint);margin-bottom:8px;">ترتيب المحفزات في القائمة يحدد الأولوية — عند تطابق أكثر من كلمة يُنفَّذ الأعلى أولاً.</div>
  <div class="seclbl">⚡ عندما يحدث هذا</div>
  <div id="tlist">${cur.triggers.map((t,i)=>trigRow(t,i)).join('')}</div>
  <button class="addline" id="addt">+ محفزات</button>
@@ -135,7 +147,7 @@ function renderEditor(){
 }
 function sync(){
  cur.name=$('rname').value;
- cur.triggers=[...$('tlist').querySelectorAll('.trigcard')].map((c,i)=>{const t=c.querySelector('[data-tt]').value;const pe=c.querySelector('[data-tp]');return{t,p:pe?pe.value:''};});
+ cur.triggers=[...$('tlist').querySelectorAll('.trigcard')].map((c,i)=>{const t=c.querySelector('[data-tt]').value;const pe=c.querySelector('[data-tp]');const re=c.querySelector('[data-tr]');const o={t,p:pe?pe.value:''};if(re)o.rule=re.value;return o;});
  cur.actions=[...$('alist').querySelectorAll('.actcard')].map((c,i)=>{const a=c.querySelector('[data-at]').value;const pe=c.querySelector('[data-ap]');return{a,p:pe?pe.value:''};});
 }
 let editIdx=-1;
