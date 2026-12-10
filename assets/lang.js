@@ -10,6 +10,8 @@ const root=document.documentElement;
 if(lang==='en'){root.lang='en';root.dir='ltr';}
 window.__YLANG=lang;
 const D={
+"تصدير البيانات":"Export Data",
+"صُدّرت البيانات ✓ (CSV)":"Data exported ✓ (CSV)",
 "ربط سلة":"Connect Salla",
 "ربط زد":"Connect Zid",
 "زامن منتجات وطلبات متجر سلة مع البوت — تحديثات الطلب تصل العميل تلقائياً.":"Sync your Salla store's products and orders with the bot - order updates reach the customer automatically.",
