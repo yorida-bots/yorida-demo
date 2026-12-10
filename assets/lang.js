@@ -10,6 +10,12 @@ const root=document.documentElement;
 if(lang==='en'){root.lang='en';root.dir='ltr';}
 window.__YLANG=lang;
 const D={
+"اختيار اليوم":"Day Picker",
+"اختيار الوقت":"Time Picker",
+"يُحفظ في {{booking_day}} و {{booking_date}}":"Saves to {{booking_day}} and {{booking_date}}",
+"يقرأ {{booking_day}} ويُحفظ في {{booking_time}}":"Reads {{booking_day}} and saves to {{booking_time}}",
+"سعة 2 لكل موعد — يُخفى المكتمل تلقائياً":"Capacity 2 per slot - auto-hides when full",
+"أيام معروضة":"days shown",
 "كل أيام الأسبوع":"Every day of the week",
 "مستثنى":"Excluded",
 "ملخص الإعدادات":"Settings summary",

@@ -384,6 +384,75 @@ async function execBooking(n){
  await typing(400);
  botBub(`✅ تم حجز موعدك: <b>${esc(dayStr)}</b> — <b>${esc(timeStr)}</b><br><span style="font-size:11px;color:var(--muted)">${esc(svc)} · الحجز ${total} من أصل ${cap} لهذا الموعد</span>`);
 }
+async function execDayPick(n){
+ const d=n.d||{};const daysN=parseInt(d.days_ahead)||5;const svc=(d.service||'داخل المركز').trim();
+ await typing(500);
+ const allowed=(d.days==null?'0,1,2,3,4,5,6':String(d.days)).split(',').filter(x=>x!=='').map(Number);
+ const excl=new Set(String(d.excl||'').split(',').map(x=>x.trim()).filter(Boolean));
+ const ymd=dt=>dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+ const now=new Date();const days=[];
+ let i0=0,skipWhy='';
+ if((d.start||'today')==='tomorrow'){i0=1;skipWhy='بداية العرض: من الغد — اليوم الحالي لا يظهر للعميل';}
+ else if(d.cutoff!==''&&d.cutoff!=null&&!isNaN(parseInt(d.cutoff))&&now.getHours()>=parseInt(d.cutoff)){i0=1;skipWhy=`وقت القطع: تجاوزنا الساعة ${d.cutoff}:00 — يُحسب اليوم كيوم جديد ويبدأ العرض من الغد`;}
+ for(let i=i0;days.length<daysN&&i<i0+21;i++){const dt=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);if((!allowed.length||allowed.includes(dt.getDay()))&&!excl.has(ymd(dt)))days.push(dt);}
+ if(!days.length)for(let i=i0;i<i0+daysN;i++)days.push(new Date(now.getFullYear(),now.getMonth(),now.getDate()+i));
+ if(skipWhy)log('اختيار اليوم',skipWhy,'br');
+ if(excl.size)log('اختيار اليوم','أيام مستثناة بتواريخ محددة لا تظهر في القائمة','br');
+ const b1=botBub(`🗓 <b>${esc(svc)}</b> — اختر اليوم المناسب لموعدك:`);
+ const box1=document.createElement('div');box1.className='opts';b1.appendChild(box1);
+ const dayIdx=await new Promise(res=>{
+  days.forEach((dt,i)=>{const bn=document.createElement('button');bn.className='optbtn';bn.textContent=arDay(dt);
+   bn.onclick=()=>{box1.querySelectorAll('.optbtn').forEach(o=>o.disabled=true);bn.classList.add('picked');res(i);};
+   box1.appendChild(bn);});
+ });
+ if(!running)return;
+ const day=days[dayIdx];const dayStr=arDay(day);meBub(dayStr);
+ S.fields['booking_day']=dayStr;S.fields['booking_date']=ymd(day);renderKV();
+ log('اختيار اليوم',`العميل اختار: ${esc(dayStr)} — حُفظ <b>{{booking_day}}</b> = ${esc(dayStr)} · <b>{{booking_date}}</b> = ${ymd(day)}`);
+ await typing(400);
+ botBub(`✅ اخترت يوم <b>${esc(dayStr)}</b>`);
+}
+async function execTimePick(n){
+ const d=n.d||{};const slot=parseInt(d.slot)||30;const cap=parseInt(d.cap)||2;
+ const dayStr=(S.fields['booking_day']||'').trim();const dayDate=(S.fields['booking_date']||'').trim();
+ if(!dayStr)log('اختيار الوقت','تنبيه: {{booking_day}} فارغ — ضع بلوك "اختيار اليوم" قبل هذا البلوك. سيعرض أوقات اليوم الحالي.','er');
+ const startM=(parseInt(d.from)||10)*60,endM=(parseInt(d.to)||19)*60;
+ const ymd=dt=>dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+ const today=ymd(new Date());const isToday=!dayDate||dayDate===today;
+ const dd=dayDate?new Date(dayDate+'T12:00:00'):new Date();
+ let counts={};try{counts=JSON.parse(localStorage.getItem('yorida-booking-counts')||'{}');}catch(e){}
+ const ck=ts=>(dayStr||today)+'|'+ts;
+ const seed=m=>(((isNaN(dd.getDate())?1:dd.getDate())+dd.getMonth()*31+m/slot)%(cap+1));
+ const nowD=new Date();const nowM=nowD.getHours()*60+nowD.getMinutes();
+ if(isToday)log('اختيار الوقت','اليوم المختار هو اليوم الحالي — الأوقات الماضية لا تظهر للعميل','br');
+ await typing(400);
+ const b2=botBub(`🕐 الأوقات المتاحة يوم <b>${esc(dayStr||'اليوم الحالي')}</b>:`);
+ const box2=document.createElement('div');box2.className='opts';box2.style.display='grid';box2.style.gridTemplateColumns='repeat(3,1fr)';b2.appendChild(box2);
+ const tsel=await new Promise(res=>{
+  let shown=0;
+  for(let m=startM;m<endM;m+=slot){
+   if(isToday&&m<=nowM)continue;
+   const t=fmtT(m);const taken=seed(m)+(counts[ck(t)]||0);
+   if(taken>=cap)continue;
+   shown++;
+   const bn=document.createElement('button');bn.className='optbtn';bn.textContent=t+' · متبقي '+(cap-taken);
+   bn.onclick=()=>{box2.querySelectorAll('.optbtn').forEach(o=>o.disabled=true);bn.classList.add('picked');res(m);};
+   box2.appendChild(bn);
+  }
+  if(!shown){box2.innerHTML='<div style="grid-column:1/-1;font-size:12px;color:var(--muted);padding:6px">لا توجد أوقات متاحة في هذا اليوم — اكتملت كل المواعيد.</div>';}
+ });
+ if(!running)return;
+ const timeStr=fmtT(tsel);meBub(timeStr);
+ const before=seed(tsel)+(counts[ck(timeStr)]||0);
+ counts[ck(timeStr)]=(counts[ck(timeStr)]||0)+1;
+ try{localStorage.setItem('yorida-booking-counts',JSON.stringify(counts));}catch(e){}
+ const total=before+1;
+ S.fields['booking_time']=timeStr;renderKV();
+ log('اختيار الوقت',`حُفظ <b>{{booking_time}}</b> = ${esc(timeStr)} — الحجز ${total} من ${cap} لهذا الموعد`);
+ if(total>=cap)log('اختيار الوقت','اكتمل عدد هذا الموعد — سيُخفى تلقائياً من قائمة العملاء','br');
+ await typing(400);
+ botBub(`✅ تم حجز موعدك: <b>${esc(dayStr||'')}</b> — <b>${esc(timeStr)}</b><br><span style="font-size:11px;color:var(--muted)">الحجز ${total} من أصل ${cap} لهذا الموعد</span>`);
+}
 /* ——— الحلقة الرئيسية ——— */
 async function runFrom(id){
  let cur=id, hops=0;
@@ -436,6 +505,8 @@ async function runFrom(id){
     cur=nextOf(cur,idx);continue;
    }
    case 'booking':await execBooking(n);if(!running)return;cur=nextOf(cur);continue;
+   case 'daypick':await execDayPick(n);if(!running)return;cur=nextOf(cur);continue;
+   case 'timepick':await execTimePick(n);if(!running)return;cur=nextOf(cur);continue;
    case 'actions':await execActions(n);cur=nextOf(cur);continue;
    case 'email':{
     const d=n.d||{};

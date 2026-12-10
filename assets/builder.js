@@ -6,6 +6,8 @@ const TYPES={
  actions:{n:'إجراءات',i:'🧩',c:'#6d28d9',d:'Actions — API، حقول، وسوم، تحويل…'},
  setvar:{n:'تعيين متغير',i:'🔧',c:'#0891b2',d:'Set Variable — خزّن قيمة في متغير {{var}}'},
  booking:{n:'حجز موعد',i:'📅',c:'#0f766e',d:'Time Slot Booking — يعرض أياماً وأوقات متاحة ويحفظ اختيار العميل'},
+ daypick:{n:'اختيار اليوم',i:'🗓',c:'#0e7490',d:'Day Picker — يعرض أيام العمل المتاحة ويحفظ {{booking_day}}'},
+ timepick:{n:'اختيار الوقت',i:'⏰',c:'#155e75',d:'Time Picker — يعرض أوقات اليوم المختار ويحفظ {{booking_time}}'},
  condition:{n:'شرط',i:'🔀',c:'#0e7490',d:'Condition — تفرّع حسب تطابق الشروط'},
  wait:{n:'انتظار',i:'⏱',c:'#64748b',d:'Wait — تأخير قبل الخطوة التالية'},
  followup:{n:'متابعة',i:'⏳',c:'#ff494a',d:'Follow Up — انتظار رد العميل ثم المتابعة'},
@@ -21,6 +23,8 @@ const ICONS={
  actions:'<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
  setvar:'<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
  booking:'<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><circle cx="12" cy="15.5" r="2.8"/><polyline points="12 13.6 12 15.5 13.4 16.4"/>',
+ daypick:'<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 15h3M13 15h3M8 18h3"/>',
+ timepick:'<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/>',
  condition:'<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>',
  wait:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
  followup:'<path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/>',
@@ -58,7 +62,7 @@ const CH_COLOR={'WhatsApp':'#25D366','Messenger':'#0084FF','Instagram':'#E1306C'
 function nodeIcon(n){if(n.type==='msg'){const ch=n.d.channel||'WhatsApp';return icon(CH_ICON[ch]||'msg');}return icon(n.type);}
 function nodeIconColor(n,T){if(n.type==='start')return '#fa4659';if(n.type==='msg')return '#303133';if(n.type==='actions')return '#ffcd58';if(n.type==='condition')return '#008a79';return T.c;}
 function nodeTitle(n,T){if((n.d.customTitle||'').trim())return n.d.customTitle.trim();let t=T.n;if(n.type==='msg'){if(n._ord>0)t+=' #'+n._ord;}else if(!['start','note','email','landing'].includes(n.type)){t+=' #'+(n._ord+1);}return t;}
-const PALETTE=['msg','startflow','actions','setvar','booking','condition','wait','followup','email','split','landing','note'];
+const PALETTE=['msg','startflow','actions','setvar','booking','daypick','timepick','condition','wait','followup','email','split','landing','note'];
 const SETVAR_EXPRS=[['now','الآن — تاريخ ووقت'],['today','اليوم'],['tomorrow','غداً'],['yesterday','أمس'],['random_id','معرّف عشوائي فريد'],['contact_name','اسم العميل'],['contact_phone','جوال العميل'],['custom','قيمة مخصصة']];
 const SPLIT_COLORS=['#ff494a','#13ce66','#50bfff','#f7ba2a','#9b59b6','#e67e22','#1abc9c','#e84393'];
 function emailTopics(){try{return JSON.parse(localStorage.getItem('yorida-email-topics')||'[]');}catch(e){return[];}}
@@ -354,6 +358,16 @@ function preview(n){
   const co=d.cutoff?` · قطع بعد ${d.cutoff}:00`:'';
   const ex=d.excl?`<div class="dim" style="font-size:11px;margin-top:3px">🚫 مستثنى: <span style="direction:ltr;unicode-bidi:embed">${esc(d.excl)}</span></div>`:'';
   return `<div class="kcondbox">📅 ${esc(d.service||'داخل المركز')}</div><div style="margin-top:4px;display:flex;flex-wrap:wrap">${dayChips}</div><div class="dim" style="font-size:11px;margin-top:5px;line-height:1.8">من ${h(d.from||'10')} إلى ${h(d.to||'19')} · كل ${esc(d.slot||'30')} دقيقة<br>سعة ${esc(d.cap||'2')} لكل موعد · ${esc(d.days_ahead||'5')} أيام · ${st}${co}</div>${ex}<div class="dim" style="font-size:10.5px;margin-top:4px">يُحفظ في {{booking_day}} و {{booking_time}}</div>`;}
+  case 'daypick':{
+  const ARWD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  const ds=(d.days==null?'0,1,2,3,4,5,6':String(d.days)).split(',').filter(x=>x!=='');
+  const dayChips=ds.length===7?'<span class="bpill" style="font-size:10px;padding:1px 8px;margin:1px">كل أيام الأسبوع</span>':ds.map(i=>`<span class="bpill" style="font-size:10px;padding:1px 7px;margin:1px">${ARWD[+i]||''}</span>`).join('');
+  const st=(d.start||'today')==='today'?'من اليوم':'من الغد';
+  const co=d.cutoff?` · قطع بعد ${d.cutoff}:00`:'';
+  const ex=d.excl?`<div class="dim" style="font-size:11px;margin-top:3px">🚫 مستثنى: <span style="direction:ltr;unicode-bidi:embed">${esc(d.excl)}</span></div>`:'';
+  return `<div class="kcondbox">🗓 ${esc(d.service||'داخل المركز')} — اختيار اليوم</div><div style="margin-top:4px;display:flex;flex-wrap:wrap">${dayChips}</div><div class="dim" style="font-size:11px;margin-top:5px;line-height:1.8">${esc(d.days_ahead||'5')} أيام معروضة · ${st}${co}</div>${ex}<div class="dim" style="font-size:10.5px;margin-top:4px">يُحفظ في {{booking_day}} و {{booking_date}}</div>`;}
+  case 'timepick':{const h=x=>{const v=+x||0;const ap=v<12?'ص':'م';const hh=v%12||12;return hh+':00 '+ap;};
+  return `<div class="kcondbox">⏰ اختيار الوقت</div><div class="dim" style="font-size:11px;margin-top:5px;line-height:1.8">من ${h(d.from||'10')} إلى ${h(d.to||'19')} · كل ${esc(d.slot||'30')} دقيقة<br>سعة ${esc(d.cap||'2')} لكل موعد — يُخفى المكتمل تلقائياً</div><div class="dim" style="font-size:10.5px;margin-top:4px">يقرأ {{booking_day}} ويُحفظ في {{booking_time}}</div>`;}
   case 'condition':{const boxes=(d.conds||[]).map(c=>`<div class="kcondbox"><span class="kattr">${esc(c.field)}</span> <span class="kop">${esc(c.op)}</span> <span class="kval">${esc(c.value||'')}</span></div>`).join('');return `<div class="opt kcondrow" data-o="0"><div class="kcondcol">${boxes||'<div class="kcondbox"><span class="kop">بدون شروط بعد</span></div>'}</div><div class="kout"><span class="odot" style="border-color:#008000"></span></div></div>`;}
   case 'wait':return d.dtype==='duration'?`انتظار ${esc(d.val||'')} ${esc(d.unit||'ثوانٍ')}`:d.dtype==='date'?`حتى تاريخ ${esc(d.date||'')}`:`حتى حقل التاريخ {{${esc(d.field||'')}}}`;
   case 'followup':return `انتظر ${esc(d.after||'1')} ${esc(d.unit||'ساعة')} ومتابعة.<div class="dim" style="font-size:11px;margin-top:5px;line-height:1.6">لن تُرسل المتابعة إذا ردّ العميل قبل انتهاء الوقت.</div>`;
@@ -518,7 +532,7 @@ document.addEventListener('pointerdown',ev=>{
  document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);
 },true);
 /* إضافة / حذف */
-function baseFor(type){return{start:{trigger:'',_v3:1},msg:{channel:'WhatsApp',items:[{kind:'text',body:''}],qrs:[],_v3:1},startflow:{flow:'',_v3:1},actions:{items:[],_v3:1},setvar:{varname:'',expr:'now',value:'',_v3:1},booking:{service:'داخل المركز',days_ahead:'5',slot:'30',days:'0,1,2,3,4,5,6',from:'10',to:'19',cap:'2',start:'today',cutoff:'',excl:'',_v3:1},condition:{all:true,conds:[],_v3:1},wait:{dtype:'duration',val:'10',unit:'ثوانٍ',interval:false,_v3:1},followup:{after:'1',unit:'ساعة',_v3:1},email:{topic:'',from:'info@yorida.chat',to:'{{email}}',subject:'',preheader:'',headline:'',image:'',body:'',buttons:[],items:[],_v3:1},split:{variants:[{pct:50},{pct:50}],_v3:1},landing:{_v3:1},note:{text:'',_v3:1}}[type];}
+function baseFor(type){return{start:{trigger:'',_v3:1},msg:{channel:'WhatsApp',items:[{kind:'text',body:''}],qrs:[],_v3:1},startflow:{flow:'',_v3:1},actions:{items:[],_v3:1},setvar:{varname:'',expr:'now',value:'',_v3:1},booking:{service:'داخل المركز',days_ahead:'5',slot:'30',days:'0,1,2,3,4,5,6',from:'10',to:'19',cap:'2',start:'today',cutoff:'',excl:'',_v3:1},daypick:{service:'داخل المركز',days_ahead:'5',days:'0,1,2,3,4,5,6',start:'today',cutoff:'',excl:'',_v3:1},timepick:{slot:'30',from:'10',to:'19',cap:'2',_v3:1},condition:{all:true,conds:[],_v3:1},wait:{dtype:'duration',val:'10',unit:'ثوانٍ',interval:false,_v3:1},followup:{after:'1',unit:'ساعة',_v3:1},email:{topic:'',from:'info@yorida.chat',to:'{{email}}',subject:'',preheader:'',headline:'',image:'',body:'',buttons:[],items:[],_v3:1},split:{variants:[{pct:50},{pct:50}],_v3:1},landing:{_v3:1},note:{text:'',_v3:1}}[type];}
 function addNode(type,after){
  snap();
  const base=baseFor(type);
@@ -596,6 +610,25 @@ function openEdit(n){
   f+=fld('الفاصل بين المواعيد',`<select data-k="slot">${[['30','٣٠ دقيقة'],['60','٦٠ دقيقة']].map(([v,l])=>`<option value="${v}" ${v===(d.slot||'30')?'selected':''}>${l}</option>`).join('')}</select>`);
   f+=fld('العدد لكل موعد (السعة)',`<select data-k="cap">${['1','2','3','5'].map(x=>`<option ${x===(d.cap||'2')?'selected':''}>${x}</option>`).join('')}</select>`);
   f+=`<div class="fnote">عند اكتمال عدد الحجوزات في موعد يُخفى تلقائياً من قائمة العميل. المحاكاة تعد الحجوزات فعلياً بين جولات Test run. يحفظ اليوم في {{booking_day}} والوقت في {{booking_time}}.</div>`;
+ }
+ if(n.type==='daypick'){
+  const ARW=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  const daysSet=(d.days==null?'0,1,2,3,4,5,6':String(d.days)).split(',');
+  const dayStyle='font-size:11.5px;font-weight:700;background:var(--panel2);border:1px solid var(--border);border-radius:9px;padding:5px 9px;display:inline-flex;align-items:center;gap:5px;cursor:pointer;margin:2px;';
+  f+=fld('اسم الخدمة',`<input data-k="service" value="${esc(d.service||'داخل المركز')}" placeholder="داخل المركز">`);
+  f+=fld('عدد الأيام المعروضة',`<select data-k="days_ahead">${['3','5','7'].map(x=>`<option ${x===(d.days_ahead||'5')?'selected':''}>${x}</option>`).join('')}</select>`);
+  f+=fld('بداية العرض',`<select data-k="start"><option value="today" ${(d.start||'today')==='today'?'selected':''}>اليوم نفسه</option><option value="tomorrow" ${d.start==='tomorrow'?'selected':''}>من الغد</option></select>`);
+  f+=fld('وقت القطع لليوم الحالي',`<select data-k="cutoff"><option value="" ${!d.cutoff?'selected':''}>بلا قطع — اليوم متاح دائماً</option>${[9,10,11,12,13,14,15,16,17,18].map(h=>{const ap=h<12?'ص':'م';const hh=h%12||12;return `<option value="${h}" ${String(h)===String(d.cutoff)?'selected':''}>بعد الساعة ${hh}:00 ${ap} يبدأ العرض من الغد</option>`;}).join('')}</select>`);
+  f+=fld('أيام مستثناة بتواريخ محددة',`<input data-k="excl" style="direction:ltr;text-align:left" placeholder="2026-12-25, 2026-12-31" value="${esc(d.excl||'')}">`);
+  f+=`<div class="efield"><label>أيام العمل</label><div style="display:flex;flex-wrap:wrap;">${ARW.map((w,i)=>`<label style="${dayStyle}"><input type="checkbox" data-bday="${i}" ${daysSet.includes(String(i))?'checked':''}> ${w}</label>`).join('')}</div></div>`;
+  f+=`<div class="fnote">يحفظ اليوم المختار في {{booking_day}} وتاريخه في {{booking_date}}. أضف بلوك "اختيار الوقت" بعده ليختار العميل الساعة.</div>`;
+ }
+ if(n.type==='timepick'){
+  const hrs=Array.from({length:24},(_,h)=>{const ap=h<12?'ص':'م';const hh=h%12||12;return [String(h),hh+':00 '+ap];});
+  f+=`<div class="efield"><label>الأوقات المتاحة</label><div class="eoptrow"><select data-k="from">${hrs.map(([v,l])=>`<option value="${v}" ${v===(d.from||'10')?'selected':''}>${l}</option>`).join('')}</select><span class="dim">إلى</span><select data-k="to">${hrs.map(([v,l])=>`<option value="${v}" ${v===(d.to||'19')?'selected':''}>${l}</option>`).join('')}</select></div></div>`;
+  f+=fld('الفاصل بين المواعيد',`<select data-k="slot">${[['30','٣٠ دقيقة'],['60','٦٠ دقيقة']].map(([v,l])=>`<option value="${v}" ${v===(d.slot||'30')?'selected':''}>${l}</option>`).join('')}</select>`);
+  f+=fld('العدد لكل موعد (السعة)',`<select data-k="cap">${['1','2','3','5'].map(x=>`<option ${x===(d.cap||'2')?'selected':''}>${x}</option>`).join('')}</select>`);
+  f+=`<div class="fnote">يقرأ اليوم من {{booking_day}} (بلوك اختيار اليوم). عند اكتمال العدد يُخفى الموعد تلقائياً من قائمة العميل. يحفظ الوقت في {{booking_time}}.</div>`;
  }
  if(n.type==='condition'){
   f+=`<div class="ktitle2">هل يطابق المستخدم</div>`;
