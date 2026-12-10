@@ -10,6 +10,8 @@ const root=document.documentElement;
 if(lang==='en'){root.lang='en';root.dir='ltr';}
 window.__YLANG=lang;
 const D={
+"العدد لكل موعد (السعة)":"Capacity per slot",
+"عند اكتمال عدد الحجوزات في موعد يُخفى تلقائياً من قائمة العميل. المحاكاة تعد الحجوزات فعلياً بين جولات Test run. يحفظ اليوم في {{booking_day}} والوقت في {{booking_time}}.":"When a slot reaches its capacity it is hidden from the customer's list automatically. The simulation counts bookings for real across Test run rounds. Saves the day to {{booking_day}} and the time to {{booking_time}}.",
 "تصدير البيانات":"Export Data",
 "صُدّرت البيانات ✓ (CSV)":"Data exported ✓ (CSV)",
 "ربط سلة":"Connect Salla",
