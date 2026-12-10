@@ -265,6 +265,21 @@ async function execActions(n){
    case 'format_date':{const d=new Date();const v=d.toLocaleDateString('ar-SA');if(a.field)S.fields[a.field]=v;renderKV();log('تنسيق تاريخ',v);break;}
    case 'random':{const v=String(Math.floor(1000+Math.random()*9000));if(a.field)S.fields[a.field]=v;renderKV();log('رقم عشوائي',v);break;}
    case 'char_count':{const v=String(S.lastInput.length);if(a.field)S.fields[a.field]=v;renderKV();log('عدّاد أحرف',v);break;}
+   case 'pipelines':sys(`أُضيفت بطاقة «${esc(interp(a.deal||'')||'عميل جديد')}» في مسار <b>${esc(a.board||'المسار الرئيسي')}</b> (محاكاة).`);log('المسارات',esc(a.board||''),'br');break;
+   case 'log_event':log('حدث مخصص',`<b>${esc(interp(a.event||''))}</b> — يظهر في التحليلات`,'br');break;
+   case 'email_verified':log('البريد','عُيّن كموثّق ✓');break;
+   case 'email_optin':if(!S.flags.includes('مشترك بالبريد'))S.flags.push('مشترك بالبريد');renderKV();log('البريد','Opt-In');break;
+   case 'email_optout':S.flags=S.flags.filter(f=>f!=='مشترك بالبريد');renderKV();log('البريد','Opt-Out');break;
+   case 'phone_verified':log('الجوال','عُيّن كموثّق ✓');break;
+   case 'hangup':sys('📞 أُنهيت المكالمة.');log('المكالمات','إنهاء');break;
+   case 'transfer_call':sys(`📞 حُوّلت المكالمة إلى <b>${esc(interp(a.to||'')||'الموظف المناوب')}</b>.`);log('المكالمات','تحويل');break;
+   case 'call_recording':log('المكالمات','بدء التسجيل ⏺');break;
+   case 'call_settings':log('المكالمات','تحديث الإعدادات');break;
+   case 'trigger_zapier':case 'trigger_make':case 'trigger_pabbly':{const svc=a.kind==='trigger_zapier'?'Zapier':a.kind==='trigger_make'?'Make':'Pabbly';log('تشغيل '+svc,esc(a.hook||'')+' (محاكاة — بلا ربط فعلي)','br');break;}
+   case 'appointment':sys(`📆 فُتحت جدولة الموعد «${esc(interp(a.service||'')||'حجز موعد')}» للعميل (محاكاة).`);log('جدولة موعد',esc(a.service||''));break;
+   case 'questionnaires':sys(`📋 أُرسل الاستبيان «${esc(interp(a.q||'')||'تقييم الخدمة')}» (محاكاة).`);log('استبيان',esc(a.q||''));break;
+   case 'find_locations':{if(a.field)S.fields[a.field]='فرع النرجس — 2.3 كم';renderKV();log('مواقع قريبة','فرع النرجس — 2.3 كم');break;}
+   case 'external_step':sys(`🌐 فُتحت خطوة خارجية ${esc(a.url||'')} (محاكاة).`);log('خطوة خارجية',esc(a.url||''),'br');break;
    default:log(a.kind,'نوع غير معروف','er');
   }
  }

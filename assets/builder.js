@@ -60,11 +60,13 @@ function emailTopics(){try{return JSON.parse(localStorage.getItem('yorida-email-
 const CHANNELS=['Omnichannel','Messenger','Instagram','WhatsApp','TikTok','Google Business Message','SMS','Telegram','Webchat','RCS','Viber','Voice','Facebook Comment Reply','Instagram Comment Reply'];
 const CONTENT_MENU=[['text','نص'],['image','صورة'],['card','بطاقة'],['carousel','كاروسيل'],['audio','مقطع صوتي'],['userdata','طلب بيانات المستخدم'],['video','فيديو'],['options','قائمة خيارات'],['template','رسالة قالب'],['typing','مؤشر كتابة…'],['file','ملف'],['waflows','WhatsApp Flows'],['reqcall','طلب الاتصال بالمستخدم'],['reqperm','طلب إذن الاتصال'],['catalog','عرض الكتالوج'],['products','إرسال منتجات'],['location','موقع']];
 const ACTIONS_MENU=[
- ['المحادثة',[['transfer_human','تحويل المحادثة لموظف'],['transfer_bot','تحويل المحادثة للبوت'],['assign_admin','تعيين المحادثة لأدمن'],['round_robin','توزيع بالتناوب'],['unassign','إلغاء التعيين']]],
- ['التنظيم',[['add_note','إضافة ملاحظة'],['mark_followup','وضع علامة متابعة'],['unmark_followup','إزالة علامة المتابعة'],['archive','أرشفة'],['unarchive','إلغاء الأرشفة'],['block','حظر العميل'],['unblock','إلغاء الحظر']]],
+ ['المحادثة',[['transfer_human','تحويل المحادثة لموظف'],['transfer_bot','تحويل المحادثة للبوت'],['assign_admin','تعيين المحادثة لأدمن'],['round_robin','توزيع بالتناوب'],['unassign','إلغاء التعيين'],['add_note','إضافة ملاحظة'],['mark_followup','وضع علامة متابعة'],['unmark_followup','إزالة علامة المتابعة'],['archive','أرشفة'],['unarchive','إلغاء الأرشفة'],['block','حظر العميل'],['unblock','إلغاء الحظر']]],
  ['الوسوم والحقول',[['add_tag','إضافة وسم'],['remove_tag','إزالة وسم'],['setfield','تعيين حقل مخصص'],['clearfield','مسح حقل مخصص'],['notify','إشعار المشرفين']]],
- ['التكامل',[['api','طلب API خارجي'],['sheets','Google Sheets'],['subscribe','اشتراك بالرسائل الجماعية'],['unsubscribe','إلغاء الاشتراك بالجماعية'],['delete_contact','حذف العميل']]],
- ['التنقل',[['goto_flow','تشغيل فلو آخر'],['goto_step','الانتقال لخطوة أخرى'],['cancel_input','إلغاء انتظار إدخال العميل']]],
+ ['التكامل',[['api','طلب API خارجي'],['sheets','Google Sheets'],['pipelines','المسارات — إضافة بطاقة'],['log_event','تسجيل حدث مخصص'],['subscribe','اشتراك بالرسائل الجماعية'],['unsubscribe','إلغاء الاشتراك بالجماعية'],['delete_contact','حذف العميل']]],
+ ['البريد والجوال',[['email_verified','تعيين البريد كموثّق'],['email_optin','اشتراك البريد (Opt-In)'],['email_optout','إلغاء اشتراك البريد (Opt-Out)'],['phone_verified','تعيين الجوال كموثّق']]],
+ ['المكالمات',[['hangup','إنهاء المكالمة'],['transfer_call','تحويل المكالمة'],['call_recording','بدء تسجيل المكالمة'],['call_settings','تحديث إعدادات المكالمة']]],
+ ['التشغيل الآلي',[['trigger_zapier','تشغيل Zapier'],['trigger_make','تشغيل Make'],['trigger_pabbly','تشغيل Pabbly'],['appointment','جدولة موعد'],['questionnaires','الاستبيانات'],['find_locations','البحث عن مواقع قريبة']]],
+ ['التنقل',[['goto_flow','تشغيل فلو آخر'],['goto_step','الانتقال لخطوة أخرى'],['external_step','بدء خطوة خارجية'],['cancel_input','إلغاء انتظار إدخال العميل']]],
  ['أدوات',[['format_date','تنسيق تاريخ'],['random','توليد رقم/نص عشوائي'],['char_count','عدّاد أحرف']]]
 ];
 const COND_FIELDS=[
@@ -293,6 +295,23 @@ function actRow(it){
   case 'format_date':return `<div class="ibox">📅 تنسيق تاريخ → {{${esc(it.out||'')}}}</div>`;
   case 'random':return `<div class="ibox">🎲 رقم/نص عشوائي → {{${esc(it.field||'')}}}</div>`;
   case 'char_count':return `<div class="ibox">🔢 عدّاد أحرف → {{${esc(it.field||'')}}}</div>`;
+  case 'pipelines':return `<div class="ibox">🗂 المسارات — إضافة بطاقة «${esc(it.deal||'عميل جديد')}» في ${esc(it.board||'المسار الرئيسي')}</div>`;
+  case 'log_event':return `<div class="ibox">📈 تسجيل حدث مخصص: ${esc(it.event||'')}</div>`;
+  case 'email_verified':return `<div class="ibox">📧 تعيين البريد كموثّق</div>`;
+  case 'email_optin':return `<div class="ibox">📧 اشتراك البريد بالتسويق (Opt-In)</div>`;
+  case 'email_optout':return `<div class="ibox">📧 إلغاء اشتراك البريد (Opt-Out)</div>`;
+  case 'phone_verified':return `<div class="ibox">📱 تعيين الجوال كموثّق</div>`;
+  case 'hangup':return `<div class="ibox">📞 إنهاء المكالمة</div>`;
+  case 'transfer_call':return `<div class="ibox">📞 تحويل المكالمة${it.to?` إلى ${esc(it.to)}`:''}</div>`;
+  case 'call_recording':return `<div class="ibox">⏺ بدء تسجيل المكالمة</div>`;
+  case 'call_settings':return `<div class="ibox">⚙️ تحديث إعدادات المكالمة</div>`;
+  case 'trigger_zapier':return `<div class="ibox">⚡ تشغيل Zapier${it.hook?` — ${esc(it.hook)}`:''}</div>`;
+  case 'trigger_make':return `<div class="ibox">⚡ تشغيل Make${it.hook?` — ${esc(it.hook)}`:''}</div>`;
+  case 'trigger_pabbly':return `<div class="ibox">⚡ تشغيل Pabbly${it.hook?` — ${esc(it.hook)}`:''}</div>`;
+  case 'appointment':return `<div class="ibox">📆 جدولة موعد — ${esc(it.service||'اختيار الخدمة والوقت')}</div>`;
+  case 'questionnaires':return `<div class="ibox">📋 استبيان: ${esc(it.q||'')}</div>`;
+  case 'find_locations':return `<div class="ibox">📍 البحث عن مواقع قريبة → {{${esc(it.field||'nearest_branch')}}}</div>`;
+  case 'external_step':return `<div class="ibox">🌐 بدء خطوة خارجية${it.url?` — ${esc(it.url)}`:''}</div>`;
   default:return '';
  }
 }
@@ -594,6 +613,14 @@ function actEditor(it,i){
   case 'format_date':return `<div class="efield"><label>حقل التاريخ</label>${cfSelect('fd'+i,it.field)}</div><div class="efield"><label>يُحفظ في</label><input data-ak="${i}:out" value="${esc(it.out||'')}"></div>`;
   case 'random':return `<div class="efield"><label>النوع</label><select data-ak="${i}:rtype"><option>رقمي (طول أدنى/أقصى)</option><option>رقمي (قيمة دنيا/قصوى)</option><option>أحرف وأرقام</option></select></div><div class="efield"><label>يُحفظ في حقل</label><input data-ak="${i}:field" value="${esc(it.field||'')}"></div>`;
   case 'char_count':return `<div class="efield"><label>الحقل المصدر</label>${cfSelect('cc'+i,it.src)}</div><div class="efield"><label>يُحفظ في</label><input data-ak="${i}:field" value="${esc(it.field||'')}"></div>`;
+  case 'pipelines':return `<div class="efield"><label>المسار</label><select data-ak="${i}:board"><option ${it.board==='المسار الرئيسي'?'selected':''}>المسار الرئيسي</option><option ${it.board==='مركز الفرص'?'selected':''}>مركز الفرص</option><option ${it.board==='مركز الدعم'?'selected':''}>مركز الدعم</option></select></div><div class="efield"><label>اسم البطاقة</label><input data-ak="${i}:deal" value="${esc(it.deal||'')}" placeholder="مثال: {{customer_name}}"></div>`;
+  case 'log_event':return `<div class="efield"><label>اسم الحدث</label><input data-ak="${i}:event" value="${esc(it.event||'')}" placeholder="مثال: completed_booking" style="direction:ltr"></div>`;
+  case 'transfer_call':return `<div class="efield"><label>تحويل إلى</label><input data-ak="${i}:to" value="${esc(it.to||'')}" placeholder="اسم الموظف أو الرقم"></div>`;
+  case 'trigger_zapier':case 'trigger_make':case 'trigger_pabbly':return `<div class="efield"><label>اسم الـ Hook / السيناريو</label><input data-ak="${i}:hook" value="${esc(it.hook||'')}" style="direction:ltr"></div>`;
+  case 'appointment':return `<div class="efield"><label>الخدمة</label><input data-ak="${i}:service" value="${esc(it.service||'')}" placeholder="مثال: حجز سطحة"></div>`;
+  case 'questionnaires':return `<div class="efield"><label>الاستبيان</label><input data-ak="${i}:q" value="${esc(it.q||'')}" placeholder="مثال: تقييم الخدمة"></div>`;
+  case 'find_locations':return `<div class="efield"><label>يُحفظ في حقل</label><input data-ak="${i}:field" value="${esc(it.field||'nearest_branch')}"></div>`;
+  case 'external_step':return `<div class="efield"><label>الرابط الخارجي</label><input data-ak="${i}:url" value="${esc(it.url||'')}" style="direction:ltr" placeholder="https://…"></div>`;
   default:return `<div class="dim" style="font-size:11px">${esc(actName(it))} — يُنفّذ لحظة الوصول لهذا البلوك.</div>`;
  }
 }
@@ -690,6 +717,14 @@ function newItem(kind){
   case 'format_date':return{kind:'format_date',field:'booking_ref',out:''};
   case 'random':return{kind:'random',rtype:'رقمي (طول أدنى/أقصى)',field:''};
   case 'char_count':return{kind:'char_count',src:'customer_name',field:''};
+  case 'pipelines':return{kind:'pipelines',board:'المسار الرئيسي',deal:''};
+  case 'log_event':return{kind:'log_event',event:''};
+  case 'transfer_call':return{kind:'transfer_call',to:''};
+  case 'trigger_zapier':case 'trigger_make':case 'trigger_pabbly':return{kind,hook:''};
+  case 'appointment':return{kind:'appointment',service:''};
+  case 'questionnaires':return{kind:'questionnaires',q:''};
+  case 'find_locations':return{kind:'find_locations',field:'nearest_branch'};
+  case 'external_step':return{kind:'external_step',url:''};
   default:return{kind};
  }
 }

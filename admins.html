@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>يوريدا — الأدمنز</title>
+<link rel="stylesheet" href="assets/style.css?v=9">
+<style>
+.crumbs{font-size:12px;color:var(--faint);font-weight:700;margin-bottom:14px;}
+.crumbs a{color:var(--muted);text-decoration:none;}
+.crumbs a:hover{color:var(--accent);}
+.phead{display:flex;align-items:center;gap:14px;margin-bottom:18px;}
+.phead h1{font-size:22px;font-weight:800;margin:0;}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:22px;}
+table{width:100%;border-collapse:collapse;}
+th{font-size:11px;color:var(--muted);font-weight:800;text-align:right;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--panel2);}
+td{padding:13px 16px;border-bottom:1px solid var(--panel2);font-size:13px;font-weight:700;}
+tr:last-child td{border-bottom:none;}
+.ok{color:#1d7a4d;font-size:15px;}
+.off{color:var(--faint);font-size:11.5px;font-weight:800;}
+.aname{display:flex;align-items:center;gap:10px;}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex:none;}
+.role{font-size:10.5px;color:var(--muted);font-weight:700;}
+.menu-btn{border:none;background:none;font-size:18px;cursor:pointer;color:var(--muted);padding:2px 8px;border-radius:8px;}
+.menu-btn:hover{background:var(--panel2);}
+.menu{position:absolute;background:var(--panel);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-lg);min-width:150px;z-index:60;overflow:hidden;display:none;}
+.menu.open{display:block;}
+.menu button{display:block;width:100%;text-align:right;border:none;background:none;font-family:inherit;font-size:12.5px;font-weight:700;color:var(--text);padding:11px 14px;cursor:pointer;}
+.menu button:hover{background:var(--panel2);}
+.menu button.danger{color:#c0392b;}
+.sect{font-size:15px;font-weight:800;margin:26px 0 12px;}
+.logrow{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--panel2);font-size:12.5px;font-weight:600;}
+.logrow:last-child{border-bottom:none;}
+.logrow .lt{margin-right:auto;font-size:11px;color:var(--faint);font-weight:700;white-space:nowrap;}
+.mback{position:fixed;inset:0;background:rgba(20,16,12,.45);display:none;align-items:center;justify-content:center;z-index:70;}
+.mback.open{display:flex;}
+.mbox{background:var(--panel);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow-lg);padding:22px;width:380px;max-width:92vw;}
+.mbox .t{font-size:15px;font-weight:800;margin-bottom:4px;}
+.mbox .sub{font-size:11.5px;color:var(--muted);font-weight:600;margin-bottom:14px;}
+.mbox label{font-size:11.5px;font-weight:700;color:var(--muted);display:block;margin-top:12px;}
+.mbox input[type=text],.mbox input[type=email]{width:100%;background:var(--panel2);border:1px solid var(--border);border-radius:11px;padding:10px 12px;font-size:13px;color:var(--text);font-family:inherit;outline:none;margin-top:6px;box-sizing:border-box;}
+.chk{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--border);border-radius:11px;padding:12px;margin-top:8px;cursor:pointer;}
+.chk .ct{font-size:13px;font-weight:800;}
+.chk .cs{font-size:11px;color:var(--muted);font-weight:600;}
+.chk input{width:16px;height:16px;accent-color:var(--accent);}
+.mrow{display:flex;gap:8px;margin-top:18px;justify-content:flex-start;}
+.empty{padding:38px;text-align:center;color:var(--muted);font-size:12.5px;font-weight:700;}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand"><div class="mark" style="width:30px;height:30px;border-radius:9px;"><div class="bub" style="width:13px;height:10px;"></div></div><div class="bname" style="font-size:15px;">يوريدا</div></div>
+  <div class="links"><a href="dashboard.html">التحليلات</a><a href="inbox.html">الوارد</a><a href="contacts.html">جهات الاتصال</a><a href="flows.html">الفلوهات</a></div>
+</div>
+<div class="layout">
+  <div class="sidebar">
+    <div class="brand">
+      <div class="mark"><div class="bub"></div></div>
+      <div><div class="bname">يوريدا</div><div class="bsub">بوتات واتساب لمنشأتك</div></div>
+    </div>
+    <div class="nav">
+      <a href="dashboard.html"><span class="nic">ت</span>التحليلات</a>
+      <a href="inbox.html"><span class="nic">ص</span>صندوق الوارد<span class="tag">2</span></a>
+      <a href="pipelines.html"><span class="nic">م</span>المسارات</a>
+      <a href="contacts.html"><span class="nic">ج</span>جهات الاتصال</a>
+      <a href="ai.html"><span class="nic">ذ</span>مركز الذكاء</a>
+      <a href="flows.html"><span class="nic">ف</span>الفلوهات</a>
+      <a href="broadcasts.html"><span class="nic">ر</span>الرسائل الجماعية</a>
+      <a href="tools.html"><span class="nic">أ</span>الأدوات</a>
+      <a href="settings.html" class="on"><span class="nic">إ</span>الإعدادات</a>
+      <a href="whatsapp.html"><span class="nic">ق</span>قوالب واتساب</a>
+      <a href="store.html"><span class="nic">ن</span>قوالب البوت</a>
+    </div>
+    <div class="sidefoot"><button class="themebtn" onclick="toggleTheme()" id="themebtn">الوضع الداكن</button></div>
+  </div>
+  <div class="main">
+    <div class="crumbs"><a href="settings.html">الإعدادات</a> / الأدمنز</div>
+    <div class="phead">
+      <h1>الأدمنز</h1>
+      <button class="btn" style="margin-right:auto" onclick="openAdd()">+ إضافة</button>
+    </div>
+    <div class="card">
+      <table id="atable">
+        <thead><tr><th>الاسم</th><th>جهات الاتصال</th><th>التحليلات</th><th>الفلوهات</th><th>الإعدادات</th><th>الإشعارات</th><th></th></tr></thead>
+        <tbody id="abody"></tbody>
+      </table>
+    </div>
+    <div class="sect">سجل نشاط الأدمنز</div>
+    <div class="card" id="logs"></div>
+  </div>
+</div>
+
+<div class="mback" id="mback">
+  <div class="mbox">
+    <div class="t">إضافة جديد</div>
+    <div class="sub">أضف عضواً جديداً لفريق حسابك.</div>
+    <label>البريد الإلكتروني</label>
+    <input type="email" id="aemail" placeholder="admin@example.com" style="direction:ltr">
+    <label>الاسم</label>
+    <input type="text" id="aname" placeholder="اسم الأدمن">
+    <label>الصلاحيات</label>
+    <label class="chk"><input type="checkbox" id="asuper" checked><span><span class="ct">سوبر أدمن</span><br><span class="cs">وصول كامل لكل أقسام الحساب</span></span></label>
+    <div class="mrow">
+      <button class="btn" onclick="addAdmin()">متابعة</button>
+      <button class="btn ghost" onclick="closeModal()">إلغاء</button>
+    </div>
+  </div>
+</div>
+<div class="menu" id="menu">
+  <button onclick="menuAct('perms')">تعديل الصلاحيات</button>
+  <button onclick="menuAct('reset')">إعادة تعيين كلمة المرور</button>
+  <button class="danger" onclick="menuAct('del')">حذف الأدمن</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._x);t._x=setTimeout(()=>t.classList.remove('show'),1900);}
+const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+let ADMINS=[
+ {name:'ابراهيم السيد',role:'المالك',perms:[1,1,1,1,1]},
+ {name:'أحمد المندوب',role:'سوبر أدمن',perms:[1,1,1,1,1]},
+ {name:'سارة الدعم',role:'أدمن',perms:[1,0,1,0,1]},
+];
+const LOGS=[
+ ['ابراهيم السيد','عدّل فلو «البوت الرئيسي»','قبل 20 دقيقة'],
+ ['أحمد المندوب','أرسل رسالة جماعية «عرض نهاية الأسبوع»','قبل ساعتين'],
+ ['سارة الدعم','أغلقت محادثة مع عميل في الوارد','أمس 6:12 م'],
+ ['أحمد المندوب','أضاف وسم «CTC-1029» لجهة اتصال','أمس 3:40 م'],
+];
+function render(){
+ $('abody').innerHTML=ADMINS.map((a,i)=>`<tr>
+  <td><div class="aname"><span class="avatar">${esc(a.name[0])}</span><span>${esc(a.name)}<div class="role">${esc(a.role)}</div></span></div></td>
+  ${a.perms.map(p=>`<td>${p?'<span class="ok">✓</span>':'<span class="off">معطّل</span>'}</td>`).join('')}
+  <td style="position:relative"><button class="menu-btn" data-i="${i}">⋮</button></td>
+ </tr>`).join('');
+ $('logs').innerHTML=LOGS.map(l=>`<div class="logrow"><span class="avatar" style="width:28px;height:28px;font-size:11px;">${esc(l[0][0])}</span><span><b>${esc(l[0])}</b> ${esc(l[1])}</span><span class="lt">${esc(l[2])}</span></div>`).join('');
+ document.querySelectorAll('.menu-btn').forEach(b=>b.onclick=e=>{
+  e.stopPropagation();const m=$('menu');m._i=+b.dataset.i;
+  const r=b.getBoundingClientRect();m.style.top=(r.bottom+window.scrollY+4)+'px';m.style.left=(r.left+window.scrollX-110)+'px';m.classList.add('open');
+ });
+}
+document.addEventListener('click',()=>$('menu').classList.remove('open'));
+function menuAct(a){
+ const ad=ADMINS[$('menu')._i];$('menu').classList.remove('open');
+ if(a==='del'){ADMINS.splice($('menu')._i,1);render();toast('حُذف '+ad.name);}
+ else if(a==='perms')toast('تعديل صلاحيات '+ad.name+' — نسخة تجريبية');
+ else toast('أُرسل رابط إعادة التعيين (محاكاة)');
+}
+function openAdd(){$('mback').classList.add('open');}
+function closeModal(){$('mback').classList.remove('open');}
+function addAdmin(){
+ const name=$('aname').value.trim();if(!name){toast('اكتب اسم الأدمن');return;}
+ ADMINS.push({name,role:$('asuper').checked?'سوبر أدمن':'أدمن',perms:$('asuper').checked?[1,1,1,1,1]:[1,0,0,0,1]});
+ LOGS.unshift(['ابراهيم السيد','أضاف الأدمن «'+name+'»','الآن']);
+ closeModal();$('aname').value='';$('aemail').value='';render();toast('أُضيف '+name+' وأُرسلت له دعوة (محاكاة)');
+}
+$('mback').addEventListener('click',e=>{if(e.target===$('mback'))closeModal();});
+render();
+function toggleTheme(){const d=!document.body.classList.contains('dark');document.body.classList.toggle('dark',d);document.getElementById('themebtn').textContent=d?'الوضع الفاتح':'الوضع الداكن';try{localStorage.setItem('ytheme',d?'dark':'light');}catch(e){}}
+try{if(localStorage.getItem('ytheme')==='dark'){document.body.classList.add('dark');document.getElementById('themebtn').textContent='الوضع الفاتح';}}catch(e){}
+</script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>يوريدا — ساعات العمل</title>
+<link rel="stylesheet" href="assets/style.css?v=9">
+<style>
+.crumbs{font-size:12px;color:var(--faint);font-weight:700;margin-bottom:14px;}
+.crumbs a{color:var(--muted);text-decoration:none;}
+.crumbs a:hover{color:var(--accent);}
+.phead{display:flex;align-items:center;gap:14px;margin-bottom:18px;}
+.phead h1{font-size:22px;font-weight:800;margin:0;}
+.psub{font-size:12px;color:var(--muted);font-weight:600;margin-top:-12px;margin-bottom:18px;}
+.sched{background:var(--panel);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:18px;}
+.sched-h{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--border);background:var(--panel2);}
+.sched-h .sn{font-size:14px;font-weight:800;}
+.sched-h .sc{font-size:11px;color:var(--muted);font-weight:700;}
+.drow{display:flex;align-items:center;gap:14px;padding:11px 18px;border-bottom:1px solid var(--panel2);}
+.drow:last-child{border-bottom:none;}
+.drow .dn{width:70px;font-size:13px;font-weight:800;}
+.drow.off .tm{opacity:.35;}
+.tm{display:flex;align-items:center;gap:8px;}
+.tm select{background:var(--panel2);border:1px solid var(--border);border-radius:9px;padding:7px 10px;font-size:12.5px;font-family:inherit;color:var(--text);font-weight:700;outline:none;}
+.closed{font-size:11.5px;color:var(--faint);font-weight:800;}
+.menu-btn{border:none;background:none;font-size:18px;cursor:pointer;color:var(--muted);padding:2px 8px;border-radius:8px;margin-right:auto;}
+.menu-btn:hover{background:var(--border);}
+.menu{position:absolute;background:var(--panel);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-lg);min-width:150px;z-index:60;overflow:hidden;display:none;}
+.menu.open{display:block;}
+.menu button{display:block;width:100%;text-align:right;border:none;background:none;font-family:inherit;font-size:12.5px;font-weight:700;color:var(--text);padding:11px 14px;cursor:pointer;}
+.menu button:hover{background:var(--panel2);}
+.menu button.danger{color:#c0392b;}
+.mback{position:fixed;inset:0;background:rgba(20,16,12,.45);display:none;align-items:center;justify-content:center;z-index:70;}
+.mback.open{display:flex;}
+.mbox{background:var(--panel);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow-lg);padding:22px;width:380px;max-width:92vw;}
+.mbox .t{font-size:15px;font-weight:800;margin-bottom:14px;}
+.mbox label{font-size:11.5px;font-weight:700;color:var(--muted);display:block;margin-top:12px;}
+.mbox input[type=text]{width:100%;background:var(--panel2);border:1px solid var(--border);border-radius:11px;padding:10px 12px;font-size:13px;color:var(--text);font-family:inherit;outline:none;margin-top:6px;box-sizing:border-box;}
+.mrow{display:flex;gap:8px;margin-top:18px;justify-content:flex-start;}
+.sw{position:relative;width:38px;height:22px;flex:none;}
+.sw input{display:none;}
+.sw .tr{position:absolute;inset:0;background:var(--border);border-radius:99px;transition:.15s;cursor:pointer;}
+.sw .tr:before{content:'';position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:3px;right:3px;transition:.15s;}
+.sw input:checked+.tr{background:var(--accent);}
+.sw input:checked+.tr:before{transform:translateX(-16px);}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand"><div class="mark" style="width:30px;height:30px;border-radius:9px;"><div class="bub" style="width:13px;height:10px;"></div></div><div class="bname" style="font-size:15px;">يوريدا</div></div>
+  <div class="links"><a href="dashboard.html">التحليلات</a><a href="inbox.html">الوارد</a><a href="contacts.html">جهات الاتصال</a><a href="flows.html">الفلوهات</a></div>
+</div>
+<div class="layout">
+  <div class="sidebar">
+    <div class="brand">
+      <div class="mark"><div class="bub"></div></div>
+      <div><div class="bname">يوريدا</div><div class="bsub">بوتات واتساب لمنشأتك</div></div>
+    </div>
+    <div class="nav">
+      <a href="dashboard.html"><span class="nic">ت</span>التحليلات</a>
+      <a href="inbox.html"><span class="nic">ص</span>صندوق الوارد<span class="tag">2</span></a>
+      <a href="pipelines.html"><span class="nic">م</span>المسارات</a>
+      <a href="contacts.html"><span class="nic">ج</span>جهات الاتصال</a>
+      <a href="ai.html"><span class="nic">ذ</span>مركز الذكاء</a>
+      <a href="flows.html"><span class="nic">ف</span>الفلوهات</a>
+      <a href="broadcasts.html"><span class="nic">ر</span>الرسائل الجماعية</a>
+      <a href="tools.html"><span class="nic">أ</span>الأدوات</a>
+      <a href="settings.html" class="on"><span class="nic">إ</span>الإعدادات</a>
+      <a href="whatsapp.html"><span class="nic">ق</span>قوالب واتساب</a>
+      <a href="store.html"><span class="nic">ن</span>قوالب البوت</a>
+    </div>
+    <div class="sidefoot"><button class="themebtn" onclick="toggleTheme()" id="themebtn">الوضع الداكن</button></div>
+  </div>
+  <div class="main">
+    <div class="crumbs"><a href="settings.html">الإعدادات</a> / ساعات العمل</div>
+    <div class="phead">
+      <h1>ساعات العمل</h1>
+      <button class="btn" style="margin-right:auto" onclick="openAdd()">+ إضافة</button>
+    </div>
+    <div class="psub">تتبّع أداء الموظفين بناءً على ساعات عملهم.</div>
+    <div id="list"></div>
+  </div>
+</div>
+
+<div class="mback" id="mback">
+  <div class="mbox">
+    <div class="t">إضافة جدول</div>
+    <label>الاسم</label>
+    <input type="text" id="sname" placeholder="مثال: وردية المساء">
+    <div class="mrow">
+      <button class="btn" onclick="addSched()">متابعة</button>
+      <button class="btn ghost" onclick="closeModal()">إلغاء</button>
+    </div>
+  </div>
+</div>
+<div class="menu" id="menu">
+  <button onclick="menuAct('rename')">إعادة تسمية</button>
+  <button class="danger" onclick="menuAct('del')">حذف الجدول</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._x);t._x=setTimeout(()=>t.classList.remove('show'),1900);}
+const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const HOURS=[];for(let h=0;h<24;h++){HOURS.push(String(h).padStart(2,'0')+':00');HOURS.push(String(h).padStart(2,'0')+':30');}
+let SCHEDS=[{name:'الدوام الرسمي',days:[
+ {on:true,f:'09:00',t:'18:00'},{on:true,f:'09:00',t:'18:00'},{on:true,f:'09:00',t:'18:00'},
+ {on:true,f:'09:00',t:'18:00'},{on:true,f:'09:00',t:'14:00'},{on:false,f:'09:00',t:'18:00'},{on:false,f:'09:00',t:'18:00'}]}];
+const opts=v=>HOURS.map(h=>`<option ${h===v?'selected':''}>${h}</option>`).join('');
+function render(){
+ $('list').innerHTML=SCHEDS.map((s,si)=>`<div class="sched">
+  <div class="sched-h"><span class="sn">${esc(s.name)}</span><span class="sc">${s.days.filter(d=>d.on).length} أيام عمل</span>
+   <button class="menu-btn" data-i="${si}">⋮</button></div>
+  ${s.days.map((d,di)=>`<div class="drow ${d.on?'':'off'}">
+    <label class="sw"><input type="checkbox" data-s="${si}" data-d="${di}" ${d.on?'checked':''}><span class="tr"></span></label>
+    <span class="dn">${DAYS[di]}</span>
+    ${d.on?`<span class="tm"><select data-f="${si}:${di}">${opts(d.f)}</select><span>إلى</span><select data-t="${si}:${di}">${opts(d.t)}</select></span>`:'<span class="closed">إجازة</span>'}
+   </div>`).join('')}
+ </div>`).join('');
+ document.querySelectorAll('.menu-btn').forEach(b=>b.onclick=e=>{
+  e.stopPropagation();const m=$('menu');m._i=+b.dataset.i;
+  const r=b.getBoundingClientRect();m.style.top=(r.bottom+window.scrollY+4)+'px';m.style.left=(r.left+window.scrollX-110)+'px';m.classList.add('open');
+ });
+ document.querySelectorAll('[data-s]').forEach(c=>c.onchange=()=>{SCHEDS[+c.dataset.s].days[+c.dataset.d].on=c.checked;render();toast('حُفظ الجدول');});
+ document.querySelectorAll('[data-f]').forEach(c=>c.onchange=()=>{const[a,b]=c.dataset.f.split(':');SCHEDS[+a].days[+b].f=c.value;toast('حُفظ الجدول');});
+ document.querySelectorAll('[data-t]').forEach(c=>c.onchange=()=>{const[a,b]=c.dataset.t.split(':');SCHEDS[+a].days[+b].t=c.value;toast('حُفظ الجدول');});
+}
+document.addEventListener('click',()=>$('menu').classList.remove('open'));
+function menuAct(a){
+ const s=SCHEDS[$('menu')._i];$('menu').classList.remove('open');
+ if(a==='del'){SCHEDS.splice($('menu')._i,1);render();toast('حُذف جدول '+s.name);}
+ else toast('إعادة تسمية '+s.name+' — نسخة تجريبية');
+}
+function openAdd(){$('mback').classList.add('open');}
+function closeModal(){$('mback').classList.remove('open');}
+function addSched(){
+ const name=$('sname').value.trim();if(!name){toast('اكتب اسم الجدول');return;}
+ SCHEDS.push({name,days:DAYS.map(()=>({on:true,f:'09:00',t:'17:00'}))});
+ closeModal();$('sname').value='';render();toast('أُنشئ جدول '+name+' — حدّد أيامه وأوقاته بالأسفل');
+}
+$('mback').addEventListener('click',e=>{if(e.target===$('mback'))closeModal();});
+render();
+function toggleTheme(){const d=!document.body.classList.contains('dark');document.body.classList.toggle('dark',d);document.getElementById('themebtn').textContent=d?'الوضع الفاتح':'الوضع الداكن';try{localStorage.setItem('ytheme',d?'dark':'light');}catch(e){}}
+try{if(localStorage.getItem('ytheme')==='dark'){document.body.classList.add('dark');document.getElementById('themebtn').textContent='الوضع الفاتح';}}catch(e){}
+</script>
+</body>
+</html>

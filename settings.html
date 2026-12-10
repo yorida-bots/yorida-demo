@@ -112,9 +112,9 @@ const PANES={
  channels:()=>`<div class="setwrap">${CHANNELS.map(c=>`<div class="chrow2" data-n="${c[1]}"><span class="ic">${c[0]}</span><span class="nm">${c[1]}</span><span class="cn">${c[1]==='WhatsApp'?'مربوط':'ربط'}</span></div>`).join('')}</div>`,
  integrations:()=>`<div class="setwrap">${INTEG.map(n=>`<div class="chrow2" data-n="${n}"><span class="ic">🔗</span><span class="nm">${n}</span><span class="cn">ربط</span></div>`).join('')}</div>`,
  admins:()=>`<div class="setwrap">
-   <div class="admcard"><span class="at">الأدمنز</span><button class="manage">إدارة</button><span class="ad">تعاون بسلاسة مع فريقك، عيّن الأدوار، وبسّط إدارة الحساب لإنتاجية أعلى.</span></div>
-   <div class="admcard"><span class="at">فرق الوارد</span><button class="manage">إدارة</button><span class="ad">حسّن إدارة محادثات الوارد بتجميع أعضاء الفريق حسب المهارات والأقسام ومستويات الدعم.</span></div>
-   <div class="admcard"><span class="at">ساعات العمل</span><button class="manage">إدارة</button><span class="ad">تتبّع أداء الموظفين بناءً على ساعات عملهم.</span></div>
+   <div class="admcard"><span class="at">الأدمنز</span><button class="manage" data-page="admins.html">إدارة</button><span class="ad">تعاون بسلاسة مع فريقك، عيّن الأدوار، وبسّط إدارة الحساب لإنتاجية أعلى.</span></div>
+   <div class="admcard"><span class="at">فرق الوارد</span><button class="manage" data-page="teams.html">إدارة</button><span class="ad">حسّن إدارة محادثات الوارد بتجميع أعضاء الفريق حسب المهارات والأقسام ومستويات الدعم.</span></div>
+   <div class="admcard"><span class="at">ساعات العمل</span><button class="manage" data-page="working-hours.html">إدارة</button><span class="ad">تتبّع أداء الموظفين بناءً على ساعات عملهم.</span></div>
   </div>`,
  custom:()=>`<div class="setwrap">
    <div class="srow"><div><div class="st">الترجمات</div><div class="sd">غيّر أي نص تستخدمه الفلوهات الجاهزة. احصل على ملف الترجمة.</div></div><div class="ctl"><button class="btn ghost" onclick="toast('رفع ملف ترجمة — نسخة تجريبية')">رفع ملف</button></div></div>
@@ -140,7 +140,7 @@ function show(t){
    else toast('ربط '+r.dataset.n+' — قريباً في النسخة الحية');
  });
  if(t==='integrations')$('pane').querySelectorAll('.chrow2').forEach(r=>r.onclick=()=>toast('ربط '+r.dataset.n+' — قريباً في النسخة الحية'));
- if(t==='admins')$('pane').querySelectorAll('.manage').forEach(b=>b.onclick=()=>toast('إدارة الفريق — نسخة تجريبية'));
+ if(t==='admins')$('pane').querySelectorAll('.manage').forEach(b=>b.onclick=()=>location.href=b.dataset.page);
  if(t==='custom')$('pane').querySelectorAll('select').forEach(s=>s.onchange=()=>toast('حُفظ التخصيص'));
 }
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.t));
