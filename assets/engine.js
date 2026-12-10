@@ -196,7 +196,7 @@ async function execMsg(n){
   }else if(it.kind==='typing'){await typing(1200);
   }else{
    await typing(400);
-   const names={image:'صورة',video:'فيديو',audio:'مقطع صوتي',file:'ملف',card:'بطاقة',carousel:'كاروسيل',catalog:'عرض الكتالوج',products:'إرسال منتجات',location:'موقع',waflows:'WhatsApp Flows',reqcall:'طلب الاتصال بالمستخدم',reqperm:'طلب إذن الاتصال'};
+   const names={image:'صورة',video:'فيديو',audio:'مقطع صوتي',file:'ملف',gif:'GIF',upload_video:'رفع فيديو',fb_video:'فيديو فيسبوع',notifreq:'طلب الإشعارات',headline:'عنوان رئيسي',button:'زر',line:'سطر فاصل',spacing:'مسافة',code:'كود',card:'بطاقة',carousel:'كاروسيل',catalog:'عرض الكتالوج',products:'إرسال منتجات',location:'موقع',waflows:'WhatsApp Flows',reqcall:'طلب الاتصال بالمستخدم',reqperm:'طلب إذن الاتصال'};
    botBub(`<div class="media" style="margin:0">📎 ${names[it.kind]||it.kind}${it.src?` — ${esc(it.src)}`:''}</div>${it.body?esc(interp(it.body)):''}`);
   }
  }
@@ -264,7 +264,7 @@ async function execActions(n){
    case 'unsubscribe':S.flags=S.flags.filter(f=>f!=='مشترك بالجماعية');renderKV();log('إلغاء الاشتراك بالجماعية');break;
    case 'delete_contact':sys('حُذف العميل التجريبي (محاكاة).');log('حذف العميل','محاكاة','br');break;
    case 'goto_flow':sys(`نُقل العميل إلى فلو «${esc(a.flow||'')}» (محاكاة التسليم — الفلو الآخر غير محمّل هنا).`);log('تشغيل فلو آخر',esc(a.flow||''),'br');break;
-   case 'goto_step':log('الانتقال لخطوة أخرى','يُتبع مسار الحواف في المحاكي','br');break;
+   case 'goto_step':{const nn=(flow.nodes||[]).find(x=>x.id===a.step);log('الانتقال لخطوة أخرى',nn?esc(nodeTitle(nn)):'حسب مسار الحواف','br');break;}
    case 'cancel_input':if(pending){const r=pending;pending=null;inp.disabled=true;sendBtn.disabled=true;r('');}log('إلغاء انتظار الإدخال');break;
    case 'format_date':{const d=new Date();const v=d.toLocaleDateString('ar-SA');if(a.field)S.fields[a.field]=v;renderKV();log('تنسيق تاريخ',v);break;}
    case 'random':{const v=String(Math.floor(1000+Math.random()*9000));if(a.field)S.fields[a.field]=v;renderKV();log('رقم عشوائي',v);break;}

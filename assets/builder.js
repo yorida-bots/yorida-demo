@@ -58,7 +58,7 @@ const PALETTE=['msg','startflow','actions','condition','wait','followup','email'
 const SPLIT_COLORS=['#ff494a','#13ce66','#50bfff','#f7ba2a','#9b59b6','#e67e22','#1abc9c','#e84393'];
 function emailTopics(){try{return JSON.parse(localStorage.getItem('yorida-email-topics')||'[]');}catch(e){return[];}}
 const CHANNELS=['Omnichannel','Messenger','Instagram','WhatsApp','TikTok','Google Business Message','SMS','Telegram','Webchat','RCS','Viber','Voice','Facebook Comment Reply','Instagram Comment Reply'];
-const CONTENT_MENU=[['text','نص'],['image','صورة'],['card','بطاقة'],['carousel','كاروسيل'],['audio','مقطع صوتي'],['userdata','طلب بيانات المستخدم'],['video','فيديو'],['options','قائمة خيارات'],['template','رسالة قالب'],['typing','مؤشر كتابة…'],['file','ملف'],['waflows','WhatsApp Flows'],['reqcall','طلب الاتصال بالمستخدم'],['reqperm','طلب إذن الاتصال'],['catalog','عرض الكتالوج'],['products','إرسال منتجات'],['location','موقع']];
+const CONTENT_MENU=[['text','نص'],['image','صورة'],['card','بطاقة'],['carousel','كاروسيل'],['audio','مقطع صوتي'],['userdata','طلب بيانات المستخدم'],['video','فيديو'],['options','قائمة خيارات'],['template','رسالة قالب'],['typing','مؤشر كتابة…'],['file','ملف'],['gif','GIF'],['upload_video','رفع فيديو'],['fb_video','فيديو فيسبوع'],['notifreq','طلب الإشعارات'],['waflows','WhatsApp Flows'],['reqcall','طلب الاتصال بالمستخدم'],['reqperm','طلب إذن الاتصال'],['catalog','عرض الكتالوج'],['products','إرسال منتجات'],['location','موقع'],['headline','عنوان رئيسي'],['button','زر'],['line','سطر فاصل'],['spacing','مسافة'],['code','كود']];
 const ACTIONS_MENU=[
  ['المحادثة',[['transfer_human','تحويل المحادثة لموظف بشري'],['assign_admin','تحويل المحادثة لموظف محدد'],['transfer_bot','تحويل المحادثة للبوت'],['round_robin','توزيع بالتناوب'],['unassign','إلغاء التعيين'],['mark_read','تحويل المحادثة إلى مقروءة'],['add_note','إضافة ملاحظة'],['delete_note','حذف ملاحظة من المحادثة'],['mark_followup','وضع علامة متابعة'],['unmark_followup','إزالة علامة المتابعة'],['archive','أرشفة'],['unarchive','إلغاء الأرشفة'],['block','حظر العميل'],['unblock','إلغاء الحظر']]],
  ['الوسوم والحقول',[['add_tag','إضافة وسم'],['remove_tag','إزالة وسم'],['setfield','تعيين حقل مخصص'],['clearfield','مسح حقل مخصص'],['notify','إشعار المشرفين']]],
@@ -294,6 +294,15 @@ function actRow(it){
   case 'unsubscribe':return `<div class="ibox">🔕 إلغاء الاشتراك بالجماعية</div>`;
   case 'delete_contact':return `<div class="ibox">🗑 حذف العميل</div>`;
   case 'goto_flow':return `<div class="ibox">🔁 تشغيل فلو: ${esc(it.flow||'')}</div>`;
+  case 'gif':return `<div class="ibox">🎞 GIF ${esc(it.src||'')}</div>`;
+  case 'upload_video':return `<div class="ibox">⬆️ رفع فيديو ${esc(it.src||'')}</div>`;
+  case 'fb_video':return `<div class="ibox">📺 فيديو فيسبوع ${esc(it.src||'')}</div>`;
+  case 'notifreq':return `<div class="ibox">🔔 طلب الإشعارات</div>`;
+  case 'headline':return `<div class="ibox" style="font-weight:800;font-size:14px">${esc(it.text||'عنوان رئيسي')}</div>`;
+  case 'button':return `<div class="bpill">${esc(it.label||'زر')}</div>`;
+  case 'line':return `<hr style="border:none;border-top:1px solid var(--border);margin:6px 0">`;
+  case 'spacing':return `<div style="height:${esc(it.h||'16')}px"></div>`;
+  case 'code':return `<div class="ibox" style="direction:ltr;text-align:left;font-family:monospace;font-size:11px">${esc(it.code||'// code')}</div>`;
   case 'goto_step':return `<div class="ibox">↪️ الانتقال لخطوة أخرى</div>`;
   case 'cancel_input':return `<div class="ibox">✋ إلغاء انتظار إدخال العميل</div>`;
   case 'format_date':return `<div class="ibox">📅 تنسيق تاريخ → {{${esc(it.out||'')}}}</div>`;
@@ -591,7 +600,12 @@ function actName(it){const f=[].concat(...ACTIONS_MENU.map(g=>g[1])).find(x=>x[0
 function itemEditor(it,i){
  switch(it.kind){
   case 'text':return `<textarea data-ik="${i}:body" placeholder="اكتب رسالة… يدعم {{المتغيرات}} والإيموجي 😀">${esc(it.body||'')}</textarea><div class="efield" style="margin-top:8px"><label>الأزرار (حتى 3 — نص الزر 20 حرفاً كحد أقصى)</label><div>${(it.buttons||[]).map((b,j)=>`<div class="eoptrow"><input data-ib="${i}:${j}" value="${esc(b.label)}" placeholder="نص الزر"><select data-iba="${i}:${j}"><option value="msg" ${b.action==='msg'?'selected':''}>إرسال رسالة</option><option value="url" ${b.action==='url'?'selected':''}>فتح موقع</option><option value="phone" ${b.action==='phone'?'selected':''}>اتصال برقم</option><option value="flow" ${b.action==='flow'?'selected':''}>تشغيل فلو آخر</option><option value="step" ${b.action==='step'?'selected':''}>الانتقال لخطوة</option></select><button data-delib="${i}:${j}">✕</button></div>${b.action==='url'?`<div class="eoptrow"><input data-ibu="${i}:${j}" style="direction:ltr" placeholder="https://…" value="${esc(b.url||'')}"></div>`:''}${b.action==='phone'?`<div class="eoptrow"><input data-ibp="${i}:${j}" style="direction:ltr" placeholder="9665xxxxxxxx" value="${esc(b.phone||'')}"></div>`:''}`).join('')}</div><button class="eaddopt" data-addib="${i}">+ زر</button></div>`;
-  case 'image':case 'video':case 'audio':case 'file':return `<input data-ik="${i}:src" value="${esc(it.src||'')}" placeholder="اسم الملف أو رابطه">${it.kind==='image'?`<textarea data-ik="${i}:caption" placeholder="تعليق (حتى 1024 حرف)">${esc(it.caption||'')}</textarea>`:''}`;
+  case 'image':case 'video':case 'audio':case 'file':case 'gif':case 'upload_video':case 'fb_video':return `<input data-ik="${i}:src" value="${esc(it.src||'')}" placeholder="اسم الملف أو رابطه">${it.kind==='image'?`<textarea data-ik="${i}:caption" placeholder="تعليق (حتى 1024 حرف)">${esc(it.caption||'')}</textarea>`:''}`;
+  case 'headline':return `<input data-ik="${i}:text" value="${esc(it.text||'')}" placeholder="نص العنوان">`;
+  case 'button':return `<input data-ik="${i}:label" value="${esc(it.label||'')}" placeholder="نص الزر">`;
+  case 'spacing':return `<div class="eoptrow"><input data-ik="${i}:h" type="number" min="4" max="120" value="${esc(it.h||'16')}"><span class="dim">بكسل</span></div>`;
+  case 'code':return `<textarea data-ik="${i}:code" style="direction:ltr" placeholder="// code">${esc(it.code||'')}</textarea>`;
+  case 'line':return `<div class="dim" style="font-size:11px">سطر فاصل — بلا إعدادات.</div>`;
   case 'userdata':return `<textarea data-ik="${i}:body" placeholder="نص الطلب (السؤال)">${esc(it.body||'')}</textarea><div class="efield"><label>نوع الرد</label><select data-ik="${i}:replytype">${REPLY_TYPES.map(r=>`<option ${r===it.replytype?'selected':''}>${r}</option>`).join('')}</select></div><div class="efield"><label>يُحفظ في حقل مخصص</label>${cfSelect('ud'+i,it.field)}</div><div class="efield"><label>رسالة إعادة المحاولة عند رد غير صالح</label><input data-ik="${i}:retry" value="${esc(it.retry||'')}"></div><div class="efield"><label>نص زر التخطي (اختياري)</label><input data-ik="${i}:skip" value="${esc(it.skip||'')}"></div>`;
   case 'options':return `<textarea data-ik="${i}:body" placeholder="نص السؤال">${esc(it.body||'')}</textarea><div class="efield"><label>الخيارات (10 كحد أقصى — كل خيار مسار خروج)</label><div>${(it.options||[]).map((op,j)=>`<div class="eoptrow"><input data-io="${i}:${j}" value="${esc(op)}"><button data-delio="${i}:${j}">✕</button></div>`).join('')}</div><button class="eaddopt" data-addio="${i}">+ خيار</button></div>`;
   case 'template':{const t=TPLS.find(x=>x.name===it.name);const phs=t?(t.body.match(/\{\{\d+\}\}/g)||[]):[];const tbody=t?t.body:'';const tname=t?it.name:'';return `<div class="efield"><label>القالب المعتمد</label><select data-ik="${i}:name">${TPLS.map(x=>`<option value="${x.name}" ${x.name===it.name?'selected':''}>ar - ${x.name}</option>`).join('')}</select></div><div class="bub2" style="margin-bottom:8px">${esc(tbody)}</div><div class="efield"><label>ربط متغيرات القالب بحقول</label>${phs.map(ph=>{const num=ph.replace(/[{}]/g,'');const pr=(it.params||[]).find(x=>x.from===num)||{};return `<div class="eoptrow"><span class="bpill" style="flex:none">{{${num}}}</span> ← ${cfSelect('tp'+i+'_'+num,pr.to)}</div>`;}).join('')}</div>`;}
@@ -616,7 +630,8 @@ function actEditor(it,i){
   case 'setfield':return `<div class="efield"><label>الحقل المخصص</label>${cfSelect('sf'+i,it.field)}</div><div class="efield"><label>العملية</label><select data-ak="${i}:op">${SETFIELD_OPS.map(o=>`<option ${o===it.op?'selected':''}>${o}</option>`).join('')}</select></div><div class="efield"><label>القيمة</label><input data-ak="${i}:value" value="${esc(it.value||'')}"></div>`;
   case 'clearfield':return `<div class="efield"><label>الحقل</label>${cfSelect('cf'+i,it.field)}</div>`;
   case 'sheets':return `<div class="efield"><label>العملية</label><select data-ak="${i}:mode"><option ${it.mode==='إضافة صف'?'selected':''}>إضافة صف</option><option ${it.mode==='قراءة صف'?'selected':''}>قراءة صف</option></select></div><div class="efield"><label>رابط الجدول</label><input data-ak="${i}:sheet" style="direction:ltr" value="${esc(it.sheet||'')}"></div>`;
-  case 'goto_flow':return `<div class="efield"><label>الفلو</label><input data-ak="${i}:flow" value="${esc(it.flow||'')}"></div>`;
+  case 'goto_flow':return `<div class="efield"><label>الفلو</label><select data-ak="${i}:flow">${FLOWS_LIST.map(f=>`<option ${f===it.flow?'selected':''}>${f}</option>`).join('')}</select></div>`;
+  case 'goto_step':return `<div class="efield"><label>الخطوة</label><select data-ak="${i}:step">${flow.nodes.map(nn=>`<option value="${nn.id}" ${nn.id===it.step?'selected':''}>${esc(nodeTitle(nn))}</option>`).join('')}</select></div>`;
   case 'format_date':return `<div class="efield"><label>حقل التاريخ</label>${cfSelect('fd'+i,it.field)}</div><div class="efield"><label>يُحفظ في</label><input data-ak="${i}:out" value="${esc(it.out||'')}"></div>`;
   case 'random':return `<div class="efield"><label>النوع</label><select data-ak="${i}:rtype"><option>رقمي (طول أدنى/أقصى)</option><option>رقمي (قيمة دنيا/قصوى)</option><option>أحرف وأرقام</option></select></div><div class="efield"><label>يُحفظ في حقل</label><input data-ak="${i}:field" value="${esc(it.field||'')}"></div>`;
   case 'char_count':return `<div class="efield"><label>الحقل المصدر</label>${cfSelect('cc'+i,it.src)}</div><div class="efield"><label>يُحفظ في</label><input data-ak="${i}:field" value="${esc(it.field||'')}"></div>`;
@@ -704,6 +719,12 @@ function newItem(kind){
   case 'video':return{kind:'video',src:''};
   case 'audio':return{kind:'audio',src:''};
   case 'file':return{kind:'file',src:''};
+  case 'gif':case 'upload_video':case 'fb_video':return{kind,src:''};
+  case 'notifreq':case 'line':return{kind};
+  case 'headline':return{kind:'headline',text:''};
+  case 'button':return{kind:'button',label:''};
+  case 'spacing':return{kind:'spacing',h:'16'};
+  case 'code':return{kind:'code',code:''};
   case 'card':return{kind:'card',title:''};
   case 'carousel':return{kind:'carousel',cards:[{},{}]};
   case 'userdata':return{kind:'userdata',body:'',replytype:'نص',field:'',retry:'',skip:''};
@@ -724,6 +745,7 @@ function newItem(kind){
   case 'clearfield':return{kind:'clearfield',field:'order_no'};
   case 'sheets':return{kind:'sheets',mode:'إضافة صف',sheet:''};
   case 'goto_flow':return{kind:'goto_flow',flow:''};
+  case 'goto_step':return{kind:'goto_step',step:''};
   case 'format_date':return{kind:'format_date',field:'booking_ref',out:''};
   case 'random':return{kind:'random',rtype:'رقمي (طول أدنى/أقصى)',field:''};
   case 'char_count':return{kind:'char_count',src:'customer_name',field:''};
