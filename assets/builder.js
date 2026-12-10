@@ -60,14 +60,14 @@ function emailTopics(){try{return JSON.parse(localStorage.getItem('yorida-email-
 const CHANNELS=['Omnichannel','Messenger','Instagram','WhatsApp','TikTok','Google Business Message','SMS','Telegram','Webchat','RCS','Viber','Voice','Facebook Comment Reply','Instagram Comment Reply'];
 const CONTENT_MENU=[['text','نص'],['image','صورة'],['card','بطاقة'],['carousel','كاروسيل'],['audio','مقطع صوتي'],['userdata','طلب بيانات المستخدم'],['video','فيديو'],['options','قائمة خيارات'],['template','رسالة قالب'],['typing','مؤشر كتابة…'],['file','ملف'],['waflows','WhatsApp Flows'],['reqcall','طلب الاتصال بالمستخدم'],['reqperm','طلب إذن الاتصال'],['catalog','عرض الكتالوج'],['products','إرسال منتجات'],['location','موقع']];
 const ACTIONS_MENU=[
- ['المحادثة',[['transfer_human','تحويل المحادثة لموظف'],['transfer_bot','تحويل المحادثة للبوت'],['assign_admin','تعيين المحادثة لأدمن'],['round_robin','توزيع بالتناوب'],['unassign','إلغاء التعيين'],['add_note','إضافة ملاحظة'],['mark_followup','وضع علامة متابعة'],['unmark_followup','إزالة علامة المتابعة'],['archive','أرشفة'],['unarchive','إلغاء الأرشفة'],['block','حظر العميل'],['unblock','إلغاء الحظر']]],
+ ['المحادثة',[['transfer_human','تحويل المحادثة لموظف بشري'],['assign_admin','تحويل المحادثة لموظف محدد'],['transfer_bot','تحويل المحادثة للبوت'],['round_robin','توزيع بالتناوب'],['unassign','إلغاء التعيين'],['mark_read','تحويل المحادثة إلى مقروءة'],['add_note','إضافة ملاحظة'],['delete_note','حذف ملاحظة من المحادثة'],['mark_followup','وضع علامة متابعة'],['unmark_followup','إزالة علامة المتابعة'],['archive','أرشفة'],['unarchive','إلغاء الأرشفة'],['block','حظر العميل'],['unblock','إلغاء الحظر']]],
  ['الوسوم والحقول',[['add_tag','إضافة وسم'],['remove_tag','إزالة وسم'],['setfield','تعيين حقل مخصص'],['clearfield','مسح حقل مخصص'],['notify','إشعار المشرفين']]],
  ['التكامل',[['api','طلب API خارجي'],['sheets','Google Sheets'],['pipelines','المسارات — إضافة بطاقة'],['log_event','تسجيل حدث مخصص'],['subscribe','اشتراك بالرسائل الجماعية'],['unsubscribe','إلغاء الاشتراك بالجماعية'],['delete_contact','حذف العميل']]],
  ['البريد والجوال',[['email_verified','تعيين البريد كموثّق'],['email_optin','اشتراك البريد (Opt-In)'],['email_optout','إلغاء اشتراك البريد (Opt-Out)'],['phone_verified','تعيين الجوال كموثّق']]],
  ['المكالمات',[['hangup','إنهاء المكالمة'],['transfer_call','تحويل المكالمة'],['call_recording','بدء تسجيل المكالمة'],['call_settings','تحديث إعدادات المكالمة']]],
  ['التشغيل الآلي',[['trigger_zapier','تشغيل Zapier'],['trigger_make','تشغيل Make'],['trigger_pabbly','تشغيل Pabbly'],['appointment','جدولة موعد'],['questionnaires','الاستبيانات'],['find_locations','البحث عن مواقع قريبة']]],
  ['التنقل',[['goto_flow','تشغيل فلو آخر'],['goto_step','الانتقال لخطوة أخرى'],['external_step','بدء خطوة خارجية'],['cancel_input','إلغاء انتظار إدخال العميل']]],
- ['أدوات',[['format_date','تنسيق تاريخ'],['random','توليد رقم/نص عشوائي'],['char_count','عدّاد أحرف']]]
+ ['أدوات',[['format_date','تنسيق تاريخ'],['random','توليد رقم/نص عشوائي'],['char_count','عدّاد أحرف'],['json_data','جلب بيانات من JSON'],['execute_js','تنفيذ كود JavaScript']]]
 ];
 const COND_FIELDS=[
  ['النظام',['اللغة','الاسم الكامل','الدولة','القارة','الجنس','مشترك بالرسائل الجماعية','تاريخ إنشاء العميل','تفاعل خلال آخر 24 ساعة','حُوّلت المحادثة لموظف','متابعة','مؤرشف','محظور','عميل موجود','القناة الحالية','المنطقة الزمنية']],
@@ -275,6 +275,10 @@ function actRow(it){
   case 'round_robin':return `<div class="ibox">🔄 توزيع بالتناوب</div>`;
   case 'unassign':return `<div class="ibox">🚫 إلغاء التعيين</div>`;
   case 'add_note':return `<div class="ibox">🗒 ملاحظة: ${esc(it.text||'')}</div>`;
+  case 'delete_note':return `<div class="ibox">🗑 حذف ملاحظة${it.text?` تحتوي «${esc(it.text)}»`:' (الأخيرة)'}</div>`;
+  case 'mark_read':return `<div class="ibox">✉️ تحويل المحادثة إلى مقروءة</div>`;
+  case 'json_data':return `<div class="ibox">🔗 جلب بيانات من JSON → {{${esc(it.field||'')}}}</div>`;
+  case 'execute_js':return `<div class="ibox">⚙️ تنفيذ كود JavaScript</div>`;
   case 'mark_followup':return `<div class="ibox">📌 وضع علامة متابعة</div>`;
   case 'unmark_followup':return `<div class="ibox">📌 إزالة علامة المتابعة</div>`;
   case 'archive':return `<div class="ibox">🗃 أرشفة المحادثة</div>`;
@@ -605,6 +609,9 @@ function actEditor(it,i){
   case 'transfer_human':return `<div class="efield"><label>إلى فريق / موظف</label><input data-ak="${i}:to" value="${esc(it.to||'')}"></div>`;
   case 'assign_admin':return `<div class="efield"><label>الأدمن</label><select data-ak="${i}:admin"><option ${it.admin==='أحمد'?'selected':''}>أحمد</option><option ${it.admin==='سارة'?'selected':''}>سارة</option></select></div>`;
   case 'add_note':return `<textarea data-ak="${i}:text" placeholder="نص الملاحظة">${esc(it.text||'')}</textarea>`;
+  case 'delete_note':return `<div class="efield"><label>نص الملاحظة (اتركه فارغاً لحذف الأخيرة)</label><input data-ak="${i}:text" value="${esc(it.text||'')}"></div>`;
+  case 'json_data':return `<div class="efield"><label>رابط JSON</label><input data-ak="${i}:url" style="direction:ltr" value="${esc(it.url||'')}" placeholder="https://…"></div><div class="efield"><label>يُحفظ في حقل</label><input data-ak="${i}:field" value="${esc(it.field||'')}"></div>`;
+  case 'execute_js':return `<textarea data-ak="${i}:code" placeholder="// كود JavaScript" style="direction:ltr">${esc(it.code||'')}</textarea>`;
   case 'add_tag':case 'remove_tag':return `<div class="efield"><label>اسم الوسم</label><input data-ak="${i}:tag" value="${esc(it.tag||'')}"></div>`;
   case 'setfield':return `<div class="efield"><label>الحقل المخصص</label>${cfSelect('sf'+i,it.field)}</div><div class="efield"><label>العملية</label><select data-ak="${i}:op">${SETFIELD_OPS.map(o=>`<option ${o===it.op?'selected':''}>${o}</option>`).join('')}</select></div><div class="efield"><label>القيمة</label><input data-ak="${i}:value" value="${esc(it.value||'')}"></div>`;
   case 'clearfield':return `<div class="efield"><label>الحقل</label>${cfSelect('cf'+i,it.field)}</div>`;
@@ -709,6 +716,9 @@ function newItem(kind){
   case 'transfer_human':return{kind:'transfer_human',to:''};
   case 'assign_admin':return{kind:'assign_admin',admin:'أحمد'};
   case 'add_note':return{kind:'add_note',text:''};
+  case 'delete_note':return{kind:'delete_note',text:''};
+  case 'json_data':return{kind:'json_data',url:'',field:''};
+  case 'execute_js':return{kind:'execute_js',code:''};
   case 'add_tag':case 'remove_tag':return{kind,tag:''};
   case 'setfield':return{kind:'setfield',field:'order_no',op:'تعيين إلى',value:''};
   case 'clearfield':return{kind:'clearfield',field:'order_no'};

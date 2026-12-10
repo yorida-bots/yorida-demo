@@ -246,7 +246,11 @@ async function execActions(n){
    case 'unassign':S.assigned='غير معيّن';renderKV();log('إلغاء التعيين');break;
    case 'transfer_human':S.assigned=interp(a.to||'فريق الدعم');renderKV();sys(`حُوّلت المحادثة إلى <b>${esc(S.assigned)}</b> — يكمل الرد موظف.`);log('تحويل لموظف',esc(S.assigned));break;
    case 'transfer_bot':sys('عادت المحادثة إلى البوت.');log('تحويل للبوت');break;
-   case 'add_note':S.notes.push(interp(a.text||''));log('ملاحظة',esc(interp(a.text||'')));break;
+   case 'add_note':{const t=interp(a.text||'');S.notes.push(t);try{const k='yorida_sim_notes';const arr=JSON.parse(localStorage.getItem(k)||'[]');arr.push({text:t,at:Date.now()});localStorage.setItem(k,JSON.stringify(arr));}catch(e){}log('ملاحظة',esc(t)+' — تظهر في الوارد');break;}
+   case 'delete_note':{const t=interp(a.text||'');let removed=null;if(t){const i=S.notes.findIndex(n=>n.includes(t));if(i>-1)removed=S.notes.splice(i,1)[0];}else removed=S.notes.pop();try{const k='yorida_sim_notes';const arr=JSON.parse(localStorage.getItem(k)||'[]');let ri=-1;if(t)ri=arr.findIndex(n=>n.text.includes(t));if(ri<0)ri=arr.length-1;if(ri>-1)arr.splice(ri,1);localStorage.setItem(k,JSON.stringify(arr));}catch(e){}log('حذف ملاحظة',removed?esc(removed)+' — أُزيلت من الوارد':'لا توجد ملاحظات');break;}
+   case 'mark_read':try{localStorage.setItem('yorida_markread','1');}catch(e){}sys('✉️ عُلّمت المحادثة كمقروءة — عداد «غير مقروء» في الوارد صار صفر.');log('مقروءة','تصفير عداد الوارد');break;
+   case 'json_data':{if(a.field)S.fields[a.field]='{…بيانات JSON تجريبية…}';renderKV();log('جلب JSON',esc(a.url||'')+' → {{'+esc(a.field||'')+'}} (محاكاة)','br');break;}
+   case 'execute_js':log('تنفيذ JavaScript','نُفّذ الكود (محاكاة آمنة)');break;
    case 'mark_followup':if(!S.flags.includes('متابعة'))S.flags.push('متابعة');renderKV();log('علامة متابعة','أُضيفت');break;
    case 'unmark_followup':S.flags=S.flags.filter(f=>f!=='متابعة');renderKV();log('علامة متابعة','أُزالت');break;
    case 'archive':sys('أُرشفت المحادثة.');log('أرشفة');break;
