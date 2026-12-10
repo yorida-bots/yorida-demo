@@ -10,6 +10,9 @@ const root=document.documentElement;
 if(lang==='en'){root.lang='en';root.dir='ltr';}
 window.__YLANG=lang;
 const D={
+"كل أيام الأسبوع":"Every day of the week",
+"مستثنى":"Excluded",
+"ملخص الإعدادات":"Settings summary",
 "بداية العرض":"Display start",
 "اليوم نفسه":"Same day",
 "من الغد":"From tomorrow",

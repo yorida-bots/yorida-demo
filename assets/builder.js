@@ -346,9 +346,14 @@ function preview(n){
   case 'msg':return (d.items||[]).map(itemRow).join('')+(d.qrs||[]).map(q=>`<div class="bpill qr">↩ ${esc(q.label)}</div>`).join('')||'<span class="dim">اكتب رسالة…</span>';
   case 'actions':return (d.items||[]).map(actRow).join('')||'<span class="dim">أضف إجراءً من لوحة التحرير</span>';
   case 'setvar':{const lbl=(SETVAR_EXPRS.find(e=>e[0]===(d.expr||'now'))||['',''])[1];return `<div class="kcondbox"><span class="kattr">{{${esc(d.varname||'متغير')}}}</span> <span class="kop">=</span> <span class="kval">${d.expr==='custom'?esc(d.value||'…'):esc(lbl)}</span></div>`;}
-  case 'booking':{const h=x=>{const v=+x||0;const ap=v<12?'ص':'م';const hh=v%12||12;return hh+':00 '+ap;};const co=d.cutoff?` · قطع ${d.cutoff}:00`:'';
+  case 'booking':{const h=x=>{const v=+x||0;const ap=v<12?'ص':'م';const hh=v%12||12;return hh+':00 '+ap;};
+  const ARWD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  const ds=(d.days==null?'0,1,2,3,4,5,6':String(d.days)).split(',').filter(x=>x!=='');
+  const dayChips=ds.length===7?'<span class="bpill" style="font-size:10px;padding:1px 8px;margin:1px">كل أيام الأسبوع</span>':ds.map(i=>`<span class="bpill" style="font-size:10px;padding:1px 7px;margin:1px">${ARWD[+i]||''}</span>`).join('');
   const st=(d.start||'today')==='today'?'من اليوم':'من الغد';
-  return `<div class="kcondbox">📅 ${esc(d.service||'داخل المركز')} — ${esc(d.days_ahead||'5')} أيام · كل ${esc(d.slot||'30')} دقيقة · سعة ${esc(d.cap||'2')} · ${st}${co}</div><div class="dim" style="font-size:11px;margin-top:5px;line-height:1.7">من ${h(d.from||'10')} إلى ${h(d.to||'19')}<br>يُحفظ في {{booking_day}} و {{booking_time}}</div>`;}
+  const co=d.cutoff?` · قطع بعد ${d.cutoff}:00`:'';
+  const ex=d.excl?`<div class="dim" style="font-size:11px;margin-top:3px">🚫 مستثنى: <span style="direction:ltr;unicode-bidi:embed">${esc(d.excl)}</span></div>`:'';
+  return `<div class="kcondbox">📅 ${esc(d.service||'داخل المركز')}</div><div style="margin-top:4px;display:flex;flex-wrap:wrap">${dayChips}</div><div class="dim" style="font-size:11px;margin-top:5px;line-height:1.8">من ${h(d.from||'10')} إلى ${h(d.to||'19')} · كل ${esc(d.slot||'30')} دقيقة<br>سعة ${esc(d.cap||'2')} لكل موعد · ${esc(d.days_ahead||'5')} أيام · ${st}${co}</div>${ex}<div class="dim" style="font-size:10.5px;margin-top:4px">يُحفظ في {{booking_day}} و {{booking_time}}</div>`;}
   case 'condition':{const boxes=(d.conds||[]).map(c=>`<div class="kcondbox"><span class="kattr">${esc(c.field)}</span> <span class="kop">${esc(c.op)}</span> <span class="kval">${esc(c.value||'')}</span></div>`).join('');return `<div class="opt kcondrow" data-o="0"><div class="kcondcol">${boxes||'<div class="kcondbox"><span class="kop">بدون شروط بعد</span></div>'}</div><div class="kout"><span class="odot" style="border-color:#008000"></span></div></div>`;}
   case 'wait':return d.dtype==='duration'?`انتظار ${esc(d.val||'')} ${esc(d.unit||'ثوانٍ')}`:d.dtype==='date'?`حتى تاريخ ${esc(d.date||'')}`:`حتى حقل التاريخ {{${esc(d.field||'')}}}`;
   case 'followup':return `انتظر ${esc(d.after||'1')} ${esc(d.unit||'ساعة')} ومتابعة.<div class="dim" style="font-size:11px;margin-top:5px;line-height:1.6">لن تُرسل المتابعة إذا ردّ العميل قبل انتهاء الوقت.</div>`;
@@ -577,6 +582,7 @@ function openEdit(n){
  }
  if(n.type==='booking'){
   const ARW=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  f+=`<div class="kcondbox" style="margin-bottom:10px"><b>ملخص الإعدادات</b><div class="dim" style="font-size:11px;line-height:1.8;margin-top:3px">أيام العمل، الساعات، الفاصل، السعة، عدد الأيام، بداية العرض، وقت القطع والاستثناءات كلها تظهر على بطاقة البلوك في المحرر وتطبق فوراً في المحاكاة.</div></div>`;
   const daysSet=(d.days==null?'0,1,2,3,4,5,6':String(d.days)).split(',');
   const hrs=Array.from({length:24},(_,h)=>{const ap=h<12?'ص':'م';const hh=h%12||12;return [String(h),hh+':00 '+ap];});
   const dayStyle='font-size:11.5px;font-weight:700;background:var(--panel2);border:1px solid var(--border);border-radius:9px;padding:5px 9px;display:inline-flex;align-items:center;gap:5px;cursor:pointer;margin:2px;';
