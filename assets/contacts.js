@@ -136,7 +136,10 @@ $('csvfile').onchange=e=>{
  r.onload=()=>{
   let data;
   try{
-   const wb=XLSX.read(r.result,{type:'array'});
+   const bytes=new Uint8Array(r.result);
+   let wb;
+   if(bytes[0]===0x50&&bytes[1]===0x4B){wb=XLSX.read(r.result,{type:'array'});}
+   else{const txt=new TextDecoder('utf-8').decode(r.result).replace(/^\uFEFF/,'');wb=XLSX.read(txt,{type:'string'});}
    data=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});
   }catch(err){toast('تعذّر قراءة الملف — تأكد أنه Excel أو CSV');return;}
   if(!data.length){toast('الملف فارغ');return;}
