@@ -125,13 +125,13 @@ entry:{t:'روابط نقاط الدخول',body:()=>`<div class="frm">
   <p style="font-size:11px;color:var(--faint);margin-top:10px;line-height:1.7;">كل ضغطة على الرابط تبدأ محادثة جديدة وتُسجَّل مصدرها في التحليلات.</p></div>`,
  ok:()=>{copyLink('enl');return false;},okLabel:'نسخ الرابط'},
 magic:{t:'الروابط السحرية',body:()=>{const tok=Math.random().toString(36).slice(2,9);return `<div class="frm">
-  <p style="font-size:12px;color:var(--muted);line-height:1.8;margin-bottom:8px;">رابط سحري يفتح محادثة واتساب مع البوت برسالة جاهزة — مثالي لرموز QR.</p>
+  <p style="font-size:12px;color:var(--muted);line-height:1.8;margin-bottom:8px;">${window.__YLANG==='en'?'Demo link only. It does not open a WhatsApp chat.':'رابط تجريبي فقط. لا يفتح محادثة واتساب.'}</p>
   <label>الرسالة الجاهزة</label><input id="mgm" value="أبغى أحجز سطحة">
   <label>الرابط السحري</label>
-  <div class="genlink"><input id="mgl" readonly value="https://wa.me/966920008025?text=${encodeURIComponent('أبغى أحجز سطحة')}&ref=${tok}"><button class="btn ghost" onclick="copyLink('mgl')">نسخ</button></div></div>`;},
+  <div class="genlink"><input id="mgl" readonly value="https://example.invalid/yorida-demo?text=Demo"><button class="btn ghost" onclick="copyLink('mgl')">نسخ</button></div></div>`;},
  ok:()=>{copyLink('mgl');return false;},okLabel:'نسخ الرابط'},
 qr:{t:'مولد رموز QR',body:()=>`<div class="frm">
-  <label>الرابط أو النص داخل الرمز</label><input id="qrt" value="https://wa.me/966920008025?text=${encodeURIComponent('أبغى أحجز سطحة')}">
+  <label>الرابط أو النص داخل الرمز</label><input id="qrt" value="Yorida demo QR sample">
   <div id="qrout"></div>
   <div style="text-align:center;"><button class="btn ghost" id="qrdl">⬇ تنزيل PNG</button></div></div>`,
  ok:()=>{return true;},okLabel:'تم'},
