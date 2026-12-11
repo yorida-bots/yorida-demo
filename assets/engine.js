@@ -209,23 +209,14 @@ async function execMsg(n){
 /* ——— تنفيذ بلوك إجراءات ——— */
 function jp(obj,path){try{return String(path).replace(/^\$\.?/,'').split('.').filter(Boolean).reduce((o,k)=>o==null?o:o[k],obj);}catch(e){return undefined;}}
 async function doApi(a){
- const url=interp(a.url||''), method=a.method||'GET';
- if(!url){return 'بدون رابط — تخطّى';}
- const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),6000);
- try{
-  const opt={method,signal:ctrl.signal,headers:{}};
-  if(!['GET','DELETE'].includes(method)){opt.headers['Content-Type']='application/json';opt.body=interp(a.body||'{}');}
-  const r=await fetch(url,opt);clearTimeout(to);
-  const txt=await r.text();let data=null;try{data=JSON.parse(txt);}catch(e){data=txt;}
-  (a.map||[]).forEach(m=>{const v=jp(data,m.jp);if(v!=null&&m.field){S.fields[m.field]=String(typeof v==='object'?JSON.stringify(v):v);}});
-  renderKV();
-  return `<b>طلب حقيقي</b> ${method} ${esc(url.slice(0,60))} → HTTP ${r.status}${(a.map||[]).length?'، وحُفظت الحقول':''}`;
- }catch(e){
-  clearTimeout(to);
-  (a.map||[]).forEach(m=>{if(m.field&&S.fields[m.field]==null)S.fields[m.field]='CTC-'+Math.floor(1000+Math.random()*9000);});
-  renderKV();
-  return `<b>محاكاة</b> (تعذّر الطلب الحقيقي: CORS/شبكة) ${method} ${esc(url.slice(0,60))} — عبّأ الحقول المرتبطة بقيم تجريبية`;
+ // Public preview must not send network requests to configured URLs.
+ for(const m of (a.map||[])){
+  if(m.field&&S.fields[m.field]==null)S.fields[m.field]='DEMO-1042';
  }
+ renderKV();
+ return window.__YLANG==='en'
+  ? 'Demo response only. No network request was sent.'
+  : 'استجابة تجريبية فقط. لم يُرسل أي طلب عبر الشبكة.';
 }
 async function execActions(n){
  for(const a of (n.d.items||[])){
