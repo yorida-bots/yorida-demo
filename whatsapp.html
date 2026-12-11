@@ -67,7 +67,7 @@ html[dir=ltr] .esw input:checked+span:before{transform:translateX(17px);}
   <div class="main">
     <div class="crumbs"><a href="settings.html">الإعدادات</a> / <a href="settings.html">القنوات</a> / …</div>
     <div class="phonecard">
-      <div class="pn">+966 9200 08025 <span class="dot"></span></div>
+      <div class="pn"><span id="demophone">رقم غير مرتبط (ديمو)</span></div>
       <div class="bn">يوريدا — عرض تجريبي</div>
     </div>
     <div class="wtabs" id="tabs">
@@ -177,6 +177,7 @@ function show(t){
   $('pane').querySelectorAll('tbody tr').forEach(r=>r.onclick=()=>toast('معاينة القالب — نسخة تجريبية'));}
 }
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+if(window.__YLANG==='en')document.getElementById('demophone').textContent='No number connected (demo)';
 show('links');
 function toggleTheme(){const d=!document.body.classList.contains('dark');document.body.classList.toggle('dark',d);document.getElementById('themebtn').textContent=d?'الوضع الفاتح':'الوضع الداكن';try{localStorage.setItem('ytheme',d?'dark':'light');}catch(e){}}
 try{if(localStorage.getItem('ytheme')==='dark'){document.body.classList.add('dark');document.getElementById('themebtn').textContent='الوضع الفاتح';}}catch(e){}
